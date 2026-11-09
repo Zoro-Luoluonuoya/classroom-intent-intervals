@@ -1,0 +1,60 @@
+# 基于实时语音的课堂互动意图区间识别
+
+从连续课堂语音中识别教师发起的互动意图，并输出与原始音频对齐的时间区间，供后续举手、起立分析使用。
+
+当前完成 S1 离线骨架：fake ASR、fake 意图分析、事件状态机、SQLite 持久化、检查点恢复和查询 CLI。真实 ASR 与 LLM 尚未接入。数据范围为 `data/raw/` 中全部 17 节课程。
+
+## 快速验证
+
+```bash
+python3 -m classroom_intent run \
+  --fixture tests/fixtures/demo_course.json \
+  --run-root data/runs
+```
+
+输出三类事件，并验证跨片段合并、重复片段抑制、结束补全和课程结束收口。
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+按时间点或时间范围查询互动区间：
+
+```bash
+python3 -m classroom_intent lookup \
+  --course course_demo \
+  --run-root data/runs \
+  --at-ms 5000
+
+python3 -m classroom_intent lookup \
+  --course course_demo \
+  --run-root data/runs \
+  --range 14000-18000
+```
+
+无匹配结果时退出码为 `3`，输入错误为 `2`。
+
+## 课程输出
+
+每门课写入独立目录 `data/runs/<course_id>/`：
+
+- `manifest.json`：课程状态、音频水位、事件数和尾部处理情况；
+- `segments.jsonl`：去重后的 ASR 片段；
+- `events.jsonl`：每个事件的最新结果；
+- `event_revisions.jsonl`：事件修订历史；
+- `errors.jsonl`：结构化失败记录；
+- `checkpoint.json`：断点与当前开放事件；
+- `state.sqlite3`：课程级持久化状态。
+
+原始音频位于 `data/raw/`，处理过程只读，不覆盖源文件。
+
+ASR 凭据配置模板见 `.env.example`，说明见 `docs/配置说明.md`。`.env` 只保存在本机，不提交到仓库。
+
+## 边界
+
+- 不实现视觉识别；
+- 不使用人工转写替代 ASR；
+- 不训练 ASR 或意图模型；
+- 三类事件之外的讲解、自问自答和纪律管理不作为目标输出。
+
+工程口径以 `docs/spec.md` 为准。

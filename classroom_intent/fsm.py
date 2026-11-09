@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+from typing import Callable, Optional
+
+from .models import (
+    ACTION_CANDIDATE,
+    ACTION_CLOSE,
+    CLOSE_REASON_TO_STATUS,
+    Event,
+    Evidence,
+    RunConfig,
+    TranscriptSegment,
+    AnalysisDecision,
+    make_event_id,
+    utc_now,
+)
+from .store import CourseStore
+
+
+EventEmitter = Callable[[str, Event], None]
+
+
+class EventStateMachine:
+    def __init__(
+        self,
+        store: CourseStore,
+        config: Optional[RunConfig] = None,
+        emit: Optional[EventEmitter] = None,
+    ) -> None:
+        self.store = store
+        self.config = config or RunConfig()
+        self.emit = emit or (lambda _event_type, _event: None)
+
+    def _notify(self, event_type: str, event: Event) -> None:
+        self.emit(event_type, event)
+
+    def _new_event(self, segment: TranscriptSegment, decision: AnalysisDecision) -> Event:
+        assert decision.intent_type is not None
+        event = Event(
+            event_id=make_event_id(
+                segment.course_id, decision.intent_type, segment.start_ms, segment.text
+            ),
+            course_id=segment.course_id,
+            intent_type=decision.intent_type,
+            start_ms=segment.start_ms,
+            end_ms=None,
+            status="open",
+            evidence=[self._evidence(segment)],
+            confidence=decision.confidence,
+            revision=1,
+            model_version=self.config.model_version,
+            prompt_version=self.config.prompt_version,
+        )
+        self.store.save_event(event)
+        self.store.set_active_event_id(event.event_id)
+        self._notify("event_open", event)
+        return event
+
+    @staticmethod
+    def _evidence(segment: TranscriptSegment) -> Evidence:
+        return Evidence(
+            segment_id=segment.segment_id,
+            start_ms=segment.start_ms,
+            end_ms=segment.end_ms,
+            text=segment.text,
+        )
+
+    def _merge_event(
+        self, event: Event, segment: TranscriptSegment, decision: AnalysisDecision
+    ) -> Event:
+        if any(item.segment_id == segment.segment_id for item in event.evidence):
+            return event
+        event.evidence.append(self._evidence(segment))
+        event.evidence.sort(key=lambda item: (item.start_ms, item.end_ms))
+        event.confidence = max(event.confidence, decision.confidence)
+        event.revision += 1
+        event.updated_at = utc_now()
+        self.store.save_event(event)
+        self._notify("event_update", event)
+        return event
+
+    def handle_segment(
+        self, segment: TranscriptSegment, decision: AnalysisDecision
+    ) -> Optional[Event]:
+        active = self.store.get_active_event()
+
+        if (
+            active is not None
+            and decision.action != ACTION_CANDIDATE
+            and segment.start_ms - active.last_evidence_end_ms
+            > self.config.no_response_timeout_ms
+        ):
+            self.close_active(
+                "no_response",
+                active.last_evidence_end_ms + self.config.no_response_timeout_ms,
+            )
+            active = None
+
+        if decision.action == ACTION_CLOSE:
+            assert decision.close_reason is not None
+            close_at = (
+                decision.close_at_ms
+                if decision.close_at_ms is not None
+                else segment.start_ms
+            )
+            return self.close_active(decision.close_reason, close_at)
+
+        if decision.action != ACTION_CANDIDATE:
+            return active
+
+        assert decision.intent_type is not None
+        if active is not None and active.intent_type == decision.intent_type:
+            within_merge_window = (
+                segment.start_ms - active.last_evidence_end_ms
+                <= self.config.merge_gap_ms
+            )
+            if within_merge_window:
+                return self._merge_event(active, segment, decision)
+            self.close_active("superseded", segment.start_ms)
+            active = None
+
+        if active is not None:
+            self.close_active("superseded", segment.start_ms)
+            active = None
+
+        deterministic_id = make_event_id(
+            segment.course_id, decision.intent_type, segment.start_ms, segment.text
+        )
+        existing = self.store.get_event(deterministic_id)
+        if existing is not None:
+            self.store.set_active_event_id(existing.event_id)
+            return self._merge_event(existing, segment, decision)
+        return self._new_event(segment, decision)
+
+    def close_active(self, reason: str, end_ms: int) -> Optional[Event]:
+        if reason not in CLOSE_REASON_TO_STATUS:
+            raise ValueError(f"未知结束原因: {reason}")
+        active = self.store.get_active_event()
+        if active is None:
+            return None
+        safe_end = max(int(end_ms), active.last_evidence_end_ms, active.start_ms)
+        active.end_ms = safe_end
+        active.status = CLOSE_REASON_TO_STATUS[reason]
+        active.revision += 1
+        active.updated_at = utc_now()
+        self.store.save_event(active)
+        self.store.set_active_event_id(None)
+        self._notify("event_closed", active)
+        return active
+
+    def end_course(self, audio_duration_ms: int) -> Optional[Event]:
+        event = self.close_active("course_end", audio_duration_ms)
+        self.store.write_checkpoint(status="completed")
+        return event

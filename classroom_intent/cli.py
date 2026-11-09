@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import List, Optional, Sequence, Tuple
+
+from .adapters import load_fake_fixture
+from .models import Event, RunConfig
+from .pipeline import Pipeline
+from .store import CourseStore, _safe_course_dirname
+
+
+EXIT_OK = 0
+EXIT_INPUT_ERROR = 2
+EXIT_NO_MATCH = 3
+
+
+def _event_emitter(quiet: bool):
+    def emit(event_type: str, event: Event) -> None:
+        if quiet:
+            return
+        payload = {"type": event_type, "event": event.to_dict()}
+        print(json.dumps(payload, ensure_ascii=False), flush=True)
+
+    return emit
+
+
+def _parse_range(value: str) -> Tuple[int, int]:
+    try:
+        start_text, end_text = value.split("-", 1)
+        start_ms = int(start_text)
+        end_ms = int(end_text)
+    except (ValueError, AttributeError) as exc:
+        raise argparse.ArgumentTypeError("range 格式应为 START-END，单位为毫秒") from exc
+    if start_ms < 0 or end_ms <= start_ms:
+        raise argparse.ArgumentTypeError("range 必须满足 0 <= START < END")
+    return start_ms, end_ms
+
+
+def _load_events(path: Path) -> List[Event]:
+    if not path.exists():
+        return []
+    events: List[Event] = []
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            payload = json.loads(line)
+            evidence_payload = payload.pop("evidence", [])
+            from .models import Evidence
+
+            events.append(
+                Event(
+                    event_id=payload["event_id"],
+                    course_id=payload["course_id"],
+                    intent_type=payload["intent_type"],
+                    start_ms=payload["start_ms"],
+                    end_ms=payload.get("end_ms"),
+                    status=payload["status"],
+                    evidence=[Evidence(**item) for item in evidence_payload],
+                    confidence=payload.get("confidence", 0.0),
+                    revision=payload.get("revision", 1),
+                    model_version=payload.get("model_version", ""),
+                    prompt_version=payload.get("prompt_version", ""),
+                    created_at=payload.get("created_at", ""),
+                    updated_at=payload.get("updated_at", ""),
+                )
+            )
+    return events
+
+
+def _select_events(
+    events: Sequence[Event],
+    at_ms: Optional[int] = None,
+    time_range: Optional[Tuple[int, int]] = None,
+) -> List[Event]:
+    selected: List[Event] = []
+    for event in events:
+        if at_ms is not None:
+            if event.start_ms <= at_ms and (
+                event.end_ms is None or at_ms <= event.end_ms
+            ):
+                selected.append(event)
+        elif time_range is not None:
+            start_ms, end_ms = time_range
+            if event.start_ms < end_ms and (
+                event.end_ms is None or event.end_ms > start_ms
+            ):
+                selected.append(event)
+    return selected
+
+
+def _command_run(args: argparse.Namespace) -> int:
+    fixture = load_fake_fixture(Path(args.fixture))
+    store = CourseStore(Path(args.run_root), fixture.course_id)
+    try:
+        pipeline = Pipeline(
+            store=store,
+            config=RunConfig(),
+            emit=_event_emitter(args.quiet),
+        )
+        result = pipeline.run_fixture(
+            fixture, max_new_segments=args.max_new_segments
+        )
+        if not args.quiet:
+            print(
+                json.dumps(
+                    {
+                        "type": "run_summary",
+                        "course_id": result.course_id,
+                        "status": result.status,
+                        "processed_new_segments": result.processed_new_segments,
+                        "event_count": result.event_count,
+                        "manifest_path": result.manifest_path,
+                    },
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+        return EXIT_OK
+    finally:
+        store.close()
+
+
+def _command_lookup(args: argparse.Namespace) -> int:
+    if (args.at_ms is None) == (args.range is None):
+        print("lookup 必须且只能提供 --at-ms 或 --range 之一", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    course_dir = Path(args.run_root) / _safe_course_dirname(args.course)
+    events = _load_events(course_dir / "events.jsonl")
+    selected = _select_events(
+        events, at_ms=args.at_ms, time_range=args.range
+    )
+    if not selected:
+        print(
+            json.dumps({"events": [], "message": "no_match"}, ensure_ascii=False)
+        )
+        return EXIT_NO_MATCH
+    for event in selected:
+        print(json.dumps(event.to_dict(), ensure_ascii=False))
+    return EXIT_OK
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="classroom_intent",
+        description="课堂互动意图区间识别（S1 离线骨架）",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    run_parser = subparsers.add_parser("run", help="运行 fake ASR/LLM 离线夹具")
+    run_parser.add_argument("--fixture", required=True, help="fake 课程夹具 JSON")
+    run_parser.add_argument(
+        "--run-root", default="data/runs", help="运行结果根目录，默认 data/runs"
+    )
+    run_parser.add_argument(
+        "--max-new-segments",
+        type=int,
+        default=None,
+        help="本次最多处理的新片段数；用于验证中断恢复",
+    )
+    run_parser.add_argument("--quiet", action="store_true", help="不打印事件流")
+    run_parser.set_defaults(func=_command_run)
+
+    lookup_parser = subparsers.add_parser(
+        "lookup", help="按时间点或时间范围查询互动事件"
+    )
+    lookup_parser.add_argument("--course", required=True, help="课程标识")
+    lookup_parser.add_argument(
+        "--run-root", default="data/runs", help="运行结果根目录，默认 data/runs"
+    )
+    lookup_group = lookup_parser.add_mutually_exclusive_group(required=True)
+    lookup_group.add_argument("--at-ms", type=int, help="查询时间点，单位毫秒")
+    lookup_group.add_argument(
+        "--range", type=_parse_range, help="查询时间范围，格式 START-END"
+    )
+    lookup_parser.set_defaults(func=_command_lookup)
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR

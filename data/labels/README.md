@@ -1,0 +1,24 @@
+# 人工标注目录
+
+验收要求使用“事先固定”的人工标注样本。标注在系统评估前冻结，不再根据模型输出修改。
+
+建议每个标注事件至少包含：
+
+```json
+{
+  "course_id": "course_01",
+  "intent_type": "invite_hand_raise",
+  "start_ms": 123000,
+  "end_ms": 138500,
+  "evidence_text": "会的同学请举手回答",
+  "end_status": "completed"
+}
+```
+
+三类 `intent_type` 的暂定代码：
+
+- `invite_hand_raise`：明确邀请举手
+- `invite_stand_answer`：明确要求起立作答
+- `invite_answer_unspecified`：未指定动作的作答邀请
+
+标注口径、区间边界和抽样课程在 `docs/spec.md` 中拍板后再写入本目录。

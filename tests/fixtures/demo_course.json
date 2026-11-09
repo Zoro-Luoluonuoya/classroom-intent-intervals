@@ -1,0 +1,123 @@
+{
+  "course_id": "course_demo",
+  "audio_duration_ms": 30000,
+  "segments": [
+    {
+      "voice_id": "fixture-voice",
+      "index": 0,
+      "start_ms": 1000,
+      "end_ms": 2800,
+      "text": "同学们，我们先回顾上节课的内容。",
+      "decision": {"action": "none"}
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 1,
+      "start_ms": 3000,
+      "end_ms": 4700,
+      "text": "会的同学请举手回答。",
+      "repeat": 2,
+      "decision": {
+        "action": "candidate",
+        "intent_type": "invite_hand_raise",
+        "confidence": 0.97
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 2,
+      "start_ms": 4800,
+      "end_ms": 5800,
+      "text": "举手以后直接说答案。",
+      "decision": {
+        "action": "candidate",
+        "intent_type": "invite_hand_raise",
+        "confidence": 0.94
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 3,
+      "start_ms": 6200,
+      "end_ms": 8000,
+      "text": "老师，我认为答案是第二个。",
+      "decision": {
+        "action": "close",
+        "close_reason": "response_completed",
+        "close_at_ms": 9800
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 4,
+      "start_ms": 12000,
+      "end_ms": 14000,
+      "text": "我们再看下一个问题。",
+      "decision": {"action": "none"}
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 5,
+      "start_ms": 15000,
+      "end_ms": 17000,
+      "text": "谁来说说自己的看法？",
+      "decision": {
+        "action": "candidate",
+        "intent_type": "invite_answer_unspecified",
+        "confidence": 0.91
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 6,
+      "start_ms": 17200,
+      "end_ms": 18500,
+      "text": "想到什么就说什么。",
+      "decision": {
+        "action": "candidate",
+        "intent_type": "invite_answer_unspecified",
+        "confidence": 0.88
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 7,
+      "start_ms": 19000,
+      "end_ms": 20500,
+      "text": "好，先听我讲。",
+      "decision": {"action": "none"}
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 8,
+      "start_ms": 22000,
+      "end_ms": 23500,
+      "text": "第三排的同学请起立回答。",
+      "decision": {
+        "action": "candidate",
+        "intent_type": "invite_stand_answer",
+        "confidence": 0.96
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 9,
+      "start_ms": 23800,
+      "end_ms": 24600,
+      "text": "站起来说完整一点。",
+      "decision": {
+        "action": "candidate",
+        "intent_type": "invite_stand_answer",
+        "confidence": 0.93
+      }
+    },
+    {
+      "voice_id": "fixture-voice",
+      "index": 10,
+      "start_ms": 27000,
+      "end_ms": 28000,
+      "text": "好，请坐。",
+      "decision": {"action": "none"}
+    }
+  ]
+}
