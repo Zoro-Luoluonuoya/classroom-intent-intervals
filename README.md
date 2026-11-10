@@ -49,6 +49,7 @@ python3 -m classroom_intent lookup \
 原始音频位于 `data/raw/`，处理过程只读，不覆盖源文件。
 
 ASR 凭据配置模板见 `.env.example`，说明见 `docs/配置说明.md`。`.env` 只保存在本机，不提交到仓库。
+ASR 接入前尚未确认的事项汇总在 `docs/阻塞清单-ASR接入.md`（含 ticket 鉴权、音频格式、模型选择）。
 
 ## 边界
 

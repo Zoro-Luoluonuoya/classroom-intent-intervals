@@ -62,5 +62,6 @@
 | 具体场景的操作规则（验证/数据/UI/外部服务/协作/环境） | `CLAUDE.md` 与 `.claude/rules/` |
 | 踩过的坑与反例 | `docs/MISTAKE-LOG.md` |
 | 已冻结的决策 | `DECISIONS.md` |
+| **ASR 接入前还没确认的事项（开工前先看这张表）** | `docs/阻塞清单-ASR接入.md` |
 | 交付前逐项勾选 | `docs/DoD-验收清单.md` |
 | 收工自检 | `docs/每日三问.md` |

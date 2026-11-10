@@ -34,7 +34,7 @@
 
 - 契约未确认前禁改公共接口：`Event`、`TranscriptSegment`、`AnalysisDecision`、`RunManifest`。要改 → 先更新 spec。
 - `data/raw/` 原始音频只读，不得覆盖、移动或删除。
-- 源 AAC/MP4 必须转码；未经联调确认不得假定 ASR 接受 WAV、裸 PCM 或 SPEEX，也不得把 `WAV` 当作与 `PCM` 等价的编码。
+- 源 AAC/MP4 只读；音频路径按 D-003：先用 10–30 秒真实音频探测直推，失败回退转码，两条路径都由 `SEEWO_ASR_SEND_MODE` 切换。未经联调确认不得假定 ASR 接受 WAV、裸 PCM 或 SPEEX，也不得把 `WAV` 当作与 `PCM` 等价的编码。
 - <进程隔离约束，例：renderer 禁止 require 任何 Node 模块，禁止外部 CDN，离线可用是底线>。
 - 用户内容进 HTML 前必须过 `<转义函数>`：<必须转义的字段清单>。
 - 禁止丢字段：<任何路径都不可覆写为空的字段清单>。
