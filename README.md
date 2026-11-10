@@ -34,6 +34,18 @@ python3 -m classroom_intent lookup \
 
 无匹配结果时退出码为 `3`，输入错误为 `2`。
 
+## 数据质检与批处理计划
+
+```bash
+# 核对 17 节课的 MD5、时长、采样率、声道和编码
+python3 scripts/check_audio.py --markdown docs/data-qc-2026-11-10.md
+
+# 生成 S3 批处理计划（不调用 ASR）
+python3 -m classroom_intent batch --dry-run
+```
+
+批处理计划写入 `data/runs/batch_plan.json`；真实 worker 在 S2 连通后接入，当前 `batch` 只支持 `--dry-run`。
+
 ## 课程输出
 
 每门课写入独立目录 `data/runs/<course_id>/`：

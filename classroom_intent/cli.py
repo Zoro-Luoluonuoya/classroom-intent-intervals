@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 from .adapters import load_fake_fixture
+from .batch import load_jobs
 from .models import Event, RunConfig
 from .pipeline import Pipeline
 from .store import CourseStore, _safe_course_dirname
@@ -146,6 +147,52 @@ def _command_lookup(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _command_batch(args: argparse.Namespace) -> int:
+    if not 1 <= args.concurrency <= 8:
+        print("concurrency 必须在 1 到 8 之间", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    jobs = load_jobs(Path(args.index), Path(args.raw_dir))
+    missing = [job for job in jobs if not Path(job.audio_path).exists()]
+    plan = {
+        "course_count": len(jobs),
+        "total_duration_h": round(
+            sum(job.audio_duration_ms for job in jobs) / 3_600_000, 3
+        ),
+        "concurrency": args.concurrency,
+        "missing": [job.to_dict() for job in missing],
+        "courses": [job.to_dict() for job in jobs],
+    }
+    run_root = Path(args.run_root)
+    run_root.mkdir(parents=True, exist_ok=True)
+    plan_path = run_root / "batch_plan.json"
+    plan_path.write_text(
+        json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "type": "batch_plan",
+                "courses": len(jobs),
+                "missing": len(missing),
+                "concurrency": args.concurrency,
+                "plan_path": str(plan_path),
+            },
+            ensure_ascii=False,
+        )
+    )
+    if missing:
+        for job in missing:
+            print(f"缺少音频：{job.audio_path}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    if not args.dry_run:
+        print(
+            "真实 ASR worker 尚未接入；当前只支持 --dry-run 生成批处理计划。",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    return EXIT_OK
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="classroom_intent",
@@ -180,6 +227,26 @@ def build_parser() -> argparse.ArgumentParser:
         "--range", type=_parse_range, help="查询时间范围，格式 START-END"
     )
     lookup_parser.set_defaults(func=_command_lookup)
+
+    batch_parser = subparsers.add_parser(
+        "batch", help="生成 17 节课的批处理计划（真实 worker 待 S2 连通后接入）"
+    )
+    batch_parser.add_argument(
+        "--index", default="data/raw/audio_index.csv", help="音频索引 CSV"
+    )
+    batch_parser.add_argument(
+        "--raw-dir", default="data/raw", help="原始音频目录，只读"
+    )
+    batch_parser.add_argument(
+        "--run-root", default="data/runs", help="运行结果根目录"
+    )
+    batch_parser.add_argument(
+        "--concurrency", type=int, default=2, help="并发课程数，默认 2，范围 1–8"
+    )
+    batch_parser.add_argument(
+        "--dry-run", action="store_true", help="只校验文件并生成计划，不调用 ASR"
+    )
+    batch_parser.set_defaults(func=_command_batch)
     return parser
 
 
