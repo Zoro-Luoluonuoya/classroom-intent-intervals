@@ -10,14 +10,17 @@
 - 多片段候选：4
 - 高优先级复核：19
 - 复核批次：4
+- 当前进度：批次 1 已填 9/9；全表 9/34
 
 ## 填写方式
 
 1. 打开同目录 `review.csv`；
 2. 每行填写 `human_is_event`：`1` 表示计入目标互动，`0` 表示不计入；
 3. 判 `1` 时必填 `human_intent_types`（`invite_hand_raise`、`invite_stand_answer`、`invite_answer_unspecified` 之一或分号分隔多标签）和 `true_end_ms`（回听后学生应答结束的毫秒时间）；
-4. 判 `0` 时其余判定列可留空，建议在 `human_note` 写不计入原因；
-5. 全部行都有判定后运行 `scripts/freeze_event_labels.py`。
+4. `human_start_ms` 可选：人工修正事件起点，留空则用候选 `start_ms`；
+5. `human_split_points_ms` 可选：分号分隔切点，用于把一条候选拆成多条事件；
+6. 判 `0` 时其余判定列可留空，建议在 `human_note` 写不计入原因；若只是并入其他事件，写 `subsumed_by=编号`；
+7. 全部行都有判定后运行 `scripts/freeze_event_labels.py`。
 
 `listen_start_s` / `listen_end_s` 是建议试听窗口（候选前 2 秒到候选后 5 秒），可用现有 `data/017_timeline_player.html` 或任意播放器定位。
 

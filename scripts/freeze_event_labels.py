@@ -7,7 +7,9 @@
 
 规则：
     - 每一行都必须填写 human_is_event=0/1；
-    - 判 1 时必须填写 human_intent_types 和 true_end_ms，true_end_ms >= start_ms；
+    - 判 1 时必须填写 human_intent_types 和 true_end_ms；
+    - human_start_ms 可选；为空时用候选 start_ms，填了则用人工起点（可早于或晚于候选）；
+    - human_split_points_ms 可选；分号分隔切点，用于把一条候选拆成多条事件；
     - 判 0 时不产生标注行；
     - 输出按 course_id/start_ms 排序，event_id 稳定生成。
 
@@ -26,7 +28,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -93,6 +95,23 @@ def _int_value(value: str, name: str, where: str) -> int:
     return number
 
 
+def _optional_int(value: str, name: str, where: str) -> Optional[int]:
+    raw = (value or "").strip()
+    if not raw:
+        return None
+    return _int_value(raw, name, where)
+
+
+def _split_points(value: str, where: str) -> List[int]:
+    raw = (value or "").replace("，", ";").replace(",", ";").replace("|", ";")
+    points: List[int] = []
+    for item in raw.split(";"):
+        item = item.strip()
+        if item:
+            points.append(_int_value(item, "human_split_points_ms", where))
+    return points
+
+
 def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -134,6 +153,8 @@ def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]
 
     events: List[FrozenEvent] = []
     rejected = 0
+    split_candidates = 0
+    split_events = 0
     for line_no, row in enumerate(rows, 2):
         where = f"{path.name} 第 {line_no} 行"
         decision = (row.get("human_is_event") or "").strip()
@@ -143,10 +164,20 @@ def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]
         course_id = (row.get("course_id") or "").strip()
         if not course_id:
             raise ValueError(f"{where} 缺少 course_id")
-        start_ms = _int_value(row.get("start_ms", ""), "start_ms", where)
+        candidate_start_ms = _int_value(row.get("start_ms", ""), "start_ms", where)
+        human_start_ms = _optional_int(row.get("human_start_ms", ""), "human_start_ms", where)
+        start_ms = candidate_start_ms if human_start_ms is None else human_start_ms
         end_ms = _int_value(row.get("true_end_ms", ""), "true_end_ms", where)
         if end_ms < start_ms:
-            raise ValueError(f"{where} 的 true_end_ms 早于 start_ms")
+            raise ValueError(f"{where} 的 true_end_ms 早于事件起点（human_start_ms/start_ms）")
+        split_points = _split_points(row.get("human_split_points_ms", ""), where)
+        bounds = [start_ms, *split_points, end_ms]
+        for left, right in zip(bounds, bounds[1:]):
+            if left >= right:
+                raise ValueError(
+                    f"{where} 的 human_split_points_ms 必须严格递增并落在事件起点与 "
+                    f"true_end_ms 之间：{[start_ms, *split_points, end_ms]}"
+                )
         reviewed_by = (row.get("reviewed_by") or "").strip()
         if not reviewed_by:
             raise ValueError(f"{where} 判为 1 但 reviewed_by 为空")
@@ -156,20 +187,30 @@ def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]
                 f"{where} 的 human_end_status 非法：{status!r}；"
                 f"允许 {sorted(ALLOWED_STATUSES)}"
             )
-        events.append(
-            FrozenEvent(
-                course_id=course_id,
-                intent_types=_parse_types(row.get("human_intent_types", ""), where),
-                start_ms=start_ms,
-                end_ms=end_ms,
-                evidence_text=(row.get("evidence_text") or "").strip(),
-                end_status=status,
-                source_candidate_id=(row.get("candidate_id") or "").strip(),
-                reviewed_by=reviewed_by,
-                reviewed_at=(row.get("reviewed_at") or "").strip(),
-                review_note=(row.get("human_note") or "").strip(),
+        intent_types = _parse_types(row.get("human_intent_types", ""), where)
+        base_note = (row.get("human_note") or "").strip()
+        parts = len(bounds) - 1
+        if parts > 1:
+            split_candidates += 1
+            split_events += parts
+        for part_index, (part_start, part_end) in enumerate(zip(bounds, bounds[1:]), 1):
+            note = base_note
+            if parts > 1:
+                note = "; ".join(item for item in (note, f"split={part_index}/{parts}") if item)
+            events.append(
+                FrozenEvent(
+                    course_id=course_id,
+                    intent_types=intent_types,
+                    start_ms=part_start,
+                    end_ms=part_end,
+                    evidence_text=(row.get("evidence_text") or "").strip(),
+                    end_status=status,
+                    source_candidate_id=(row.get("candidate_id") or "").strip(),
+                    reviewed_by=reviewed_by,
+                    reviewed_at=(row.get("reviewed_at") or "").strip(),
+                    review_note=note,
+                )
             )
-        )
 
     events.sort(key=lambda item: (item.course_id, item.start_ms, item.end_ms))
     summary = {
@@ -178,6 +219,8 @@ def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]
         "reviewed_rows": len(rows),
         "positive_events": len(events),
         "negative_candidates": rejected,
+        "split_candidates": split_candidates,
+        "events_from_split_candidates": split_events,
         "by_intent_type": dict(
             Counter(intent for event in events for intent in event.intent_types)
         ),

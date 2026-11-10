@@ -96,6 +96,10 @@ class PrepareReviewSheetTests(unittest.TestCase):
             self.assertEqual(len(rows), 3)
             self.assertEqual([row["review_batch"] for row in rows], ["1", "2", "3"])
             self.assertTrue(all(row["human_is_event"] == "" for row in rows))
+            self.assertIn("human_start_ms", rows[0])
+            self.assertIn("human_split_points_ms", rows[0])
+            self.assertEqual(rows[0]["human_start_ms"], "")
+            self.assertEqual(rows[0]["human_split_points_ms"], "")
             self.assertEqual([row["review_priority"] for row in rows], ["normal", "high", "high"])
             self.assertEqual(rows[1]["listen_start_s"], "1.0")
             self.assertEqual(rows[1]["listen_end_s"], "10.0")
@@ -216,6 +220,58 @@ class FreezeEventLabelsTests(unittest.TestCase):
                 writer.writeheader()
                 writer.writerows(rows)
             with self.assertRaisesRegex(ValueError, "true_end_ms"):
+                freeze.load_frozen_events(review_path)
+
+    def _rewrite_first_row(self, review_path: Path, **updates: str) -> None:
+        with review_path.open("r", encoding="utf-8-sig", newline="") as handle:
+            fieldnames = next(csv.reader(handle))
+            handle.seek(0)
+            rows = list(csv.DictReader(handle))
+        rows[0].update(updates)
+        with review_path.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def test_human_start_can_move_earlier_or_later(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            review_path = self._filled_review(root_path)
+            with review_path.open("r", encoding="utf-8-sig", newline="") as handle:
+                fieldnames = next(csv.reader(handle))
+                handle.seek(0)
+                rows = list(csv.DictReader(handle))
+            rows[0]["human_start_ms"] = "500"
+            rows[2]["human_start_ms"] = "6500"
+            with review_path.open("w", encoding="utf-8-sig", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(rows)
+
+            events, _ = freeze.load_frozen_events(review_path)
+            self.assertEqual([event.start_ms for event in events], [500, 6500])
+
+    def test_split_points_create_multiple_events(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            review_path = self._filled_review(root_path)
+            self._rewrite_first_row(review_path, human_split_points_ms="1800")
+
+            events, summary = freeze.load_frozen_events(review_path)
+            self.assertEqual(len(events), 3)
+            self.assertEqual([(event.start_ms, event.end_ms) for event in events[:2]], [(1000, 1800), (1800, 2600)])
+            self.assertIn("split=1/2", events[0].review_note)
+            self.assertIn("split=2/2", events[1].review_note)
+            self.assertEqual(summary["positive_events"], 3)
+            self.assertEqual(summary["split_candidates"], 1)
+            self.assertEqual(summary["events_from_split_candidates"], 2)
+
+    def test_split_point_outside_event_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            review_path = self._filled_review(root_path)
+            self._rewrite_first_row(review_path, human_split_points_ms="900")
+            with self.assertRaisesRegex(ValueError, "human_split_points_ms"):
                 freeze.load_frozen_events(review_path)
 
 
