@@ -1,0 +1,20 @@
+{
+  "sample": "017 0-600s",
+  "segments": 51,
+  "positives": 18,
+  "v2": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 13,
+    "precision": 1.0,
+    "recall": 0.278
+  },
+  "v3": {
+    "tp": 16,
+    "fp": 3,
+    "fn": 2,
+    "precision": 0.842,
+    "recall": 0.889
+  },
+  "note": "proposal labels, pending human review"
+}
