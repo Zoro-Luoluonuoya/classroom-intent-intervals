@@ -271,6 +271,7 @@ def run_course_job(
                 ),
                 "analyzer": analyzer_name,
                 "analyzer_stats": dict(getattr(analyzer, "stats", {})),
+                "pipeline_stats": dict(getattr(pipeline, "runtime_stats", {})),
             }
         )
         store.write_manifest(manifest)
@@ -366,6 +367,8 @@ def _write_terminal_manifest(
     reason: str,
     event_timings: list,
 ) -> None:
+    events = store.list_events()
+    last_processed_audio_ms = store.last_processed_audio_ms()
     manifest = store.load_manifest() or {
         "course_id": job.course_id,
         "source_path": str(audio),
@@ -377,6 +380,9 @@ def _write_terminal_manifest(
             "error": reason if status == "failed" else None,
             "run_limit_ms": run_limit_ms,
             "source_audio_duration_ms": source_duration_ms,
+            "last_processed_audio_ms": last_processed_audio_ms,
+            "tail_unprocessed_ms": max(0, run_limit_ms - last_processed_audio_ms),
+            "event_count": len(events),
             "seq": job.seq,
             "source_filename": audio.name,
             "event_timings": event_timings,

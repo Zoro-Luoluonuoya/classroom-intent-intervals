@@ -8,7 +8,18 @@ from unittest import mock
 
 from classroom_intent import cli
 from classroom_intent.batch import CourseJob
-from classroom_intent.course_runner import CourseRunResult, run_course_job
+from classroom_intent.course_runner import (
+    CourseRunResult,
+    _write_terminal_manifest,
+    run_course_job,
+)
+from classroom_intent.fsm import EventStateMachine
+from classroom_intent.models import (
+    ACTION_CANDIDATE,
+    AnalysisDecision,
+    TranscriptSegment,
+)
+from classroom_intent.store import CourseStore
 
 
 class CourseRunnerTests(unittest.TestCase):
@@ -66,6 +77,52 @@ class CourseRunnerTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(payload["completed"], 1)
         self.assertEqual(payload["outcomes"][0]["event_count"], 2)
+
+    def test_failed_manifest_keeps_events_and_processed_watermark(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "failed-course")
+            job = CourseJob(
+                course_id="failed-course",
+                audio_path="audio.mp4",
+                audio_duration_ms=10_000,
+                seq="999",
+            )
+            try:
+                segment = TranscriptSegment(
+                    course_id=job.course_id,
+                    voice_id="v1",
+                    index=0,
+                    start_ms=1_000,
+                    end_ms=2_000,
+                    text="谁来回答？",
+                )
+                EventStateMachine(store=store).handle_segment(
+                    segment,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=("invite_answer_unspecified",),
+                        confidence=0.9,
+                    ),
+                )
+                store.set_state("last_processed_audio_ms", segment.end_ms)
+                _write_terminal_manifest(
+                    store,
+                    job,
+                    Path(job.audio_path),
+                    job.audio_duration_ms,
+                    job.audio_duration_ms,
+                    "failed",
+                    "network down",
+                    [],
+                )
+                manifest = store.load_manifest()
+            finally:
+                store.close()
+
+        assert manifest is not None
+        self.assertEqual(manifest["event_count"], 1)
+        self.assertEqual(manifest["last_processed_audio_ms"], 2_000)
+        self.assertEqual(manifest["tail_unprocessed_ms"], 8_000)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import queue
+import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Optional, Sequence
+from typing import Any, Callable, Iterator, Optional, Sequence
 
 from .adapters import FakeAsrAdapter, FakeIntentAnalyzer, FakeCourseFixture
 from .fsm import EventEmitter, EventStateMachine
@@ -30,6 +32,70 @@ class Pipeline:
         self.store = store
         self.config = config or RunConfig()
         self.fsm = EventStateMachine(store=self.store, config=self.config, emit=emit)
+        self.runtime_stats: dict[str, int] = {
+            "asr_queue_size": 0,
+            "max_pending_segments": 0,
+            "pending_segments_at_end": 0,
+        }
+
+    def _iter_asr_decoupled(self, asr, max_pending: int = 128) -> Iterator[TranscriptSegment]:
+        """在后台持续消费 ASR，避免模型分析反压 WebSocket 发送链路。
+
+        ASR 线程只负责发包、收包和产出片段，不接触 CourseStore/SQLite；调用线程
+        仍按原顺序串行分析并写状态，因此无需改动存储层线程模型。队列有上限，
+        正常课堂中稳定片段约每分钟一个，不会触发反压；上限同时用于暴露异常积压。
+        """
+
+        outbox: "queue.Queue[tuple[str, Any]]" = queue.Queue(maxsize=max_pending)
+        stop = threading.Event()
+        producer_error: list[BaseException] = []
+        iterator = iter(asr.iter_segments())
+
+        def produce() -> None:
+            try:
+                for segment in iterator:
+                    while not stop.is_set():
+                        try:
+                            outbox.put(("segment", segment), timeout=0.1)
+                            break
+                        except queue.Full:
+                            continue
+                    if stop.is_set():
+                        return
+            except BaseException as exc:  # 原样交回调用线程处理
+                producer_error.append(exc)
+            finally:
+                stop.set()
+                close = getattr(iterator, "close", None)
+                if close is not None:
+                    try:
+                        close()
+                    except Exception:
+                        pass
+                try:
+                    outbox.put(("done", None), timeout=0.5)
+                except queue.Full:
+                    pass
+
+        thread = threading.Thread(target=produce, name="asr-producer", daemon=True)
+        thread.start()
+        try:
+            while True:
+                kind, payload = outbox.get()
+                if kind == "done":
+                    self.runtime_stats["asr_queue_size"] = outbox.qsize()
+                    break
+                self.runtime_stats["asr_queue_size"] = outbox.qsize()
+                self.runtime_stats["max_pending_segments"] = max(
+                    self.runtime_stats["max_pending_segments"], outbox.qsize()
+                )
+                yield payload
+        finally:
+            stop.set()
+            thread.join(timeout=5.0)
+            self.runtime_stats["pending_segments_at_end"] = outbox.qsize()
+        if producer_error:
+            raise producer_error[0]
 
     def _write_manifest(
         self,
@@ -112,7 +178,7 @@ class Pipeline:
         processed_new = 0
         revised = 0
 
-        for segment in asr.iter_segments():
+        for segment in self._iter_asr_decoupled(asr):
             existing = self.store.get_segment(segment.segment_id)
             if (
                 existing is not None
