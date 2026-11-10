@@ -47,6 +47,7 @@ REVIEW_COLUMNS = (
     "human_start_ms",
     "true_end_ms",
     "human_split_points_ms",
+    "human_split_types",
     "human_end_status",
     "human_note",
     "reviewed_by",
@@ -103,6 +104,7 @@ class Candidate:
             "human_start_ms": "",
             "true_end_ms": "",
             "human_split_points_ms": "",
+            "human_split_types": "",
             "human_end_status": "",
             "human_note": "",
             "reviewed_by": "",
@@ -230,9 +232,10 @@ def render_markdown(candidates: Sequence[Candidate], batches: Sequence[int], sou
         "和 `true_end_ms`（回听后学生应答结束的毫秒时间）；",
         "4. `human_start_ms` 可选：人工修正事件起点，留空则用候选 `start_ms`；",
         "5. `human_split_points_ms` 可选：分号分隔切点，用于把一条候选拆成多条事件；",
-        "6. 判 `0` 时其余判定列可留空，建议在 `human_note` 写不计入原因；"
+        "6. `human_split_types` 可选：拆分后各段类型不同时填写，用 `||` 分隔；",
+        "7. 判 `0` 时其余判定列可留空，建议在 `human_note` 写不计入原因；"
         "若只是并入其他事件，写 `subsumed_by=编号`；",
-        "7. 全部行都有判定后运行 `scripts/freeze_event_labels.py`。",
+        "8. 全部行都有判定后运行 `scripts/freeze_event_labels.py`。",
         "",
         "`listen_start_s` / `listen_end_s` 是建议试听窗口（候选前 2 秒到候选后 5 秒），"
         "可用现有 `data/017_timeline_player.html` 或任意播放器定位。",

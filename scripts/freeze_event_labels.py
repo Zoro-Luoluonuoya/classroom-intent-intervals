@@ -10,6 +10,7 @@
     - 判 1 时必须填写 human_intent_types 和 true_end_ms；
     - human_start_ms 可选；为空时用候选 start_ms，填了则用人工起点（可早于或晚于候选）；
     - human_split_points_ms 可选；分号分隔切点，用于把一条候选拆成多条事件；
+    - human_split_types 可选；用 || 分隔各段类型，段内用分号分隔多标签；
     - 判 0 时不产生标注行；
     - 输出按 course_id/start_ms 排序，event_id 稳定生成。
 
@@ -112,6 +113,13 @@ def _split_points(value: str, where: str) -> List[int]:
     return points
 
 
+def _split_type_specs(value: str) -> List[str]:
+    raw = (value or "").strip()
+    if not raw:
+        return []
+    return [item.strip() for item in raw.split("||") if item.strip()]
+
+
 def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -187,9 +195,18 @@ def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]
                 f"{where} 的 human_end_status 非法：{status!r}；"
                 f"允许 {sorted(ALLOWED_STATUSES)}"
             )
-        intent_types = _parse_types(row.get("human_intent_types", ""), where)
+        intent_types_raw = (row.get("human_intent_types") or "").strip()
+        split_type_specs = _split_type_specs(row.get("human_split_types", ""))
+        intent_types = _parse_types(intent_types_raw, where) if intent_types_raw else ()
+        if not intent_types and not split_type_specs:
+            raise ValueError(f"{where} 判为 1 但 human_intent_types 为空")
         base_note = (row.get("human_note") or "").strip()
         parts = len(bounds) - 1
+        if split_type_specs and len(split_type_specs) != parts:
+            raise ValueError(
+                f"{where} 的 human_split_types 段数 {len(split_type_specs)} "
+                f"与拆分后的段数 {parts} 不一致"
+            )
         if parts > 1:
             split_candidates += 1
             split_events += parts
@@ -197,10 +214,15 @@ def load_frozen_events(path: Path) -> Tuple[List[FrozenEvent], Dict[str, object]
             note = base_note
             if parts > 1:
                 note = "; ".join(item for item in (note, f"split={part_index}/{parts}") if item)
+            part_types = (
+                _parse_types(split_type_specs[part_index - 1], f"{where} 第 {part_index} 段")
+                if split_type_specs
+                else intent_types
+            )
             events.append(
                 FrozenEvent(
                     course_id=course_id,
-                    intent_types=intent_types,
+                    intent_types=part_types,
                     start_ms=part_start,
                     end_ms=part_end,
                     evidence_text=(row.get("evidence_text") or "").strip(),

@@ -98,8 +98,10 @@ class PrepareReviewSheetTests(unittest.TestCase):
             self.assertTrue(all(row["human_is_event"] == "" for row in rows))
             self.assertIn("human_start_ms", rows[0])
             self.assertIn("human_split_points_ms", rows[0])
+            self.assertIn("human_split_types", rows[0])
             self.assertEqual(rows[0]["human_start_ms"], "")
             self.assertEqual(rows[0]["human_split_points_ms"], "")
+            self.assertEqual(rows[0]["human_split_types"], "")
             self.assertEqual([row["review_priority"] for row in rows], ["normal", "high", "high"])
             self.assertEqual(rows[1]["listen_start_s"], "1.0")
             self.assertEqual(rows[1]["listen_end_s"], "10.0")
@@ -272,6 +274,31 @@ class FreezeEventLabelsTests(unittest.TestCase):
             review_path = self._filled_review(root_path)
             self._rewrite_first_row(review_path, human_split_points_ms="900")
             with self.assertRaisesRegex(ValueError, "human_split_points_ms"):
+                freeze.load_frozen_events(review_path)
+
+    def test_split_types_allow_different_types_per_part(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            review_path = self._filled_review(root_path)
+            self._rewrite_first_row(
+                review_path,
+                human_split_points_ms="1800",
+                human_split_types="invite_hand_raise||invite_answer_unspecified",
+            )
+            events, _ = freeze.load_frozen_events(review_path)
+            self.assertEqual(events[0].intent_types, ("invite_hand_raise",))
+            self.assertEqual(events[1].intent_types, ("invite_answer_unspecified",))
+
+    def test_split_types_count_mismatch_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            review_path = self._filled_review(root_path)
+            self._rewrite_first_row(
+                review_path,
+                human_split_points_ms="1800",
+                human_split_types="invite_hand_raise",
+            )
+            with self.assertRaisesRegex(ValueError, "human_split_types"):
                 freeze.load_frozen_events(review_path)
 
 
