@@ -54,7 +54,7 @@
 
 | 编号 | 事项 | 状态 |
 | --- | --- | --- |
-| B-02 | `app_id` + `user_id` | ✅ 已提供（appId 有效；userId 当前为 `probe-uid` 临时值，握手不校验，正式跑批前替换） |
+| B-02 | `app_id` + `user_id` | ✅ 已闭环（appId 有效；userId 按 D-008 用固定标识 `classroom-intent`，ticket 与 NLP 均不校验） |
 | B-03 | `appSecret` | ✅ 已提供（native 签名实机通过） |
 | B-04 | 凭据属测试还是正式环境 | ✅ 结论明确：**按生产环境申请**（SDK README 原文），auth.host 固定 `https://openapi.seewo.com`；业务 host 可指 dev 联调 |
 | B-04b | 测试环境该用 `ai-open-dev.test` 还是 `ai-open.test` | ✅ 已实测：`ai-open.test.seewo.com` 可正常握手与识别；`-dev` 主机名曾返回 HTTP 404，当前配置统一用 `ai-open.test` |

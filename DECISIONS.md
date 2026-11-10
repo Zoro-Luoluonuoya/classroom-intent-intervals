@@ -83,6 +83,15 @@
 
 ---
 
+## D-008 userId 用项目固定标识，不再等待真实 UID（2026-11-10）
+
+- **结论**：`SEEWO_USER_ID` 取固定标识 `classroom-intent`，不再为此阻塞开发。ticket 接口与 NLP 接口**均不校验该值**（已实测：`probe-uid` 同样可出票、可调 LLM），因此它在本项目中的作用仅是"归属标签"，不参与鉴权。
+- **适用范围**：`.env` 的 `SEEWO_USER_ID`、ticket 取票、LLM 调用的 `x-open-userId` / `user` 字段。
+- **替换条件**：以下任一情况出现时，必须换成真实希沃 UID——① 平台开始按 userId 维度校验或授权；② 需要按用户维度统计用量或排查限流；③ 平台明确要求 uid 合法。替换方式只需改 `.env` 一行。
+- **依据**：2026-11-10 实测。查询真实 UID 的路径已穷举：网关不提供用户查询接口（`/user/info`、`/user/me`、`/user/current`、`/app/info`、`/developer/info` 全为 404）；控制台 `open.seewo.com/dashboard` 需登录，非本人账号无法获取。单账号单项目场景下，用量按 appId 归集已足够。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |
