@@ -110,7 +110,8 @@ def probe_voice_formats(
         stream = None
         try:
             stream = iter(factory(candidate, packets, env))
-            first = next(stream)
+            # 早期候选（sliceType=1）不能算格式探测成功；必须等到终稿。
+            first = next(item for item in stream if item.stable)
             result.ok = True
             result.first_text = first.text
             result.first_start_ms = first.start_ms

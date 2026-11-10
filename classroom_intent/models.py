@@ -109,6 +109,8 @@ class Evidence:
     start_ms: int
     end_ms: int
     text: str
+    # 仅用于内部修订：记录该片段当时支持的意图类型，不进入对外事件契约。
+    intent_types: Tuple[str, ...] = ()
 
     def to_dict(self) -> Dict[str, object]:
         return {

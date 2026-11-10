@@ -65,6 +65,15 @@
 
 ---
 
+## D-007 ASR 采用“候选→终稿”双轨，候选事件可被终稿撤回（2026-11-10 用户接受建议）
+
+- **结论**：`sliceType=1` 作为开放候选，同一 `(voiceId,index)` 的 `sliceType=2` 作为终稿；候选与终稿共享 `segment_id`，按“同 ID 追加修订”覆盖证据，不新建重复事件。候选先输出 `open` 事件以满足首结果时延；终稿若不再命中目标意图，则从最终事件流撤回该候选，只在 `event_revisions.jsonl` 留下 `retracted` 审计记录。纯证据延长不重复推送 `event_update`，只落库，收口时输出最终区间。
+- **适用范围**：`classroom_intent/asr.py` 的片段产出、`pipeline.py` 的修订处理、`fsm.py` 的事件覆盖/撤回、`store.py` 的证据 UPSERT、`probe.py` 的成功判定（仍只认终稿）、`.env` 的 `SEEWO_ASR_EMIT_PARTIALS` / `SEEWO_ASR_PARTIAL_INTERVAL_MS` / `SEEWO_ASR_PARTIAL_MIN_CHARS`。
+- **作废条件**：服务端开始提供可靠的词级 `stableFlag` 或改变 `sliceType` 语义；或实测表明只靠终稿也能稳定满足 P95≤30 秒。
+- **依据**：2026-11-10 抓取 49 帧真实响应，同一句话 `voiceId/index` 不变，`sliceType=1` 文本单调增长、`endTime` 递增，`sliceType=2` 为终稿；30 秒样本首候选在音频 1.74 秒出现，终稿在 30 秒出现；20 秒端到端运行首事件输出于音频 6.54 秒。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |

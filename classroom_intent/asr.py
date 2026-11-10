@@ -62,6 +62,9 @@ class AsrConfig:
     idle_timeout_ms: int = IDLE_TIMEOUT_MS
     max_reconnects: int = 3
     end_timeout_ms: int = END_TIMEOUT_MS
+    emit_partials: bool = True
+    partial_interval_ms: int = 2_000
+    partial_min_chars: int = 3
 
     def __post_init__(self) -> None:
         if self.packet_ms <= 0:
@@ -70,12 +73,22 @@ class AsrConfig:
             raise ValueError("speed 必须在 (0, 3] 之间；3 倍速是协议硬顶")
         if self.sample_rate not in (8_000, 16_000):
             raise ValueError("sample_rate 只支持 8000 或 16000")
+        if self.partial_interval_ms < 0:
+            raise ValueError("partial_interval_ms 不能为负数")
+        if self.partial_min_chars < 1:
+            raise ValueError("partial_min_chars 必须大于等于 1")
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> "AsrConfig":
         def number(key: str, default: float) -> float:
             raw = str(env.get(key, "") or "").strip()
             return float(raw) if raw else default
+
+        def flag(key: str, default: bool) -> bool:
+            raw = str(env.get(key, "") or "").strip().lower()
+            if not raw:
+                return default
+            return raw in ("1", "true", "yes", "on")
 
         return cls(
             ws_url=str(env.get("SEEWO_ASR_WS_URL", "")).strip(),
@@ -88,6 +101,11 @@ class AsrConfig:
             speed=number("SEEWO_ASR_SPEED", 1.0),
             max_reconnects=int(number("SEEWO_ASR_MAX_RECONNECTS", 3)),
             end_timeout_ms=int(number("SEEWO_ASR_END_TIMEOUT_MS", END_TIMEOUT_MS)),
+            emit_partials=flag("SEEWO_ASR_EMIT_PARTIALS", True),
+            partial_interval_ms=int(
+                number("SEEWO_ASR_PARTIAL_INTERVAL_MS", 2_000)
+            ),
+            partial_min_chars=int(number("SEEWO_ASR_PARTIAL_MIN_CHARS", 3)),
         )
 
 
@@ -384,7 +402,9 @@ class AsrStreamSession:
         self._sleep = sleep
         self._on_connection = on_connection
         self._seen: Set[tuple] = set()
-        self._indexes: Dict[str, int] = {}
+        self._next_index: Dict[str, int] = {}
+        self._utterances: Dict[tuple, dict] = {}
+        self._partial_last: Dict[tuple, tuple] = {}
 
     def run(self) -> Iterator[TranscriptSegment]:
         attempt = 0
@@ -409,7 +429,7 @@ class AsrStreamSession:
                     if message is None:
                         continue
                     inbox.put(message)
-                    if self._is_end_message(message):
+                    if self._is_terminal_message(message):
                         finished.set()
                         return
 
@@ -458,7 +478,7 @@ class AsrStreamSession:
                     continue
                 if isinstance(item, Exception):
                     raise AsrReconnectError(f"接收失败：{item}")
-                if self._is_end_message(item):
+                if self._is_terminal_message(item):
                     continue
                 segment = self._to_segment(item)
                 if segment is not None:
@@ -472,7 +492,7 @@ class AsrStreamSession:
                 if isinstance(item, Exception):
                     # 课程结束后的连接关闭是正常现象，尾段已收到的结果优先保留。
                     return
-                if self._is_end_message(item):
+                if self._is_terminal_message(item):
                     return
                 segment = self._to_segment(item)
                 if segment is not None:
@@ -501,6 +521,28 @@ class AsrStreamSession:
             return False
         return isinstance(payload, dict) and str(payload.get("type", "")).lower() == "end"
 
+    @classmethod
+    def _is_terminal_message(cls, message: object) -> bool:
+        """课程级结束信号：文本 end，或无文本、finalFlag=1 的控制帧。"""
+        if cls._is_end_message(message):
+            return True
+        if not isinstance(message, str):
+            return False
+        try:
+            payload = json.loads(message)
+        except json.JSONDecodeError:
+            return False
+        if not isinstance(payload, dict):
+            return False
+        body = payload.get("data") or payload.get("result") or payload
+        if not isinstance(body, dict):
+            return False
+        text = str(body.get("voiceText") or "").strip()
+        final = body.get("finalFlag")
+        if isinstance(final, str):
+            final = final.strip().lower() in ("1", "true", "yes")
+        return bool(final) and not text
+
     def _to_segment(self, message: object) -> Optional[TranscriptSegment]:
         if not isinstance(message, str):
             return None
@@ -509,14 +551,47 @@ class AsrStreamSession:
         except json.JSONDecodeError:
             return None
         result = parse_result(payload)
-        if result is None or not result.stable:
+        if result is None:
             return None
-        key = (result.voice_id, result.start_ms, result.end_ms, result.text)
-        if key in self._seen:
+
+        is_stable = result.stable
+        is_partial = (not is_stable) and result.slice_type in (0, 1)
+        if not is_stable and not (self.config.emit_partials and is_partial):
             return None
-        self._seen.add(key)
-        index = self._indexes.get(result.voice_id, 0)
-        self._indexes[result.voice_id] = index + 1
+
+        utterance_key = (result.voice_id, result.index)
+        index = self._resolve_utterance_index(result, is_stable)
+        if index is None:
+            return None
+
+        if is_partial:
+            if len(result.text) < self.config.partial_min_chars:
+                return None
+            previous = self._partial_last.get(utterance_key)
+            if previous is not None:
+                previous_text, previous_end = previous
+                if result.text == previous_text:
+                    return None
+                punctuation = result.text.rstrip().endswith(("?", "？"))
+                if (
+                    result.end_ms - previous_end < self.config.partial_interval_ms
+                    and not punctuation
+                ):
+                    return None
+            self._partial_last[utterance_key] = (result.text, result.end_ms)
+        else:
+            self._partial_last.pop(utterance_key, None)
+            final_key = (
+                result.voice_id,
+                index,
+                result.start_ms,
+                result.end_ms,
+                result.text,
+            )
+            if final_key in self._seen:
+                return None
+            self._seen.add(final_key)
+
         return TranscriptSegment(
             course_id=self.course_id,
             voice_id=result.voice_id,
@@ -524,6 +599,33 @@ class AsrStreamSession:
             start_ms=result.start_ms,
             end_ms=result.end_ms,
             text=result.text,
-            stable=True,
+            stable=is_stable,
             final=result.final,
         )
+
+    def _resolve_utterance_index(
+        self, result: AsrResult, is_stable: bool
+    ) -> Optional[int]:
+        """给同一句话分配稳定的本地 index；重连重放不能生成新片段。"""
+        key = (result.voice_id, result.index)
+        state = self._utterances.get(key)
+        if state is not None and state["finalized"]:
+            # 同一服务端 index 在终稿后再次出现：只有明显从新时间点开始才算新句。
+            if result.start_ms >= state["last_end_ms"] - 100:
+                state = None
+            else:
+                return None
+        if state is None:
+            index = self._next_index.get(result.voice_id, 0)
+            self._next_index[result.voice_id] = index + 1
+            state = {
+                "segment_index": index,
+                "last_end_ms": result.end_ms,
+                "finalized": False,
+            }
+            self._utterances[key] = state
+        else:
+            state["last_end_ms"] = max(state["last_end_ms"], result.end_ms)
+        if is_stable:
+            state["finalized"] = True
+        return int(state["segment_index"])

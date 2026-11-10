@@ -17,6 +17,7 @@ class RunResult:
     processed_new_segments: int
     event_count: int
     manifest_path: str
+    revised_segments: int = 0
 
 
 class Pipeline:
@@ -40,6 +41,7 @@ class Pipeline:
         processed_new_segments: int,
         interruption_reason: Optional[str] = None,
         asr_connection_count: int = 1,
+        revised_segments: int = 0,
     ) -> None:
         existing = self.store.load_manifest() or {}
         started_at = existing.get("started_at") or utc_now()
@@ -63,6 +65,7 @@ class Pipeline:
             "asr_connection_count": asr_connection_count,
             "event_count": len(events),
             "processed_new_segments": processed_new_segments,
+            "revised_segments": revised_segments,
             "started_at": started_at,
             "ended_at": utc_now() if status in {"completed", "failed", "partial"} else None,
             "interruption_reason": interruption_reason,
@@ -107,20 +110,35 @@ class Pipeline:
             asr_connection_count=getattr(asr, "connection_count", 1) or 1,
         )
         processed_new = 0
+        revised = 0
 
         for segment in asr.iter_segments():
-            if self.store.is_processed(segment.segment_id):
+            existing = self.store.get_segment(segment.segment_id)
+            if (
+                existing is not None
+                and self.store.is_processed(segment.segment_id)
+                and existing.stable
+                and existing.text == segment.text
+                and existing.end_ms == segment.end_ms
+                and existing.stable == segment.stable
+            ):
+                continue
+            if existing is not None and existing.stable and not segment.stable:
                 continue
             self.store.ingest_segment(segment)
             history: Sequence[TranscriptSegment] = self.store.recent_segments(8)
             decision = analyzer.analyze(segment, history)
-            self.fsm.handle_segment(segment, decision)
+            if existing is None or not self.store.is_processed(segment.segment_id):
+                self.fsm.handle_segment(segment, decision)
+                processed_new += 1
+            else:
+                self.fsm.revise_segment(segment, decision)
+                revised += 1
             self.store.mark_processed(segment.segment_id)
             current = self.store.last_processed_audio_ms()
             self.store.set_state(
                 "last_processed_audio_ms", max(current, segment.end_ms)
             )
-            processed_new += 1
             self.store.write_checkpoint(status="running")
 
             if max_new_segments is not None and processed_new >= max_new_segments:
@@ -134,14 +152,17 @@ class Pipeline:
                     processed_new,
                     "segment_limit_reached",
                     asr_connection_count=getattr(asr, "connection_count", 1) or 1,
+                    revised_segments=revised,
                 )
                 self.store.write_checkpoint(status="partial")
+                self.store.export_segments()
                 return RunResult(
                     course_id=course_id,
                     status="partial",
                     processed_new_segments=processed_new,
                     event_count=self.store.count_events(),
                     manifest_path=str(self.store.manifest_path),
+                    revised_segments=revised,
                 )
 
         self.fsm.end_course(audio_duration_ms)
@@ -157,12 +178,15 @@ class Pipeline:
             "completed",
             processed_new,
             asr_connection_count=getattr(asr, "connection_count", 1) or 1,
+            revised_segments=revised,
         )
         self.store.write_checkpoint(status="completed")
+        self.store.export_segments()
         return RunResult(
             course_id=course_id,
             status="completed",
             processed_new_segments=processed_new,
             event_count=self.store.count_events(),
             manifest_path=str(self.store.manifest_path),
+            revised_segments=revised,
         )

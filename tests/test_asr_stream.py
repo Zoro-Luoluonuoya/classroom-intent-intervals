@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -229,6 +230,23 @@ class SessionTests(unittest.TestCase):
         session, _, _ = self._session([packet(0)], [lambda _t: transport], clock)
         self.assertEqual(list(session.run()), [])
         self.assertEqual(transport.sent_text, ['{"type":"end"}'])
+
+    def test_empty_final_frame_finishes_without_waiting_timeout(self) -> None:
+        clock = FakeClock()
+        terminal = json.dumps(
+            {"code": 0, "data": {"voiceId": "v1", "finalFlag": 1}},
+            ensure_ascii=False,
+        )
+        transport = MockTransport(
+            replies=[stable_message(0, 600, "请举手回答"), terminal]
+        )
+        session, _, _ = self._session(
+            [packet(i) for i in range(4)], [lambda _t: transport], clock
+        )
+        started = time.monotonic()
+        segments = list(session.run())
+        self.assertLess(time.monotonic() - started, 2.0)
+        self.assertEqual(len(segments), 1)
 
 
 class ForcedSplitTests(unittest.TestCase):

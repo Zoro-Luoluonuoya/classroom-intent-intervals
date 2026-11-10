@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import unittest
+
+from classroom_intent.models import (
+    ACTION_CANDIDATE,
+    ACTION_NONE,
+    INTENT_ANSWER_UNSPECIFIED,
+    INTENT_HAND_RAISE,
+    INTENT_STAND_ANSWER,
+)
+from classroom_intent.rules import analyze_text
+
+
+class RuleAnalyzerTests(unittest.TestCase):
+    def assert_types(self, text: str, expected) -> None:
+        decision = analyze_text(text)
+        self.assertEqual(decision.action, ACTION_CANDIDATE)
+        self.assertEqual(decision.intent_types, tuple(expected))
+
+    def test_explicit_hand_raise(self) -> None:
+        self.assert_types("会的同学请举手回答", [INTENT_HAND_RAISE])
+        self.assert_types("想到答案的把手举起来", [INTENT_HAND_RAISE])
+
+    def test_explicit_stand_answer(self) -> None:
+        self.assert_types("请起立回答这个问题", [INTENT_STAND_ANSWER])
+        self.assert_types("你站起来说说你的想法", [INTENT_STAND_ANSWER])
+
+    def test_unspecified_answer_invite(self) -> None:
+        self.assert_types("谁来回答这个问题？", [INTENT_ANSWER_UNSPECIFIED])
+        self.assert_types("请你来说说你的想法", [INTENT_ANSWER_UNSPECIFIED])
+
+    def test_compound_instruction_is_multilabel(self) -> None:
+        self.assert_types(
+            "请起立并举手回答", [INTENT_HAND_RAISE, INTENT_STAND_ANSWER]
+        )
+
+    def test_greeting_routine_and_exclusion(self) -> None:
+        for text in (
+            "上课起立，老师好",
+            "同学们请坐下",
+            "要去上厕所的同学举手",
+            "请站起来拿一下书",
+            "大家安静一下",
+            "这道题对不对？",
+            "举手之劳，不用客气",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(analyze_text(text).action, ACTION_NONE)
+
+    def test_exclusion_in_one_clause_does_not_kill_another(self) -> None:
+        self.assert_types("大家安静一下，请举手回答", [INTENT_HAND_RAISE])
+
+    def test_empty_text(self) -> None:
+        self.assertEqual(analyze_text("   ").action, ACTION_NONE)

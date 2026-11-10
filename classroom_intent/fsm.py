@@ -5,6 +5,7 @@ from typing import Callable, Optional
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
+    ACTION_NONE,
     CLOSE_REASON_TO_STATUS,
     Event,
     Evidence,
@@ -48,7 +49,7 @@ class EventStateMachine:
             start_ms=segment.start_ms,
             end_ms=None,
             status="open",
-            evidence=[self._evidence(segment)],
+            evidence=[self._evidence(segment, decision)],
             confidence=decision.confidence,
             revision=1,
             model_version=self.config.model_version,
@@ -60,12 +61,15 @@ class EventStateMachine:
         return event
 
     @staticmethod
-    def _evidence(segment: TranscriptSegment) -> Evidence:
+    def _evidence(
+        segment: TranscriptSegment, decision: Optional[AnalysisDecision] = None
+    ) -> Evidence:
         return Evidence(
             segment_id=segment.segment_id,
             start_ms=segment.start_ms,
             end_ms=segment.end_ms,
             text=segment.text,
+            intent_types=tuple(decision.intent_types) if decision else (),
         )
 
     def _merge_event(
@@ -79,7 +83,7 @@ class EventStateMachine:
                 merged_types.append(intent_type)
         if merged_types != event.intent_types:
             event.intent_types = merged_types
-        event.evidence.append(self._evidence(segment))
+        event.evidence.append(self._evidence(segment, decision))
         event.evidence.sort(key=lambda item: (item.start_ms, item.end_ms))
         event.confidence = max(event.confidence, decision.confidence)
         event.revision += 1
@@ -146,6 +150,73 @@ class EventStateMachine:
             self.store.set_active_event_id(existing.event_id)
             return self._merge_event(existing, segment, decision)
         return self._new_event(segment, decision)
+
+    def revise_segment(
+        self, segment: TranscriptSegment, decision: AnalysisDecision
+    ) -> Optional[Event]:
+        """用同一片段的终稿覆盖候选结论。
+
+        ASR 的 sliceType=1 是候选，sliceType=2 是终稿；两者共享 segment_id。
+        终稿可能改文本、改意图，也可能证明候选是误报。候选事件只保留在
+        修订历史里，不进入最终事件流。
+        """
+        event_id = self.store.find_event_by_segment(segment.segment_id)
+        if event_id is None:
+            return self.handle_segment(segment, decision)
+        event = self.store.get_event(event_id)
+        if event is None:
+            return self.handle_segment(segment, decision)
+
+        previous_types = list(event.intent_types)
+
+        if decision.action == ACTION_CLOSE:
+            assert decision.close_reason is not None
+            close_at = (
+                decision.close_at_ms
+                if decision.close_at_ms is not None
+                else segment.start_ms
+            )
+            return self.close_active(decision.close_reason, close_at)
+
+        evidence = [
+            item for item in event.evidence if item.segment_id != segment.segment_id
+        ]
+        evidence.append(self._evidence(segment, decision))
+        evidence.sort(key=lambda item: (item.start_ms, item.end_ms))
+        event.evidence = evidence
+
+        merged_types = []
+        for item in evidence:
+            for intent_type in item.intent_types:
+                if intent_type not in merged_types:
+                    merged_types.append(intent_type)
+        if not merged_types:
+            return self._retract_event(event)
+
+        event.intent_types = merged_types
+        event.start_ms = min(item.start_ms for item in evidence)
+        if decision.action == ACTION_CANDIDATE:
+            event.confidence = decision.confidence
+        elif decision.action == ACTION_NONE:
+            event.confidence = min(event.confidence, 0.5)
+        event.revision += 1
+        event.updated_at = utc_now()
+        self.store.save_event(event)
+        if event.intent_types != previous_types:
+            self._notify("event_update", event)
+        return event
+
+    def _retract_event(self, event: Event) -> None:
+        payload = event.to_dict()
+        payload["status"] = "retracted"
+        payload["retracted"] = True
+        payload["revision"] = event.revision + 1
+        payload["updated_at"] = utc_now()
+        self.store.retract_event(event, payload)
+        event.status = "retracted"
+        event.revision += 1
+        event.updated_at = payload["updated_at"]
+        self._notify("event_retracted", event)
 
     def close_active(self, reason: str, end_ms: int) -> Optional[Event]:
         if reason not in CLOSE_REASON_TO_STATUS:

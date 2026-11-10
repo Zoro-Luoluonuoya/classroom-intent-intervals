@@ -39,6 +39,7 @@ class CourseStore:
         self.events_path = self.course_dir / "events.jsonl"
         self.revisions_path = self.course_dir / "event_revisions.jsonl"
         self.segments_path = self.course_dir / "segments.jsonl"
+        self.segment_revisions_path = self.course_dir / "segment_revisions.jsonl"
         self.errors_path = self.course_dir / "errors.jsonl"
         self.checkpoint_path = self.course_dir / "checkpoint.json"
         self.manifest_path = self.course_dir / "manifest.json"
@@ -48,7 +49,13 @@ class CourseStore:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=FULL")
         self._init_schema()
-        for path in (self.events_path, self.revisions_path, self.segments_path, self.errors_path):
+        for path in (
+            self.events_path,
+            self.revisions_path,
+            self.segments_path,
+            self.segment_revisions_path,
+            self.errors_path,
+        ):
             path.touch(exist_ok=True)
 
     def _init_schema(self) -> None:
@@ -91,6 +98,7 @@ class CourseStore:
                 start_ms INTEGER NOT NULL,
                 end_ms INTEGER NOT NULL,
                 text TEXT NOT NULL,
+                intent_types TEXT,
                 PRIMARY KEY (event_id, segment_id),
                 FOREIGN KEY (event_id) REFERENCES events(event_id)
             );
@@ -115,6 +123,11 @@ class CourseStore:
         }
         if "intent_types" not in columns:
             self._conn.execute("ALTER TABLE events ADD COLUMN intent_types TEXT")
+        evidence_columns = {
+            row["name"] for row in self._conn.execute("PRAGMA table_info(event_evidence)")
+        }
+        if "intent_types" not in evidence_columns:
+            self._conn.execute("ALTER TABLE event_evidence ADD COLUMN intent_types TEXT")
         self._conn.commit()
 
     def close(self) -> None:
@@ -147,10 +160,17 @@ class CourseStore:
     def ingest_segment(self, segment: TranscriptSegment) -> bool:
         cursor = self._conn.execute(
             """
-            INSERT OR IGNORE INTO segments(
+            INSERT INTO segments(
                 segment_id, course_id, voice_id, seq_index, start_ms, end_ms,
                 text, stable, final, processed, received_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+            ON CONFLICT(segment_id) DO UPDATE SET
+                start_ms=excluded.start_ms,
+                end_ms=excluded.end_ms,
+                text=excluded.text,
+                stable=excluded.stable,
+                final=excluded.final,
+                received_at=excluded.received_at
             """,
             (
                 segment.segment_id,
@@ -168,9 +188,30 @@ class CourseStore:
         self._conn.commit()
         inserted = cursor.rowcount > 0
         if inserted:
-            with self.segments_path.open("a", encoding="utf-8", newline="\n") as handle:
+            with self.segment_revisions_path.open("a", encoding="utf-8", newline="\n") as handle:
                 handle.write(json.dumps(segment.to_dict(), ensure_ascii=False) + "\n")
         return inserted
+
+
+    def get_segment(self, segment_id: str) -> Optional[TranscriptSegment]:
+        row = self._conn.execute(
+            "SELECT * FROM segments WHERE segment_id = ?", (segment_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        return TranscriptSegment(
+            course_id=row["course_id"],
+            voice_id=row["voice_id"],
+            index=row["seq_index"],
+            start_ms=row["start_ms"],
+            end_ms=row["end_ms"],
+            text=row["text"],
+            stable=bool(row["stable"]),
+            final=bool(row["final"]),
+        )
+
+    def is_segment_processed(self, segment_id: str) -> bool:
+        return self.is_processed(segment_id)
 
     def is_processed(self, segment_id: str) -> bool:
         row = self._conn.execute(
@@ -237,6 +278,9 @@ class CourseStore:
                 start_ms=item["start_ms"],
                 end_ms=item["end_ms"],
                 text=item["text"],
+                intent_types=tuple(
+                    json.loads(item["intent_types"] or "[]")
+                ),
             )
             for item in evidence_rows
         ]
@@ -270,7 +314,9 @@ class CourseStore:
                     created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(event_id) DO UPDATE SET
+                    intent_type=excluded.intent_type,
                     intent_types=excluded.intent_types,
+                    start_ms=excluded.start_ms,
                     end_ms=excluded.end_ms,
                     status=excluded.status,
                     confidence=excluded.confidence,
@@ -298,9 +344,15 @@ class CourseStore:
             for position, item in enumerate(event.evidence):
                 self._conn.execute(
                     """
-                    INSERT OR IGNORE INTO event_evidence(
-                        event_id, segment_id, position, start_ms, end_ms, text
-                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO event_evidence(
+                        event_id, segment_id, position, start_ms, end_ms, text, intent_types
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(event_id, segment_id) DO UPDATE SET
+                        position=excluded.position,
+                        start_ms=excluded.start_ms,
+                        end_ms=excluded.end_ms,
+                        text=excluded.text,
+                        intent_types=excluded.intent_types
                     """,
                     (
                         event.event_id,
@@ -309,6 +361,7 @@ class CourseStore:
                         item.start_ms,
                         item.end_ms,
                         item.text,
+                        json.dumps(list(item.intent_types), ensure_ascii=False),
                     ),
                 )
             self._conn.execute(
@@ -321,6 +374,37 @@ class CourseStore:
                     utc_now(),
                 ),
             )
+        self.export_events()
+        self.export_revisions()
+
+    def find_event_by_segment(self, segment_id: str) -> Optional[str]:
+        row = self._conn.execute(
+            "SELECT event_id FROM event_evidence WHERE segment_id = ? LIMIT 1",
+            (segment_id,),
+        ).fetchone()
+        return str(row["event_id"]) if row is not None else None
+
+    def retract_event(self, event: Event, payload: Dict[str, object]) -> None:
+        """删除候选事件，并保留一条审计修订；对外事件流不再包含它。"""
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR IGNORE INTO event_revisions(event_id, revision, payload_json, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (
+                    event.event_id,
+                    int(payload.get("revision", event.revision + 1)),
+                    json.dumps(payload, ensure_ascii=False),
+                    utc_now(),
+                ),
+            )
+            self._conn.execute(
+                "DELETE FROM event_evidence WHERE event_id = ?", (event.event_id,)
+            )
+            self._conn.execute(
+                "DELETE FROM events WHERE event_id = ?", (event.event_id,)
+            )
+        if self.active_event_id() == event.event_id:
+            self.set_active_event_id(None)
         self.export_events()
         self.export_revisions()
 
@@ -352,6 +436,29 @@ class CourseStore:
             handle.flush()
             os.fsync(handle.fileno())
         tmp.replace(self.events_path)
+
+    def export_segments(self) -> None:
+        rows = self._conn.execute(
+            "SELECT * FROM segments ORDER BY start_ms, voice_id, seq_index"
+        ).fetchall()
+        tmp = self.segments_path.with_suffix(".jsonl.tmp")
+        with tmp.open("w", encoding="utf-8", newline="\n") as handle:
+            for row in rows:
+                payload = {
+                    "segment_id": row["segment_id"],
+                    "course_id": row["course_id"],
+                    "voice_id": row["voice_id"],
+                    "index": row["seq_index"],
+                    "start_ms": row["start_ms"],
+                    "end_ms": row["end_ms"],
+                    "text": row["text"],
+                    "stable": bool(row["stable"]),
+                    "final": bool(row["final"]),
+                }
+                handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        tmp.replace(self.segments_path)
 
     def export_revisions(self) -> None:
         rows = self._conn.execute(

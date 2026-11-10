@@ -2,7 +2,7 @@
 
 从连续课堂语音中识别教师发起的互动意图，并输出与原始音频对齐的时间区间，供后续举手、起立分析使用。
 
-当前完成 S1 离线骨架：fake ASR、fake 意图分析、事件状态机、SQLite 持久化、检查点恢复和查询 CLI。真实 ASR 与 LLM 尚未接入。数据范围为 `data/raw/` 中全部 17 节课程。
+当前完成 S1 骨架与 S2 真实 ASR 链路：PCM 解码、流式识别、候选/终稿双轨、事件状态机、SQLite 持久化、检查点恢复和查询 CLI。意图侧已有可解释规则基线，LLM 接口待配置。数据范围为 `data/raw/` 中全部 17 节课程。
 
 ## 快速验证
 
@@ -17,6 +17,14 @@ python3 -m classroom_intent run \
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+真实课程端到端（1 倍速；前 3 分钟）：
+
+```bash
+python3 scripts/run_course.py --seq 001 --max-duration-ms 180000 --speed 1.0
+```
+
+`manifest.timing` 会记录首候选、首终稿的音频时间和本地耗时。真实 ASR 需要 `.env` 中的凭据，模板见 `.env.example`。
 
 按时间点或时间范围查询互动区间：
 
@@ -51,7 +59,8 @@ python3 -m classroom_intent batch --dry-run
 每门课写入独立目录 `data/runs/<course_id>/`：
 
 - `manifest.json`：课程状态、音频水位、事件数和尾部处理情况；
-- `segments.jsonl`：去重后的 ASR 片段；
+- `segments.jsonl`：每个片段的最新版本（收口时导出）；
+- `segment_revisions.jsonl`：候选→终稿的片段修订历史；
 - `events.jsonl`：每个事件的最新结果；
 - `event_revisions.jsonl`：事件修订历史；
 - `errors.jsonl`：结构化失败记录；

@@ -18,7 +18,7 @@
 | userId | ⚠️ 临时用 `probe-uid`，握手不校验；仍需换真实希沃 UID |
 | 并发配额 | ❌ 未测（只影响跑批时长，不阻塞联调） |
 
-**唯一遗留的小问题**：`wordList` 默认为空（27 帧零词），词级 `stableFlag` 需要服务商参数开启；以及 `sliceType=2` 稳态帧一句话只出现一次，影响区间判定策略，详见第八节。
+**唯一遗留的小问题**：`wordList` 默认为空（27 帧零词），词级 `stableFlag` 需要服务商参数开启；`sliceType=2` 稳态帧一句话只出现一次的问题已用 D-007 双轨解决。真实 userId 与并发配额仍待确认。
 
 ---
 
@@ -50,18 +50,18 @@
 
 ---
 
-## 二、要账号（4 项，仍未解决，一次问完）
+## 二、账号与凭据状态
 
 | 编号 | 事项 | 状态 |
 | --- | --- | --- |
-| B-02 | `app_id` + `user_id` | ❌ 未解决（只缺这两个值，接口已通） |
-| B-03 | `appSecret` | ❌ 未解决（**必需项**，签名依赖；`.env` 已预留 `SEEWO_APP_SECRET`） |
+| B-02 | `app_id` + `user_id` | ✅ 已提供（appId 有效；userId 当前为 `probe-uid` 临时值，握手不校验，正式跑批前替换） |
+| B-03 | `appSecret` | ✅ 已提供（native 签名实机通过） |
 | B-04 | 凭据属测试还是正式环境 | ✅ 结论明确：**按生产环境申请**（SDK README 原文），auth.host 固定 `https://openapi.seewo.com`；业务 host 可指 dev 联调 |
-| B-04b | 测试环境该用 `ai-open-dev.test` 还是 `ai-open.test` | ✅ 基本确认：两者 DNS 解析到**同一 IP 10.20.10.16**，属同一网关，只是主机名不同；文档正文与附录不一致但不影响连通，先按正文用 `-dev` 那个 |
+| B-04b | 测试环境该用 `ai-open-dev.test` 还是 `ai-open.test` | ✅ 已实测：`ai-open.test.seewo.com` 可正常握手与识别；`-dev` 主机名曾返回 HTTP 404，当前配置统一用 `ai-open.test` |
 
-**一句话问法**（三条并成一句）：
+**现在只需要问两件事**：
 
-> 请给我这组凭据的 appId、userId、appSecret（三个都要，appSecret 是签名必需项），并告诉我这个应用开通了哪家 ASR 模型、ASR 并发配额是多少。
+> 这组凭据对应的真实 userId 是多少？该 appId 的 ASR 并发配额是多少？
 
 ---
 
