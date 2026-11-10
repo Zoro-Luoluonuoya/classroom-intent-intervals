@@ -158,20 +158,22 @@ class WebSocketTransport:
 def build_ws_url(config: AsrConfig, ticket: str, app_id: str, user_id: str) -> str:
     """把 ticket 与识别参数拼到 WS 地址上。
 
-    平台参数名以真实联调为准；当前按文档字段的 camelCase 形式拼接，若联调返回
-    参数错误，只改这一个函数，不影响流式会话。
+    参数命名依据 `docs/需求原始材料/ASR接口摘要-2025-05-26.md`：握手 query 一律
+    snake_case（`app_id` / `user_id` / `ticket` / `engine_model_type` /
+    `voice_format` / `model_type` / `sample_rate`）。注意响应 JSON 是 camelCase
+    （`voiceText` / `startTime` / `finalFlag` / `sliceType`），不要与 query 混用。
     """
     parts = urlsplit(config.ws_url)
     query = dict(parse_qsl(parts.query, keep_blank_values=True))
     query.update(
         {
             "ticket": ticket,
-            "appId": app_id,
-            "userId": user_id,
-            "modelType": config.model_type,
-            "engineModelType": config.engine_model_type,
-            "voiceFormat": config.voice_format,
-            "sampleRate": str(config.sample_rate),
+            "app_id": app_id,
+            "user_id": user_id,
+            "model_type": config.model_type,
+            "engine_model_type": config.engine_model_type,
+            "voice_format": config.voice_format,
+            "sample_rate": str(config.sample_rate),
         }
     )
     query = {key: value for key, value in query.items() if value not in ("", None)}

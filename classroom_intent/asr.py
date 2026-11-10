@@ -219,29 +219,32 @@ def _first(payload: Mapping[str, object], keys: Iterable[str], default=None):
 
 
 def parse_result(payload: object) -> Optional[AsrResult]:
-    """解析平台返回；只把 slice_type=2（或显式 final）视为稳定片段。"""
+    """解析平台响应。
+
+    边界：握手 query 是 snake_case，响应 JSON 是 camelCase。这里只认响应字段
+    `voiceText` / `voiceId` / `startTime` / `endTime` / `index` / `sliceType` /
+    `finalFlag` / `wordList`，不要拿 query 的 `voice_format` 之类名字来套。
+    只把 sliceType=2（或没有 sliceType 但 finalFlag=1）视为稳定片段。
+    """
     if not isinstance(payload, dict):
         return None
     body = payload.get("data") or payload.get("result") or payload
     if not isinstance(body, dict):
         return None
-    text = str(
-        _first(body, ("voice_text_str", "voiceTextStr", "text", "result_text", "resultText"), "")
-        or ""
-    ).strip()
+    text = str(_first(body, ("voiceText",), "") or "").strip()
     if not text:
         return None
-    raw_slice = _first(body, ("slice_type", "sliceType"), None)
+    raw_slice = _first(body, ("sliceType",), None)
     try:
         slice_type = int(raw_slice) if raw_slice is not None else -1
     except (TypeError, ValueError):
         slice_type = -1
-    raw_final = _first(body, ("finalFlag", "final_flag", "is_final", "isFinal", "final"), False)
+    raw_final = _first(body, ("finalFlag",), False)
     final = bool(raw_final) if not isinstance(raw_final, str) else raw_final.lower() in ("1", "true", "yes")
     if slice_type not in (0, 1, 2, -1):
         slice_type = -1
-    start_ms = _first(body, ("start_time", "startTime", "start_ms", "startMs"), 0)
-    end_ms = _first(body, ("end_time", "endTime", "end_ms", "endMs"), start_ms)
+    start_ms = _first(body, ("startTime",), 0)
+    end_ms = _first(body, ("endTime",), start_ms)
     try:
         start = int(start_ms)
         end = int(end_ms)
@@ -249,8 +252,8 @@ def parse_result(payload: object) -> Optional[AsrResult]:
         return None
     if end < start:
         return None
-    voice_id = str(_first(body, ("voice_id", "voiceId", "voice"), "voice"))
-    raw_index = _first(body, ("index", "seq", "sequence", "segment_index"), 0)
+    voice_id = str(_first(body, ("voiceId",), "voice"))
+    raw_index = _first(body, ("index",), 0)
     try:
         index = int(raw_index)
     except (TypeError, ValueError):

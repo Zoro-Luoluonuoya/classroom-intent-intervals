@@ -11,7 +11,8 @@
 - **唯一的硬阻塞 B-01（ticket 鉴权）已解除。** 依据不是文档，是源码：`seewo-ai-open-sdk` 的 `AiOpenAuthApi.getTicket()` 把签名串、四个请求头、接口路径全部写明，SWQA 接口页（api/14277/interface/76849）给了返回体结构。`scripts/get_ticket.py` 已按此实现 native 模式，20 项单测通过（含签名复算、失败码、脱敏）。
 - 剩下真正缺的只有**凭据本身**：appId、userId、appSecret 三个值。这是平台签发的，猜不出来。
 - 服务商文档 + SDK 一起，救活了格式、时间戳、中间结果语义；「必须转码」正式修正为「可能可直推」。
-- 仍未知：平台侧 `AsrVoiceFormatType` 的字符串写法、账号开通哪家模型、并发配额。这三项都是**拿到凭据后连一次就能测出来**，不需要再查文档。
+- 仍未知的只剩三件：**账号开通哪家模型**、**`voice_format` 的 AAC 枚举写法**、**并发配额**。前两件拿到凭据连一次就能试出来，第三件问账号管理员。
+- 补充（四轮）：WS 握手参数命名**不需要等联调**——接口摘要文档写得很清楚，请求 query 全 snake_case（`app_id`/`user_id`/`ticket`/`engine_model_type`/`voice_format`/`model_type`/`sample_rate`），响应 JSON 全 camelCase。详见第六节。
 
 ---
 
@@ -133,7 +134,55 @@
 
 ---
 
-## 六、已经确认的事实（不要再重复问）
+## 六、S2 联调参数清单：请求 snake_case、响应 camelCase（别再猜）
+
+来源：`docs/需求原始材料/ASR接口摘要-2025-05-26.md`（inner-cloud 1541 抓取）。这一节是为了终止「参数名要等联调才知道」的猜测——文档里写得很明确。
+
+### 6.1 握手用 URL query，**全部 snake_case**
+
+| 参数 | 必传 | 值 | 备注 |
+| --- | --- | --- | --- |
+| `app_id` | 是 | 开放平台 appId | 不是 `appId` |
+| `user_id` | 是 | 用户 UID | 不是 `userId` |
+| `ticket` | 是 | `get_ticket.py` 取回的一次性票 | 5 秒有效期 |
+| `engine_model_type` | 建议 | 默认 `COMMON_CHINESE_16K` | 平台封装名，非腾讯原生 `16k_zh` |
+| `voice_format` | 建议 | 文档默认 `SPEEX` | 取值未列全，见 6.3 |
+| `model_type` | 建议 | `TENCENT_SPEECH_RECOGNITION` / `TING_WU_SPEECH_RECOGNITION` / `GOOGLE_SPEECH_RECOGNITION` | 这三个就是全部合法值 |
+| `sample_rate` | 建议 | 16000 | 与源音频一致 |
+
+**结论**：`build_ws_url` 若按 camelCase（`appId=..&userId=..&engineModelType=..`）拼，握手会失败。**这条不需要等联调，现在就该改成 snake_case。**
+
+### 6.2 响应 JSON 是 **camelCase**，与请求参数不是同一套命名
+
+| 字段 | 含义 |
+| --- | --- |
+| `code` | 0 为成功 |
+| `errorMsg` | 成功为 `success` |
+| `data.voiceText` | 当前一段话文本 |
+| `data.voiceId` | 本次 WS 请求唯一标识 |
+| `data.index` | 段落在音频流中的序号，从 0 递增 |
+| `data.startTime` / `data.endTime` | 该段起止时间 |
+| `data.finalFlag` | =1 表示整条音频流识别结束 |
+| `data.wordList` | 词列表：`word`、`startTime`、`endTime`、`stableFlag` |
+| `data.sliceType` | 段状态；对应腾讯 `slice_type`，**只认稳态（=2）切区间** |
+
+两条硬规则：
+1. **请求 snake_case、响应 camelCase**，解析层别复用同一份字段名映射；
+2. `stableFlag=1` 是词级稳定、`sliceType=2` 是段级稳态，两者不等价，切区间用后者。
+
+### 6.3 `voice_format` 枚举：不必先填，可一次探测
+
+文档对 `voice_format` 只写「默认 SPEEX」，没列全取值。三种处理，按成本排序：
+
+1. **先不传**：该参数是「建议」级，服务端按默认 `SPEEX` 走。能出结果就说明链路通，格式问题留到质量对比阶段再优化；
+2. **要直推 AAC**，在同一个连接上依次试三个候选：`AAC`、`aac`、`16`（腾讯侧整数枚举 16=aac）。握手被拒就是写法不对，换成下一个，最多 3 次；
+3. 若三个都不通，回退 `transcode`（D-003 已定两条路径并存），把 16 kHz/单声道/s16le PCM 编码后发送。
+
+**判定信号**：握手成功且首个 `sliceType=2` 片段的 `voiceText` 非空 = 格式被接受；握手即断或 `errorMsg` 非 `success` = 格式不被接受。不要用「连接建立了」当成功标准，要看到稳定文本。
+
+---
+
+## 七、已经确认的事实（不要再重复问）
 
 - **WebSocket 地址**：测试 `wss://ai-open-dev.test.seewo.com/websocket/v1/asr`；生产 `wss://ai-open.seewo.com/websocket/v1/asr`；fat 附录写 `ai-open.test.seewo.com`，与 `-dev` 同 IP，二选一都能通
 - **是流式的**：握手成功后持续推二进制流，无额外分片协议

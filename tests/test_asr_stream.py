@@ -50,13 +50,19 @@ def packet(index: int, duration_ms: int = 200) -> AudioPacket:
 def stable_message(start: int, end: int, text: str, index: int = 0) -> str:
     return json.dumps(
         {
+            "code": 0,
+            "errorMsg": "success",
             "data": {
-                "voice_id": "v1",
+                "voiceText": text,
+                "voiceId": "v1",
                 "index": index,
-                "slice_type": 2,
-                "start_time": start,
-                "end_time": end,
-                "voice_text_str": text,
+                "sliceType": 2,
+                "startTime": start,
+                "endTime": end,
+                "finalFlag": 0,
+                "wordList": [
+                    {"word": text, "startTime": start, "endTime": end, "stableFlag": 1}
+                ],
             }
         },
         ensure_ascii=False,
@@ -66,13 +72,19 @@ def stable_message(start: int, end: int, text: str, index: int = 0) -> str:
 def unstable_message(start: int, end: int, text: str) -> str:
     return json.dumps(
         {
+            "code": 0,
+            "errorMsg": "success",
             "data": {
-                "voice_id": "v1",
+                "voiceText": text,
+                "voiceId": "v1",
                 "index": 0,
-                "slice_type": 1,
-                "start_time": start,
-                "end_time": end,
-                "voice_text_str": text,
+                "sliceType": 1,
+                "startTime": start,
+                "endTime": end,
+                "finalFlag": 0,
+                "wordList": [
+                    {"word": text, "startTime": start, "endTime": end, "stableFlag": 0}
+                ],
             }
         },
         ensure_ascii=False,
@@ -103,7 +115,7 @@ class ParserTests(unittest.TestCase):
                     "sliceType": "2",
                     "startTime": 100,
                     "endTime": 900,
-                    "voiceTextStr": "谁来回答",
+                    "voiceText": "谁来回答",
                 }
             }
         )
@@ -115,6 +127,21 @@ class ParserTests(unittest.TestCase):
         result = parse_result(json.loads(unstable_message(0, 500, "谁来")))
         assert result is not None
         self.assertFalse(result.stable)
+
+    def test_response_parser_does_not_accept_query_style_names(self) -> None:
+        """请求 query 是 snake_case，响应是 camelCase；解析层不能复用 query 名字。"""
+        result = parse_result(
+            {
+                "data": {
+                    "voice_text_str": "谁来回答",
+                    "voice_id": "v",
+                    "slice_type": 2,
+                    "start_time": 0,
+                    "end_time": 500,
+                }
+            }
+        )
+        self.assertIsNone(result)
 
 
 class SessionTests(unittest.TestCase):
