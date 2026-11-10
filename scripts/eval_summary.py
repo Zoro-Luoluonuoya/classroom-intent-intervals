@@ -59,6 +59,8 @@ def load_rows() -> List[Dict[str, object]]:
                 "fn": overall.get("fn"),
                 "precision": overall.get("precision"),
                 "recall": overall.get("recall"),
+                "pred": data.get("pred"),
+                "labels": data.get("labels"),
                 "mtime": path.stat().st_mtime,
                 "file": path.name,
             }
@@ -85,9 +87,102 @@ def verdict(row: Dict[str, object]) -> str:
     return "均未达标"
 
 
+def rel_path(path: object) -> str:
+    """把评估文件里的绝对路径转成仓库相对路径，便于写进文档。"""
+    if not path:
+        return "-"
+    try:
+        return str(Path(str(path)).resolve().relative_to(ROOT))
+    except (OSError, ValueError):
+        return str(path)
+
+
+def replay_segments_path(pred_path: object) -> Optional[str]:
+    """从 replay run 的 summary.json 读取 ASR 输入片段路径。"""
+    if not pred_path:
+        return None
+    summary = Path(str(pred_path)).parent / "summary.json"
+    try:
+        data = json.loads(summary.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("segments_path")
+    return str(value) if value else None
+
+
+def combined_refine2_section(rows: List[Dict[str, object]]) -> List[str]:
+    """记录 refine2 的片段级合并指标，并说明与留出集单报的口径差异。
+
+    91.7%/86.8% 经常被单独引用；如果不写清楚它是 38 个正例的合并微平均，
+    很容易和留出集单报的 94.4%/85.0% 混成两次独立实验。
+    """
+    by_split = {str(r["split"]): r for r in rows if r["variant"] == "refine2"}
+    if "0-600s" not in by_split or "600-1200s" not in by_split:
+        return []
+
+    dev = by_split["0-600s"]
+    held = by_split["600-1200s"]
+    tp = int(dev["tp"]) + int(held["tp"])
+    fp = int(dev["fp"]) + int(held["fp"])
+    fn = int(dev["fn"]) + int(held["fn"])
+    positives = int(dev["positives"]) + int(held["positives"])
+    precision = tp / (tp + fp) if tp + fp else None
+    recall = tp / (tp + fn) if tp + fn else None
+
+    pred = dev.get("pred") or held.get("pred")
+    asr_input = replay_segments_path(pred)
+    lines: List[str] = []
+    lines.append("### 片段级合并指标（refine2）")
+    lines.append("")
+    lines.append(
+        "> 口径：**片段级**，不是事件级。预测来源 run：`%s`；ASR 输入：`%s`。"
+        % (rel_path(pred), rel_path(asr_input))
+    )
+    lines.append("")
+    lines.append("| 集合 | 正例 | TP | FP | FN | Precision | Recall |")
+    lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for title, row in (("开发集 0–600s", dev), ("留出集 600–1200s", held)):
+        lines.append(
+            "| %s | %s | %s | %s | %s | %s | %s |"
+            % (
+                title,
+                row["positives"],
+                row["tp"],
+                row["fp"],
+                row["fn"],
+                pct(row["precision"]),
+                pct(row["recall"]),
+            )
+        )
+    lines.append(
+        "| 合并（开发集 + 留出集） | %d | %d | %d | %d | %s | %s |"
+        % (positives, tp, fp, fn, pct(precision), pct(recall))
+    )
+    lines.append("")
+    lines.append("口径差异：")
+    lines.append("")
+    lines.append(
+        "- `%s / %s` 是开发集与留出集合并后的微平均（%d 个正例，TP/FP/FN 相加后重算），"
+        "不是两个子集百分比的算术平均。" % (pct(precision), pct(recall), positives)
+    )
+    lines.append(
+        "- `%s / %s` 只是留出集 600–1200s 的 %s 个正例，不包含开发集的 %s 个正例。"
+        % (pct(held["precision"]), pct(held["recall"]), held["positives"], dev["positives"])
+    )
+    lines.append(
+        "- 两者使用同一份 `refine2` 回放结果；差异来自统计范围，不是模型或阈值不同，"
+        "不能当作两次独立实验。"
+    )
+    lines.append("- 两者都是片段级；事件级 P/R 仍需事件级冻结标注后才能计算。")
+    lines.append("")
+    return lines
+
+
 def to_markdown(rows: List[Dict[str, object]]) -> str:
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines: List[str] = []
+    lines.append("> 人工判定口径与依据见 [docs/标注口径-017-人工判定.md](标注口径-017-人工判定.md)。")
+    lines.append("")
     lines.append("# 017 课程实验记录（自动生成）")
     lines.append("")
     lines.append("> 生成时间：%s，数据来源：`data/labels/*_eval_*.json`" % now)
@@ -132,6 +227,7 @@ def to_markdown(rows: List[Dict[str, object]]) -> str:
             )
         lines.append("")
 
+    lines.extend(combined_refine2_section(rows))
     lines.extend(risk_section(rows))
     return "\n".join(lines)
 
