@@ -6,13 +6,19 @@
 
 ## 当前结论
 
-**10 项里已解决 5 项、部分解决 2 项、仍死 1 项。**
+**S2 已实测打通，不再有硬阻塞。** 2026-11-10 11:40 实机验证：取票 → WebSocket 握手 → 推送 PCM → 收到真实转录文本，全链路成功。
 
-- **唯一的硬阻塞 B-01（ticket 鉴权）已解除。** 依据不是文档，是源码：`seewo-ai-open-sdk` 的 `AiOpenAuthApi.getTicket()` 把签名串、四个请求头、接口路径全部写明，SWQA 接口页（api/14277/interface/76849）给了返回体结构。`scripts/get_ticket.py` 已按此实现 native 模式，20 项单测通过（含签名复算、失败码、脱敏）。
-- 剩下真正缺的只有**凭据本身**：appId、userId、appSecret 三个值。这是平台签发的，猜不出来。
-- 服务商文档 + SDK 一起，救活了格式、时间戳、中间结果语义；「必须转码」正式修正为「可能可直推」。
-- 仍未知的只剩三件：**账号开通哪家模型**、**`voice_format` 的 AAC 枚举写法**、**并发配额**。前两件拿到凭据连一次就能试出来，第三件问账号管理员。
-- 补充（四轮）：WS 握手参数命名**不需要等联调**——接口摘要文档写得很清楚，请求 query 全 snake_case（`app_id`/`user_id`/`ticket`/`engine_model_type`/`voice_format`/`model_type`/`sample_rate`），响应 JSON 全 camelCase。详见第六节。
+| 事项 | 状态 |
+| --- | --- |
+| appId / appSecret | ✅ 有效（accessToken 与 ticket 均返回 `code=200`） |
+| ticket 鉴权与签名 | ✅ 源码还原 + 实机通过 |
+| WS 握手（地址、参数命名） | ✅ 101 成功，`ai-open.test.seewo.com` + snake_case 参数 |
+| `voice_format` | ✅ `PCM` 大写字符串，配 16k/单声道/s16le |
+| `model_type` | ✅ 已确认账号可用 `TENCENT_SPEECH_RECOGNITION` |
+| userId | ⚠️ 临时用 `probe-uid`，握手不校验；仍需换真实希沃 UID |
+| 并发配额 | ❌ 未测（只影响跑批时长，不阻塞联调） |
+
+**唯一遗留的小问题**：`wordList` 默认为空（27 帧零词），词级 `stableFlag` 需要服务商参数开启；以及 `sliceType=2` 稳态帧一句话只出现一次，影响区间判定策略，详见第八节。
 
 ---
 
@@ -85,7 +91,7 @@
 
 同时确认发送节奏：建议每 200ms 发 200ms 音频（1:1 实时率），16k 采样对应 PCM 每包 6400 字节；包间隔超过 6 秒会报错断连。
 
-### B-05 音频格式 · 状态：⚠️ 路径已定（D-003），枚举写法待联调
+### B-05 音频格式 · 状态：✅ 已解决（实机验证：`voice_format=PCM`）
 
 腾讯侧已明确：
 
@@ -93,9 +99,13 @@
 - 音频属性：采样率 16000Hz 或 8000Hz、16bits、**单声道**
 - 原生 `voice_format` 是整数枚举：1=pcm、4=speex、6=silk、8=mp3、10=opus、12=wav、14=m4a、16=aac
 
-**关键修正**：源音频实测为 **1 声道 / 16000 Hz / AAC**，与要求完全匹配，且 **AAC 在支持列表内**。所以先前"必须转码"说得太绝对 —— 如果平台侧 `AsrVoiceFormatType` 枚举透出了 AAC，**可以直推，省掉 ffmpeg**。
+**实机结论（2026-11-10）**：平台侧枚举用**字符串 `PCM`**，配 16 kHz/单声道/s16le 裸 PCM 推流，8 秒音频返回 15 帧文本、`code` 全为 0、`finalFlag=1`。**这是本项目第一次真实跑通 ASR 识别。**
 
-仍未知：平台侧枚举的**字符串写法**（是 `PCM`/`WAV`/`AAC` 还是别的），以及平台是否把 aac 透传给腾讯。这一点拿到账号后连一次就能试出来。
+因此 D-003 的排序改为：**转码 → PCM 是已验证的默认路径**；直推 AAC 降为未验证的优化项（想省解码再试，不试也不影响进度）。
+
+### B-05b `AsrVoiceFormatType` 枚举写法 · 状态：✅ 已解决
+
+`PCM`（大写字符串）实测可用。其余取值未逐一验证，也没有必要——转码路径已经能稳定工作。
 
 ### B-09 并发与连接限制 · 状态：⚠️ 部分解决（腾讯侧已知，平台侧未知）
 
@@ -205,13 +215,50 @@
 
 ## 七、已经确认的事实（不要再重复问）
 
-- **WebSocket 地址**：测试 `wss://ai-open-dev.test.seewo.com/websocket/v1/asr`；生产 `wss://ai-open.seewo.com/websocket/v1/asr`；fat 附录写 `ai-open.test.seewo.com`，与 `-dev` 同 IP，二选一都能通
+- **WebSocket 地址**：内网测试 `wss://ai-open.test.seewo.com/websocket/v1/asr`（早期记的 `-dev` 域名同 IP，也能通）；线上正式 `wss://ai-open.seewo.com/websocket/v1/asr`；海外 `wss://ai-open.r302.cc/...`。依据 2026-11-10 官方「请求和鉴权地址」表，**鉴权地址内网与线上统一为 `https://openapi.seewo.com`**
 - **是流式的**：握手成功后持续推二进制流，无额外分片协议
 - **结束包**：文本帧 `{"type": "end"}`
 - **`engine_model_type`** 默认 `COMMON_CHINESE_16K`（平台封装名，非腾讯原生 `16k_zh`）
 - **原始音频实测**：1 声道 / 16000 Hz / AAC / 34 kbps，单节 36 分钟
 - **`ticket` 有效期 5 秒**，每次建连前重新取，不可缓存
 - **有中间结果**：`slice_type=1` 是非稳态，必须过滤掉
+
+---
+
+## 八、实机联调记录（2026-11-10 11:40，首次真实跑通）
+
+环境：`wss://ai-open.test.seewo.com/websocket/v1/asr`，`engine_model_type=COMMON_CHINESE_16K`，`model_type=TENCENT_SPEECH_RECOGNITION`，`sample_rate=16000`，`voice_format=PCM`，源音频取自 `data/raw/001_0aa4115f.mp4` 前 14 秒（afconvert 转 16k/单声道/s16le），200 ms 分包、1:1 推送。
+
+| 轮次 | 输入 | 结果 |
+| --- | --- | --- |
+| 1 | 8 秒，不推音频只握手 + 发 end | 握手 101，返回 `{"code":0,"finalFlag":0,...,"errorMsg":"success"}` |
+| 2 | 8 秒 PCM | 15 帧文本，`code` 全 0，`finalFlag=1`，文本如「蛋糕」「蛋糕好，谁会读这个词」 |
+| 3 | 14 秒 PCM | 27 帧，`sliceType` 分布 `{1:23, 0:1, 2:1}`，`wordList` **全为空** |
+
+识别的真实内容（第 3 轮末帧，`sliceType=2`）：
+
+> 蛋糕好，谁会读这个词？先来读一读，认一认。青云蛋糕非常好，还有吗？你来，蛋糕非常棒，声音很响亮
+
+**这条文本本身就是好消息**：句中「谁会读这个词」正是三类目标里的 `invite_answer_unspecified`，说明数据可用、场景对得上课题。
+
+### 8.1 三条必须落到代码里的实测发现
+
+1. **`sliceType=2` 一句话只出现一次，`=1` 会持续刷（本样本 23 次）**
+   现在代码「只认 sliceType=2」的规则没错，但后果是：一句话要等它讲完才产出 1 个片段。教师若连续讲 40 秒，首个片段就要等 40 秒——**P95 ≤ 30 秒的验收线会因此被顶破**。需要在「早期输出」与「稳态确认」之间做双轨，见下。
+2. **`wordList` 默认为空（27 帧零词）**
+   词级 `stableFlag` 不会自动返回，需要服务商参数开启。区间精度若想靠词级边界，必须先解决这个；否则只能用「句级 startTime/endTime」。
+3. **控制帧要单独处理**
+   首帧和末帧的 `data` 里没有 `index`/`sliceType`（首帧只有 `voiceId`，末帧只有 `finalFlag=1`）。解析器不能假设每帧都有完整字段。
+
+### 8.2 由此产生的设计选择（待拍板）
+
+| 方案 | 做法 | 代价 |
+| --- | --- | --- |
+| A. 只认 2（现状） | 一句话讲完才出 1 段，语义最干净 | 长句会顶破 30 秒时延线 |
+| B. 1 做早期、2 做确认 | 用最新 `sliceType=1` 文本做「开放事件」候选，`=2` 时定稿区间 | 需要去抖（同一 index 反复更新），事件可能被修订多次 |
+| C. 按 5–15 秒强制切窗 | 不等句末，按窗口取最新文本判定 | 会切断跨句互动，且切点不自然 |
+
+建议 B，与 spec 里「先 open、后 closed」的事件模型天然契合；这也是「首次输出延迟」和「最终区间质量」本来就需要分开度量的原因。
 
 ---
 

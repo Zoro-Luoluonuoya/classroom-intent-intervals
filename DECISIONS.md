@@ -56,6 +56,15 @@
 
 ---
 
+## D-006 音频格式走已验证的 PCM 路径（2026-11-10 实机验证后拍板）
+
+- **结论**：`voice_format` 取字符串 `PCM`，传输 16 kHz、单声道、16-bit little-endian 裸 PCM；`SEEWO_ASR_SEND_MODE=transcode` 作为默认路径。D-003 中「AAC 直推优先」降级为**未验证的优化项**——想省解码可以试，但不作为默认，也不占用工期。
+- **适用范围**：ASR adapter 的音频编码、`.env` 的 `SEEWO_ASR_SEND_MODE` / `SEEWO_ASR_VOICE_FORMAT`、S3 批处理的解码环节。
+- **作废条件**：实测 AAC 直推可用，且识别质量与首结果延迟不劣于 PCM 路径，可改回直推优先。
+- **依据**：2026-11-10 11:40 实机联调，`wss://ai-open.test.seewo.com/websocket/v1/asr` + `engine_model_type=COMMON_CHINESE_16K` + `model_type=TENCENT_SPEECH_RECOGNITION` + `voice_format=PCM`，14 秒真实课堂音频返回 27 帧、`code` 全 0、`finalFlag=1`、转录文本正确。详见 `docs/阻塞清单-ASR接入.md` 第八节。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |
