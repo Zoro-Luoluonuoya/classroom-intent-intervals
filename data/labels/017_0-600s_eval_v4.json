@@ -1,0 +1,51 @@
+{
+  "labels": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/labels/017_0-600s_frozen.csv",
+  "pred": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/replay/017_gatev3_promptv4/replay.jsonl",
+  "segments": 51,
+  "positives": 18,
+  "overall": {
+    "tp": 16,
+    "fp": 3,
+    "fn": 2,
+    "precision": 0.842,
+    "recall": 0.889
+  },
+  "by_intent_type": {
+    "invite_answer_unspecified": {
+      "tp": 16,
+      "fp": 3,
+      "fn": 2,
+      "precision": 0.842,
+      "recall": 0.889
+    }
+  },
+  "fp_rows": [
+    {
+      "segment_id": "e09248d0663b4773a3c2c24a599dfe7c:84a1e8cbe2674d479465e33b4a384a1e:12",
+      "start_ms": "183520",
+      "text": "各位，每组的人数那25去乘它就是总共有多少，就是25个组的总人数，对吧？好，那我们把它算出来，25×6等于。"
+    },
+    {
+      "segment_id": "e09248d0663b4773a3c2c24a599dfe7c:84a1e8cbe2674d479465e33b4a384a1e:19",
+      "start_ms": "224780",
+      "text": "啊对啊，扎实一点吗。"
+    },
+    {
+      "segment_id": "e09248d0663b4773a3c2c24a599dfe7c:84a1e8cbe2674d479465e33b4a384a1e:21",
+      "start_ms": "236780",
+      "text": "后面再乘4，这跟刚刚有什么区别啊？啊，你交换两个英数的位置没有改变。"
+    }
+  ],
+  "fn_rows": [
+    {
+      "segment_id": "e09248d0663b4773a3c2c24a599dfe7c:84a1e8cbe2674d479465e33b4a384a1e:38",
+      "start_ms": "392120",
+      "text": "他说的对不对？我们一起来把他的话说一下。一个数乘两个数的和等于这个数分别乘这两个数再相加。这叫做乘法分配律。"
+    },
+    {
+      "segment_id": "e09248d0663b4773a3c2c24a599dfe7c:84a1e8cbe2674d479465e33b4a384a1e:43",
+      "start_ms": "476840",
+      "text": "之陈均加C的额等于A×1×BA+A×1+A×C，好请坐，那如果我现在是变成中间这里会是减号怎么办呢？比如说。"
+    }
+  ]
+}

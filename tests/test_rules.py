@@ -72,6 +72,10 @@ class ModelGateTests(unittest.TestCase):
         self.assertFalse(should_consult_model(text, "v2"))
         self.assertTrue(should_consult_model(text, "v3"))
 
+    def test_short_fragment_does_not_trigger(self) -> None:
+        self.assertFalse(should_consult_model("在什么？", "v3"))
+        self.assertTrue(should_consult_model("怎么说？", "v3"))
+
     def test_management_and_routine_stay_out(self) -> None:
         for text in (
             "大家安静一下",

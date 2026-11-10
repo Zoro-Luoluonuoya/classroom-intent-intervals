@@ -110,6 +110,15 @@
 
 ---
 
+## D-012 默认保留 prompt v3，prompt v4 仅作实验（2026-11-10）
+
+- **结论**：门控保留“任意疑问词 + 少于 4 个汉字的残句过滤”；Prompt 默认继续用 `nlp-intent-v3`。`nlp-intent-v4` 只通过 `SEEWO_LLM_PROMPT_VERSION` 显式启用，不作为默认。
+- **适用范围**：`classroom_intent/nlp.py` 的 `PROMPT_BY_VERSION`、`classroom_intent/rules.py` 的短残句过滤、`scripts/replay_segments.py --prompt`。
+- **作废条件**：留出集 `600–1200 s` 冻结后，v4 的 Precision 和 Recall 同时优于 v3，且没有新的类型误判；或人工标注证明 v3 的系统性漏报无法通过其它方式修复。
+- **依据**：开发集 `0–600 s` 上 v3 为 P=88.9%/R=88.9%，v4 为 P=84.2%/R=88.9%；v4 修好 `#8/#16` 但新增 `#20` 误报并漏掉 `476.8 s`，还在 `867.5 s` 幻觉出 `invite_hand_raise`。留出集提案指标 v3 为 P=78.9%/R=71.4%、v4 为 P=88.9%/R=76.2%，但留出集标签尚未冻结，不能作为最终结论。详见 `docs/S4-门控对比-017.md`。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |

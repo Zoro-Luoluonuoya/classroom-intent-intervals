@@ -40,7 +40,7 @@ DEFAULT_WINDOW_MS = 20_000
 DEFAULT_MAX_TOKENS = 300
 TOKEN_REFRESH_MARGIN_S = 300
 
-SYSTEM_PROMPT = """你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
+SYSTEM_PROMPT_V3 = """你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
 
 目标类型（intent_types 只能使用这些值）：
 - invite_hand_raise：明确邀请学生举手，如“会的同学请举手回答”
@@ -64,6 +64,42 @@ SYSTEM_PROMPT = """你是课堂互动意图分类器。输入是课堂 ASR 的�
 没有目标意图时输出：
 {"intent_types": [], "confidence": 0.0, "reason": "讲解/纪律/非作答邀请"}
 """
+
+SYSTEM_PROMPT_V4 = """你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
+
+目标类型（intent_types 只能使用这些值）：
+- invite_hand_raise：明确邀请学生举手，如“会的同学请举手回答”
+- invite_stand_answer：明确要求学生起立作答，如“请起立回答”
+- invite_answer_unspecified：邀请学生作答/读/说，但没有指定举手或起立，如“谁来回答”“你来说”“谁会读这个词”“说说你的想法”
+
+判定规则：
+1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面紧接学生回答、学生齐答、教师继续讲解或教师自己补话而否定前面的邀请。
+2. “谁会读这个词”“先来读一读”“你来说”“谁来说说”属于 invite_answer_unspecified。
+3. “一起读”“跟我读”“预备走”属于全班朗读或教学指令，不算作答邀请。
+4. 点名后追问属于作答邀请，例如“王一翔，我问你，你的 4+2 算的是什么？”“严文俊，对还是不对？”“陈卓林，你 103×6 能口算出来吗？”，输出 invite_answer_unspecified。
+5. “对还是不对”“是不是”“有没有”“可不可以”“能口算出来吗”等核实性追问，如果教师在等待学生回应（点名、面向全班、停顿后继续追问），算 invite_answer_unspecified；如果明确是教师自问自答或仅用于讲解衔接，不算。
+6. “听清楚了吗”“明白了吗”只是教学确认，不是作答邀请；除非同一句同时点名或明确邀请学生回答。
+7. 复合指令可多标签，如“请起立并举手回答”同时输出起立和举手。
+8. 没有动作词时不得补猜举手或起立，只能输出 invite_answer_unspecified。
+9. 纯讲解、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
+10. 自问自答不算：教师提问后自己给出答案、继续演算或直接解释，例如“等于多少？……等于 150”“对吧？好，我们把它算出来”，输出空；但后面如果是学生回答、学生齐答或点名后学生开口，前面的邀请仍然算。
+11. “对吧/是吗/可以吧/扎实一点吗”等句末附和、评价、寒暄，不单独算邀请；必须有明确问题内容（什么/怎么/为什么/多少/哪/谁）或作答对象。
+12. ASR 可能把教师和学生的话混在同一片段；不要仅因为片段里出现学生答案，就否定前面的教师提问。
+13. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
+
+输出格式：
+{"intent_types": ["invite_hand_raise"], "confidence": 0.92, "reason": "简短依据"}
+没有目标意图时输出：
+{"intent_types": [], "confidence": 0.0, "reason": "讲解/纪律/非作答邀请"}
+"""
+
+SYSTEM_PROMPT = SYSTEM_PROMPT_V4
+
+PROMPT_BY_VERSION = {
+    "nlp-intent-v3": SYSTEM_PROMPT_V3,
+    "nlp-intent-v4": SYSTEM_PROMPT_V4,
+}
+
 
 
 class NlpError(RuntimeError):
@@ -417,6 +453,7 @@ class PlatformNlpAnalyzer:
         self.model = model
         self.fallback_model = fallback_model
         self.prompt_version = prompt_version
+        self.system_prompt = PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)
         self.window_ms = window_ms
         self.max_tokens = max_tokens
         if gate_version not in ("v1", "v2", "v3"):
@@ -498,7 +535,7 @@ class PlatformNlpAnalyzer:
             )
         )
         return [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": user},
         ]
 

@@ -132,6 +132,8 @@ _MODEL_ADDRESS = (
     "不会的",
     "谁来",
 )
+# 很短但语义完整的疑问句，不能仅按字数过滤。
+_SHORT_QUESTION_OK = ("为什么", "怎么办", "怎么说", "然后呢", "还有呢", "什么呢", "多少呢")
 
 
 def _normalize(text: str) -> str:
@@ -231,7 +233,8 @@ def should_consult_model(text: str, version: str = "v3") -> bool:
             if _has_any(clause, _MODEL_QUESTION) and _has_any(clause, _MODEL_ADDRESS):
                 return True
         elif _has_any(clause, _MODEL_QUESTION):
-            return True
+            if len(clause) >= 4 or clause in _SHORT_QUESTION_OK:
+                return True
     return False
 
 

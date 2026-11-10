@@ -61,6 +61,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="稳定片段离线回放，对比门控 v1/v2")
     parser.add_argument("--segments", required=True, help="segments.jsonl 路径")
     parser.add_argument("--gate", choices=("v1", "v2", "v3"), default="v3")
+    parser.add_argument(
+        "--prompt", default="", help="覆盖 SEEWO_LLM_PROMPT_VERSION，如 nlp-intent-v3"
+    )
     parser.add_argument("--out", required=True, help="输出目录")
     parser.add_argument("--cache", default="", help="NLP 缓存路径；默认放在输出目录")
     parser.add_argument("--limit", type=int, default=0, help="只回放前 N 个片段")
@@ -80,6 +83,8 @@ def main(argv=None) -> int:
     env = dict(load_env_file(ROOT / ".env"))
     env["SEEWO_LLM_GATE_VERSION"] = args.gate
     env["SEEWO_LLM_CACHE_PATH"] = str(cache_path)
+    if args.prompt:
+        env["SEEWO_LLM_PROMPT_VERSION"] = args.prompt
     analyzer = PlatformNlpAnalyzer.from_env(env)
     store = None
     fsm = None
