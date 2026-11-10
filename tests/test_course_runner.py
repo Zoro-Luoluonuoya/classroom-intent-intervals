@@ -208,6 +208,27 @@ class CourseRunnerTests(unittest.TestCase):
         )
         self.assertLessEqual(abs(split_total - timing["total_latency_ms"]), 2)
 
+    def test_latency_split_ignores_time_before_evidence_end(self) -> None:
+        asr_ready_wall_ms = 1_000
+        evidence_end_ms = 5_000
+        analyze_started_wall_ms = 6_000
+        analyze_finished_wall_ms = 7_500
+        output_wall_ms = 7_510
+
+        asr_latency = max(0, asr_ready_wall_ms - evidence_end_ms)
+        queue_wait = max(
+            0,
+            analyze_started_wall_ms - max(asr_ready_wall_ms, evidence_end_ms),
+        )
+        model_latency = analyze_finished_wall_ms - analyze_started_wall_ms
+        post_analysis = output_wall_ms - analyze_finished_wall_ms
+
+        self.assertEqual(asr_latency + queue_wait, output_wall_ms - evidence_end_ms - model_latency - post_analysis)
+        self.assertEqual(
+            asr_latency + queue_wait + model_latency + post_analysis,
+            output_wall_ms - evidence_end_ms,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

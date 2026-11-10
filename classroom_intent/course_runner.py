@@ -253,7 +253,9 @@ def run_course_job(
                             "analyze_started_wall_ms": analyze_started_wall_ms,
                             "analyze_finished_wall_ms": analyze_finished_wall_ms,
                             "queue_wait_ms": max(
-                                0, analyze_started_wall_ms - asr_ready_wall_ms
+                                0,
+                                analyze_started_wall_ms
+                                - max(asr_ready_wall_ms, evidence_end_ms),
                             ),
                             "model_latency_ms": max(
                                 0, analyze_finished_wall_ms - analyze_started_wall_ms
