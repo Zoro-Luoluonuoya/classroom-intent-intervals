@@ -60,6 +60,13 @@ python3 -m classroom_intent batch   --run-root data/runs/s3_smoke --concurrency 
 
 批处理计划写入 `<run-root>/batch_plan.json`，汇总写入 `<run-root>/batch_manifest.json`，每门课仍有独立目录。`--max-duration-ms` 的烟测结果 manifest 也是 `completed`，不要与全量结果共用 `--run-root`，否则续跑会跳过。
 
+```bash
+# 用已保存的稳定片段离线回放，不调用 ASR；可切换门控 v1/v2/v3
+python3 scripts/replay_segments.py   --segments data/runs/s3_full_017/<course>/segments.jsonl   --gate v3 --out data/replay/017_gatev3 --fsm --quiet
+```
+
+模型门控与 Prompt 版本由 `.env` 的 `SEEWO_LLM_GATE_VERSION`、`SEEWO_LLM_PROMPT_VERSION` 控制，默认 `v3` / `nlp-intent-v3`。
+
 ## 课程输出
 
 每门课写入独立目录 `data/runs/<course_id>/`：

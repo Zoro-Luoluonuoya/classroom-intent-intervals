@@ -244,3 +244,49 @@ class AnalyzerTests(unittest.TestCase):
 
     def test_empty_intent_list_is_none(self) -> None:
         self.assertEqual(decision_from_payload({"intent_types": []}).to_analysis().action, ACTION_NONE)
+
+
+class GateVersionTests(unittest.TestCase):
+    def _analyzer(self, gate: str, client):
+        cache = NlpCache(Path(tempfile.mkdtemp()) / f"{gate}.sqlite3")
+        return PlatformNlpAnalyzer(client=client, cache=cache, gate_version=gate)
+
+    def test_v2_consults_model_on_question_without_rule_keyword(self) -> None:
+        class Client:
+            def __init__(self):
+                self.calls = 0
+
+            def complete(self, **kwargs):
+                self.calls += 1
+                return (
+                    {"intent_types": ["invite_answer_unspecified"], "confidence": 0.8},
+                    NlpUsage(),
+                )
+
+        client = Client()
+        analyzer = self._analyzer("v2", client)
+        try:
+            decision = analyzer.analyze(seg("朱雨辰，请问你25×2算的是什么？"), [])
+        finally:
+            analyzer.close()
+        self.assertEqual(client.calls, 1)
+        self.assertEqual(decision.intent_types, ("invite_answer_unspecified",))
+        self.assertEqual(analyzer.stats["gate_hits"], 1)
+
+    def test_v1_keeps_model_closed_for_same_text(self) -> None:
+        class Client:
+            def __init__(self):
+                self.calls = 0
+
+            def complete(self, **kwargs):
+                self.calls += 1
+                return ({"intent_types": ["invite_answer_unspecified"]}, NlpUsage())
+
+        client = Client()
+        analyzer = self._analyzer("v1", client)
+        try:
+            decision = analyzer.analyze(seg("朱雨辰，请问你25×2算的是什么？"), [])
+        finally:
+            analyzer.close()
+        self.assertEqual(client.calls, 0)
+        self.assertEqual(decision.action, ACTION_NONE)

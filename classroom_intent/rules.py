@@ -89,6 +89,50 @@ _GREETING = ("起立问好", "老师好", "同学们好", "上课", "下课", "�
 _RHETORICAL = ("是不是", "对不对", "好不好", "对吗", "行不行", "可以吗")
 _RHETORICAL_INVITE = ("谁", "请", "你", "大家", "同学", "会的", "不会的")
 
+# 模型门控 v2：比规则判定更宽，只负责“值不值得问模型”，不直接产出结论。
+# 强疑问式通常不需要人称也会指向全班，例如“对不对”“可不可以”。
+_MODEL_STRONG_QUESTION = (
+    "对不对",
+    "对还是不对",
+    "对还是错",
+    "是不是",
+    "是还是不是",
+    "可以不可以",
+    "可不可以",
+    "能不能",
+    "有没有",
+    "行不行",
+    "好不好",
+    "对吗",
+    "可以吗",
+    "谁来说",
+    "谁可以",
+    "谁来",
+    "请你",
+    "我问你",
+    "请问",
+)
+_MODEL_QUESTION = (
+    "什么",
+    "怎么",
+    "为什么",
+    "哪",
+    "谁",
+    "多少",
+    "吗",
+    "呢",
+)
+_MODEL_ADDRESS = (
+    "你",
+    "大家",
+    "同学",
+    "我们",
+    "请",
+    "会的",
+    "不会的",
+    "谁来",
+)
+
 
 def _normalize(text: str) -> str:
     return _SPACE.sub("", text or "")
@@ -161,6 +205,36 @@ class RuleIntentAnalyzer:
         return analyze_text(segment.text)
 
 
+def should_consult_model(text: str, version: str = "v3") -> bool:
+    """模型门控：命中教师提问形式就交给模型判断。
+
+    v1 只放行规则候选；v2 额外放行“疑问词 + 人称/强疑问式”；
+    v3 放行任何疑问词（ASR 经常丢掉“你/大家”，教师直接问“等于什么呢？”）。
+    门控只决定是否调用模型，不直接产出结论；纪律、设备、上下课问候等
+    课堂事务仍在子句级排除。
+    """
+    if version not in ("v1", "v2", "v3"):
+        raise ValueError("version 只支持 v1、v2 或 v3")
+    if analyze_text(text).action == ACTION_CANDIDATE:
+        return True
+    if version == "v1":
+        return False
+    normalized = _normalize(text)
+    if not normalized:
+        return False
+    for clause in _CLAUSE_SPLIT.split(normalized):
+        if not clause or _is_excluded(clause):
+            continue
+        if _has_any(clause, _MODEL_STRONG_QUESTION):
+            return True
+        if version == "v2":
+            if _has_any(clause, _MODEL_QUESTION) and _has_any(clause, _MODEL_ADDRESS):
+                return True
+        elif _has_any(clause, _MODEL_QUESTION):
+            return True
+    return False
+
+
 def has_trigger(text: str) -> bool:
-    """LLM 预筛：无任何动作/邀请词时不必调用模型。"""
-    return analyze_text(text).action == ACTION_CANDIDATE
+    """兼容旧接口：等价于模型门控 v2。"""
+    return should_consult_model(text)

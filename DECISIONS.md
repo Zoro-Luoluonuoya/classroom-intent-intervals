@@ -101,6 +101,15 @@
 
 ---
 
+## D-011 模型门控升到 v3，Prompt 升到 v3（2026-11-10 用户批准执行）
+
+- **结论**：默认门控改为“任意疑问词即调用模型”，默认 Prompt 改为 `nlp-intent-v3`。规则 `analyze_text()` 仍是高精度降级路径；门控只决定是否问模型，不直接产出事件。课堂事务（纪律、设备、上厕所、上下课问候、拿物品、调座位）继续在子句级排除。
+- **适用范围**：`classroom_intent/rules.py` 的 `should_consult_model()`、`classroom_intent/nlp.py` 的 `gate_version` / `SYSTEM_PROMPT`、`.env` 的 `SEEWO_LLM_GATE_VERSION` 与 `SEEWO_LLM_PROMPT_VERSION`、`scripts/replay_segments.py`。
+- **作废条件**：冻结人工标注集显示 Precision <90% 或 Recall <85%；或全量课程出现模型调用量/延迟不可接受。此时优先回退到 v2 门控，或收紧“自问自答/齐说/残句”规则。
+- **依据**：课程 017 的 152 个稳定片段离线回放（不重跑 ASR）。v1 门控 2 个事件；v2 门控 + prompt v2 9 个事件；v2 门控 + prompt v3 22 个事件；v3 门控 + prompt v3 25 个事件、75 次调用、模型总耗时 98.2 秒、最大单次 4.66 秒。详表见 `docs/S4-门控对比-017.md`。Precision 尚未由人工标注确认。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |

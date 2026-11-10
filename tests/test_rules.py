@@ -9,7 +9,7 @@ from classroom_intent.models import (
     INTENT_HAND_RAISE,
     INTENT_STAND_ANSWER,
 )
-from classroom_intent.rules import analyze_text
+from classroom_intent.rules import analyze_text, should_consult_model
 
 
 class RuleAnalyzerTests(unittest.TestCase):
@@ -53,3 +53,32 @@ class RuleAnalyzerTests(unittest.TestCase):
 
     def test_empty_text(self) -> None:
         self.assertEqual(analyze_text("   ").action, ACTION_NONE)
+
+
+class ModelGateTests(unittest.TestCase):
+    def test_question_forms_reach_model_without_answer_keyword(self) -> None:
+        for text in (
+            "王一翔，我问你，请问你的4+2算的是什么？",
+            "朱雨辰，请问你25×2算的是什么？",
+            "严文俊，对还是不对？",
+            "你发现有什么特点，区和？",
+            "一共有多少名同学来参加这次的活动呢？",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(should_consult_model(text))
+
+    def test_v3_gate_accepts_question_without_pronoun(self) -> None:
+        text = "比如说加法的交换律和结合律，他们都是什么？"
+        self.assertFalse(should_consult_model(text, "v2"))
+        self.assertTrue(should_consult_model(text, "v3"))
+
+    def test_management_and_routine_stay_out(self) -> None:
+        for text in (
+            "大家安静一下",
+            "请把书翻到第25页",
+            "上课起立，老师好",
+            "要去上厕所的同学举手",
+            "请站起来拿一下书",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(should_consult_model(text))

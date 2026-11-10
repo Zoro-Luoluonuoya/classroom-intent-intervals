@@ -29,13 +29,13 @@ from .models import (
     AnalysisDecision,
     TranscriptSegment,
 )
-from .rules import analyze_text
+from .rules import analyze_text, should_consult_model
 
 DEFAULT_AUTH_HOST = "https://openapi.seewo.com"
 TOKEN_PATH = "/api/v1/token/access"
 DEFAULT_MODEL = "OPENAI_GPT_35"
 DEFAULT_FALLBACK_MODEL = "OPENAI_GPT_4"
-DEFAULT_PROMPT_VERSION = "nlp-intent-v2"
+DEFAULT_PROMPT_VERSION = "nlp-intent-v3"
 DEFAULT_WINDOW_MS = 20_000
 DEFAULT_MAX_TOKENS = 300
 TOKEN_REFRESH_MARGIN_S = 300
@@ -48,13 +48,16 @@ SYSTEM_PROMPT = """你是课堂互动意图分类器。输入是课堂 ASR 的�
 - invite_answer_unspecified：邀请学生作答/读/说，但没有指定举手或起立，如“谁来回答”“你来说”“谁会读这个词”“说说你的想法”
 
 判定规则：
-1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面还有讲解、学生回答或教师继续说话而否定前面的邀请。
+1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面紧接学生回答、教师继续讲解或教师自己补话而否定前面的邀请。
 2. “谁会读这个词”“先来读一读”“你来说”“谁来说说”属于 invite_answer_unspecified。
 3. “一起读”“跟我读”“预备走”属于全班朗读或教学指令，不算作答邀请。
-4. 复合指令可多标签，如“请起立并举手回答”同时输出起立和举手。
-5. 没有动作词时不得补猜举手或起立，只能输出 invite_answer_unspecified。
-6. 纯讲解、自问自答、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
-7. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
+4. 点名后追问属于作答邀请，例如“王一翔，我问你，你的 4+2 算的是什么？”“严文俊，对还是不对？”“陈卓林，你 103×6 能口算出来吗？”，输出 invite_answer_unspecified。
+5. “对还是不对”“是不是”“有没有”“可不可以”“能口算出来吗”等核实性追问，如果教师在等待学生回应（点名、面向全班、停顿后继续追问），算 invite_answer_unspecified；如果明确是教师自问自答或仅用于讲解衔接，不算。
+6. “听清楚了吗”“明白了吗”只是教学确认，不是作答邀请；除非同一句同时点名或明确邀请学生回答。
+7. 复合指令可多标签，如“请起立并举手回答”同时输出起立和举手。
+8. 没有动作词时不得补猜举手或起立，只能输出 invite_answer_unspecified。
+9. 纯讲解、自问自答、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
+10. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
 
 输出格式：
 {"intent_types": ["invite_hand_raise"], "confidence": 0.92, "reason": "简短依据"}
@@ -406,6 +409,7 @@ class PlatformNlpAnalyzer:
         prompt_version: str = DEFAULT_PROMPT_VERSION,
         window_ms: int = DEFAULT_WINDOW_MS,
         max_tokens: int = DEFAULT_MAX_TOKENS,
+        gate_version: str = "v3",
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.client = client
@@ -415,6 +419,9 @@ class PlatformNlpAnalyzer:
         self.prompt_version = prompt_version
         self.window_ms = window_ms
         self.max_tokens = max_tokens
+        if gate_version not in ("v1", "v2", "v3"):
+            raise ValueError("gate_version 只支持 v1、v2 或 v3")
+        self.gate_version = gate_version
         self._clock = clock
         self._latch: Dict[str, dict] = {}
         self._last_attempt: Dict[str, int] = {}
@@ -425,6 +432,7 @@ class PlatformNlpAnalyzer:
             "latch_hits": 0,
             "throttled": 0,
             "rule_passthrough": 0,
+            "gate_hits": 0,
             "degraded": 0,
             "input_tokens": 0,
             "output_tokens": 0,
@@ -474,6 +482,9 @@ class PlatformNlpAnalyzer:
             window_ms=int(env.get("SEEWO_LLM_WINDOW_MS", "") or DEFAULT_WINDOW_MS),
             max_tokens=int(
                 env.get("SEEWO_LLM_MAX_TOKENS", "") or DEFAULT_MAX_TOKENS
+            ),
+            gate_version=(
+                str(env.get("SEEWO_LLM_GATE_VERSION", "")).strip() or "v3"
             ),
         )
 
@@ -530,9 +541,14 @@ class PlatformNlpAnalyzer:
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
     ) -> AnalysisDecision:
         rule_decision = analyze_text(segment.text)
-        if rule_decision.action != ACTION_CANDIDATE:
+        if self.gate_version == "v1":
+            consult = rule_decision.action == ACTION_CANDIDATE
+        else:
+            consult = should_consult_model(segment.text, self.gate_version)
+        if not consult:
             self.stats["rule_passthrough"] += 1
             return rule_decision
+        self.stats["gate_hits"] += 1
 
         segment_id = segment.segment_id
         latched = self._latch.get(segment_id)
