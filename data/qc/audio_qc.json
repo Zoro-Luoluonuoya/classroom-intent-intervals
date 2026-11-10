@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-11-10T14:56:06",
+  "file_count": 17,
+  "total_duration_s": 40588.4,
+  "total_duration_hms": "11:16:28",
+  "expected": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "codec": "aac"
+  },
+  "errors": [],
+  "warnings": [],
+  "files": [
+    {
+      "file": "001_0aa4115f.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2173.488,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "002_1700f5fe.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2243.64,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "003_196c1f56.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2333.82,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "004_1f0cb42e.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2139.901,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "005_24f8d4e7.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2072.064,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "006_32c6d4fb.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2409.792,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "007_32e97e79.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2503.168,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "008_39ffa92a.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2567.872,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "009_41bce755.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2128.255,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "010_4d301a97.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2772.544,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "011_4e168850.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2747.049,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "012_508545f3.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2436.16,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "013_5209788d.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2705.203,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "014_6edadd45.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2100.59,
+      "bitrate": 34033,
+      "problems": []
+    },
+    {
+      "file": "015_9d493875.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2760.24,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "016_cc0ed143.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2461.76,
+      "bitrate": 34034,
+      "problems": []
+    },
+    {
+      "file": "017_e09248d0.mp4",
+      "channels": 1,
+      "sample_rate": 16000,
+      "codec": "aac",
+      "duration_s": 2032.832,
+      "bitrate": 34033,
+      "problems": []
+    }
+  ]
+}
