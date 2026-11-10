@@ -62,6 +62,8 @@ AUTH_HOSTS = {
 }
 TICKET_PATH = "/api/v1/ticket/access"
 SUCCESS_CODE = "200"
+# 明显是占位符的 userId：不报错（握手不校验），但要提醒别带进正式跑批
+PLACEHOLDER_USER_IDS = {"probe-uid", "test", "demo", "todo", "xxx", "uid", "0"}
 
 
 class TicketError(Exception):
@@ -201,6 +203,13 @@ def check_config(env: dict[str, str], mode: str) -> list[str]:
     for key in ("SEEWO_APP_ID", "SEEWO_USER_ID"):
         if not env.get(key, "").strip():
             problems.append(f"{key} 为空：这是开放平台发放的账号值，必须填，不能编造")
+    user_id = env.get("SEEWO_USER_ID", "").strip()
+    if user_id and user_id.lower() in PLACEHOLDER_USER_IDS:
+        print(
+            f"[提醒] SEEWO_USER_ID 仍是占位值 {user_id!r}：握手不校验它，能跑通；"
+            "但用量归属和限流维度会挂在这个假值上，正式跑批前请换成真实希沃 UID",
+            file=sys.stderr,
+        )
     if mode == "native":
         if not env.get("SEEWO_APP_SECRET", "").strip():
             problems.append(
