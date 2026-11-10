@@ -1,0 +1,576 @@
+"""希沃开放平台 NLP 意图分析：accessToken、窗口 Prompt、SQLite 缓存。
+
+设计边界：
+- 不引入外部 LLM key；accessToken 由 appId + appSecret 换取，2 小时有效。
+- 规则先筛，只有规则认为可能是互动邀请的片段才调用模型。
+- 每次带最近一段上下文（默认 20 秒），结果按模型、Prompt 版本和窗口文本缓存。
+- 模型失败时回退到规则结论并记录 degraded，不静默丢弃片段。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import threading
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from .models import (
+    ACTION_CANDIDATE,
+    ACTION_NONE,
+    INTENT_TYPES,
+    AnalysisDecision,
+    TranscriptSegment,
+)
+from .rules import analyze_text
+
+DEFAULT_AUTH_HOST = "https://openapi.seewo.com"
+TOKEN_PATH = "/api/v1/token/access"
+DEFAULT_MODEL = "OPENAI_GPT_35"
+DEFAULT_FALLBACK_MODEL = "OPENAI_GPT_4"
+DEFAULT_PROMPT_VERSION = "nlp-intent-v2"
+DEFAULT_WINDOW_MS = 20_000
+DEFAULT_MAX_TOKENS = 300
+TOKEN_REFRESH_MARGIN_S = 300
+
+SYSTEM_PROMPT = """你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
+
+目标类型（intent_types 只能使用这些值）：
+- invite_hand_raise：明确邀请学生举手，如“会的同学请举手回答”
+- invite_stand_answer：明确要求学生起立作答，如“请起立回答”
+- invite_answer_unspecified：邀请学生作答/读/说，但没有指定举手或起立，如“谁来回答”“你来说”“谁会读这个词”“说说你的想法”
+
+判定规则：
+1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面还有讲解、学生回答或教师继续说话而否定前面的邀请。
+2. “谁会读这个词”“先来读一读”“你来说”“谁来说说”属于 invite_answer_unspecified。
+3. “一起读”“跟我读”“预备走”属于全班朗读或教学指令，不算作答邀请。
+4. 复合指令可多标签，如“请起立并举手回答”同时输出起立和举手。
+5. 没有动作词时不得补猜举手或起立，只能输出 invite_answer_unspecified。
+6. 纯讲解、自问自答、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
+7. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
+
+输出格式：
+{"intent_types": ["invite_hand_raise"], "confidence": 0.92, "reason": "简短依据"}
+没有目标意图时输出：
+{"intent_types": [], "confidence": 0.0, "reason": "讲解/纪律/非作答邀请"}
+"""
+
+
+class NlpError(RuntimeError):
+    pass
+
+
+class NlpAuthError(NlpError):
+    pass
+
+
+class NlpParseError(NlpError):
+    pass
+
+
+def _code_ok(value: object) -> bool:
+    return str(value).strip() in ("0", "200")
+
+
+def strip_json_fence(text: str) -> str:
+    value = (text or "").strip()
+    if value.startswith("```"):
+        lines = value.splitlines()
+        if lines and lines[0].strip().startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip().startswith("```"):
+            lines = lines[:-1]
+        value = "\n".join(lines).strip()
+    start = value.find("{")
+    end = value.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        value = value[start : end + 1]
+    return value
+
+
+@dataclass
+class NlpUsage:
+    input_tokens: int = 0
+    output_tokens: int = 0
+    total_tokens: int = 0
+
+
+@dataclass
+class NlpDecision:
+    intent_types: Tuple[str, ...]
+    confidence: float
+    reason: str = ""
+
+    def to_analysis(self) -> AnalysisDecision:
+        if not self.intent_types:
+            return AnalysisDecision(action=ACTION_NONE)
+        return AnalysisDecision(
+            action=ACTION_CANDIDATE,
+            intent_types=self.intent_types,
+            confidence=max(0.0, min(1.0, self.confidence)),
+        )
+
+
+class PlatformAuth:
+    """appId + appSecret 换 accessToken；进程内缓存，提前 5 分钟刷新。"""
+
+    def __init__(
+        self,
+        app_id: str,
+        app_secret: str,
+        auth_host: str = DEFAULT_AUTH_HOST,
+        user_id: str = "",
+        timeout: float = 15.0,
+        post: Optional[Callable[[str, Mapping[str, str], bytes, float], bytes]] = None,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        if not app_id or not app_secret:
+            raise NlpAuthError("SEEWO_APP_ID / SEEWO_APP_SECRET 未配置")
+        self.app_id = app_id
+        self.app_secret = app_secret
+        self.auth_host = auth_host.rstrip("/")
+        self.user_id = user_id
+        self.timeout = timeout
+        self._post = post or _http_post
+        self._clock = clock
+        self._token = ""
+        self._expires_at = 0.0
+        self._lock = threading.Lock()
+
+    def get_token(self, force: bool = False) -> str:
+        with self._lock:
+            now = self._clock()
+            if not force and self._token and now < self._expires_at:
+                return self._token
+            timestamp = str(int(now * 1000))
+            signing = (
+                f"appId={self.app_id}&appSecret={self.app_secret}"
+                f"&timestamp={timestamp}"
+            )
+            sign = hashlib.md5(signing.encode("utf-8")).hexdigest()
+            headers = {
+                "x-open-sign": sign,
+                "x-open-timestamp": timestamp,
+                "x-open-appId": self.app_id,
+                "x-open-grantType": "authorization",
+                "Content-Type": "application/json",
+            }
+            try:
+                raw = self._post(
+                    self.auth_host + TOKEN_PATH, headers, b"", self.timeout
+                )
+                payload = json.loads(raw.decode("utf-8"))
+            except Exception as exc:
+                raise NlpAuthError(f"获取 accessToken 失败：{exc}") from exc
+            if not _code_ok(payload.get("code")):
+                raise NlpAuthError(
+                    f"获取 accessToken 失败：code={payload.get('code')} "
+                    f"msg={payload.get('message') or payload.get('errorMsg')}"
+                )
+            body = payload.get("body") or {}
+            token = str(body.get("accessToken") or "")
+            if not token:
+                raise NlpAuthError("获取 accessToken 失败：响应缺少 body.accessToken")
+            expire_at = body.get("expireAt")
+            if isinstance(expire_at, (int, float)) and expire_at > 0:
+                expires = float(expire_at) / 1000.0
+            else:
+                expires = now + float(body.get("expireTime") or 7200)
+            self._token = token
+            self._expires_at = expires - TOKEN_REFRESH_MARGIN_S
+            return token
+
+
+def _http_post(url: str, headers: Mapping[str, str], body: bytes, timeout: float) -> bytes:
+    request = urllib.request.Request(
+        url, data=body, headers=dict(headers), method="POST"
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise NlpError(f"HTTP {exc.code}: {detail[:300]}") from exc
+
+
+class PlatformNlpClient:
+    """POST /api/v1/nlp/chat/completion，解析 choices[0].message.content。"""
+
+    def __init__(
+        self,
+        base_url: str,
+        auth: PlatformAuth,
+        app_id: str,
+        user_id: str,
+        timeout: float = 30.0,
+        post: Optional[Callable[[str, Mapping[str, str], bytes, float], bytes]] = None,
+    ) -> None:
+        self.base_url = base_url
+        self.auth = auth
+        self.app_id = app_id
+        self.user_id = user_id
+        self.timeout = timeout
+        self._post = post or _http_post
+
+    def complete(
+        self,
+        model: str,
+        messages: Sequence[Mapping[str, str]],
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+        res_size: int = 1,
+    ) -> Tuple[dict, NlpUsage]:
+        token = self.auth.get_token()
+        body = json.dumps(
+            {
+                "model": model,
+                "user": self.user_id or "classroom-intent",
+                "messages": list(messages),
+                "max_tokens": max_tokens,
+                "res_size": res_size,
+            },
+            ensure_ascii=False,
+        ).encode("utf-8")
+        headers = {
+            "x-open-appId": self.app_id,
+            "x-open-accessToken": token,
+            "x-open-userId": self.user_id or "classroom-intent",
+            "Content-Type": "application/json",
+        }
+        raw = self._post(self.base_url, headers, body, self.timeout)
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            raise NlpParseError(f"NLP 响应不是 JSON：{raw[:200]!r}") from exc
+        if not _code_ok(payload.get("code")):
+            raise NlpError(
+                f"NLP 调用失败：code={payload.get('code')} "
+                f"msg={payload.get('errorMsg') or payload.get('message')}"
+            )
+        data = payload.get("data") or {}
+        choices = data.get("choices") or []
+        if not choices:
+            raise NlpParseError("NLP 响应缺少 data.choices")
+        content = ((choices[0] or {}).get("message") or {}).get("content") or ""
+        parsed = parse_decision_payload(content)
+        usage_raw = data.get("usage") or {}
+        usage = NlpUsage(
+            input_tokens=int(usage_raw.get("input") or usage_raw.get("prompt_tokens") or 0),
+            output_tokens=int(
+                usage_raw.get("output") or usage_raw.get("completion_tokens") or 0
+            ),
+            total_tokens=int(usage_raw.get("total") or usage_raw.get("total_tokens") or 0),
+        )
+        return parsed, usage
+
+
+def parse_decision_payload(content: str) -> dict:
+    cleaned = strip_json_fence(content)
+    if not cleaned:
+        raise NlpParseError("NLP 输出为空")
+    try:
+        payload = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise NlpParseError(f"NLP 输出不是合法 JSON：{cleaned[:200]!r}") from exc
+    if not isinstance(payload, dict):
+        raise NlpParseError("NLP 输出必须是 JSON 对象")
+    if isinstance(payload.get("decision"), dict):
+        payload = payload["decision"]
+    return payload
+
+
+def decision_from_payload(payload: Mapping[str, object]) -> NlpDecision:
+    raw_types = payload.get("intent_types") or payload.get("intents") or []
+    if isinstance(raw_types, str):
+        raw_types = [raw_types]
+    types: List[str] = []
+    if isinstance(raw_types, (list, tuple)):
+        for item in raw_types:
+            value = str(item).strip()
+            if value in INTENT_TYPES and value not in types:
+                types.append(value)
+    try:
+        confidence = float(payload.get("confidence") or 0.0)
+    except (TypeError, ValueError):
+        confidence = 0.0
+    return NlpDecision(
+        intent_types=tuple(types),
+        confidence=max(0.0, min(1.0, confidence)),
+        reason=str(payload.get("reason") or ""),
+    )
+
+
+class NlpCache:
+    """按窗口指纹缓存模型结论；跨进程可复用。"""
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        self._conn = sqlite3.connect(str(self.path), check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute("PRAGMA busy_timeout=5000")
+        self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS nlp_cache (
+                cache_key TEXT PRIMARY KEY,
+                model TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                input_tokens INTEGER NOT NULL DEFAULT 0,
+                output_tokens INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        self._conn.commit()
+
+    def get(self, key: str) -> Optional[dict]:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM nlp_cache WHERE cache_key = ?", (key,)
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "model": row["model"],
+            "payload": json.loads(row["payload_json"]),
+            "input_tokens": int(row["input_tokens"] or 0),
+            "output_tokens": int(row["output_tokens"] or 0),
+        }
+
+    def put(self, key: str, model: str, payload: dict, usage: NlpUsage) -> None:
+        with self._lock:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO nlp_cache("
+                "cache_key, model, payload_json, input_tokens, output_tokens, created_at"
+                ") VALUES (?, ?, ?, ?, ?, datetime('now'))",
+                (
+                    key,
+                    model,
+                    json.dumps(payload, ensure_ascii=False),
+                    usage.input_tokens,
+                    usage.output_tokens,
+                ),
+            )
+            self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def build_window(
+    history: Sequence[TranscriptSegment],
+    segment: TranscriptSegment,
+    window_ms: int = DEFAULT_WINDOW_MS,
+    limit: int = 5,
+) -> List[dict]:
+    start = max(0, segment.end_ms - window_ms)
+    items = [
+        item
+        for item in history
+        if item.segment_id != segment.segment_id
+        and item.end_ms >= start
+        and item.start_ms <= segment.end_ms
+    ]
+    items.sort(key=lambda item: (item.start_ms, item.end_ms))
+    items = items[-max(1, limit - 1) :]
+    items.append(segment)
+    return [
+        {
+            "i": index,
+            "start_ms": item.start_ms,
+            "end_ms": item.end_ms,
+            "text": item.text,
+            "stable": item.stable,
+        }
+        for index, item in enumerate(items)
+    ]
+
+
+class PlatformNlpAnalyzer:
+    """规则门控 + 窗口 Prompt + 缓存 + 失败回退。"""
+
+    def __init__(
+        self,
+        client: PlatformNlpClient,
+        cache: NlpCache,
+        model: str = DEFAULT_MODEL,
+        fallback_model: str = DEFAULT_FALLBACK_MODEL,
+        prompt_version: str = DEFAULT_PROMPT_VERSION,
+        window_ms: int = DEFAULT_WINDOW_MS,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        self.client = client
+        self.cache = cache
+        self.model = model
+        self.fallback_model = fallback_model
+        self.prompt_version = prompt_version
+        self.window_ms = window_ms
+        self.max_tokens = max_tokens
+        self._clock = clock
+        self._latch: Dict[str, dict] = {}
+        self._last_attempt: Dict[str, int] = {}
+        self.stats = {
+            "calls": 0,
+            "cache_hits": 0,
+            "cache_misses": 0,
+            "latch_hits": 0,
+            "throttled": 0,
+            "rule_passthrough": 0,
+            "degraded": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_latency_ms": 0,
+            "max_latency_ms": 0,
+        }
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str]) -> "PlatformNlpAnalyzer":
+        app_id = str(env.get("SEEWO_APP_ID", "")).strip()
+        app_secret = str(env.get("SEEWO_APP_SECRET", "")).strip()
+        user_id = str(env.get("SEEWO_USER_ID", "")).strip()
+        base_url = str(env.get("SEEWO_LLM_BASE_URL", "")).strip()
+        if not base_url:
+            raise NlpError("SEEWO_LLM_BASE_URL 未配置")
+        auth = PlatformAuth(
+            app_id=app_id,
+            app_secret=app_secret,
+            auth_host=str(env.get("SEEWO_AUTH_HOST", "")).strip() or DEFAULT_AUTH_HOST,
+            user_id=user_id,
+            timeout=float(env.get("SEEWO_LLM_AUTH_TIMEOUT_S", "15") or 15),
+        )
+        client = PlatformNlpClient(
+            base_url=base_url,
+            auth=auth,
+            app_id=app_id,
+            user_id=user_id,
+            timeout=float(env.get("SEEWO_LLM_TIMEOUT_S", "30") or 30),
+        )
+        cache_path = Path(
+            str(env.get("SEEWO_LLM_CACHE_PATH", "")).strip()
+            or Path(__file__).resolve().parent.parent / "data/cache/nlp_cache.sqlite3"
+        )
+        cache = NlpCache(cache_path)
+        return cls(
+            client=client,
+            cache=cache,
+            model=str(env.get("SEEWO_LLM_MODEL", "")).strip() or DEFAULT_MODEL,
+            fallback_model=(
+                str(env.get("SEEWO_LLM_FALLBACK_MODEL", "")).strip()
+                or DEFAULT_FALLBACK_MODEL
+            ),
+            prompt_version=(
+                str(env.get("SEEWO_LLM_PROMPT_VERSION", "")).strip()
+                or DEFAULT_PROMPT_VERSION
+            ),
+            window_ms=int(env.get("SEEWO_LLM_WINDOW_MS", "") or DEFAULT_WINDOW_MS),
+            max_tokens=int(
+                env.get("SEEWO_LLM_MAX_TOKENS", "") or DEFAULT_MAX_TOKENS
+            ),
+        )
+
+    def _messages(self, window: List[dict]) -> List[dict]:
+        user = (
+            "窗口片段按时间排序，i 是窗口内序号；请判断最后一个片段（target）的教师意图。\n"
+            + json.dumps(
+                {"window": window, "target": window[-1]["i"]},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user},
+        ]
+
+    def _cache_key(self, model: str, window: List[dict]) -> str:
+        raw = json.dumps(
+            {
+                "model": model,
+                "prompt_version": self.prompt_version,
+                "window": window,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def _call_model(self, messages: List[dict]) -> Tuple[dict, NlpUsage, str]:
+        last_error: Optional[Exception] = None
+        for model in (self.model, self.fallback_model):
+            if not model:
+                continue
+            started = self._clock()
+            try:
+                payload, usage = self.client.complete(
+                    model=model, messages=messages, max_tokens=self.max_tokens
+                )
+                elapsed_ms = int((self._clock() - started) * 1000)
+                self.stats["calls"] += 1
+                self.stats["total_latency_ms"] += elapsed_ms
+                self.stats["max_latency_ms"] = max(
+                    self.stats["max_latency_ms"], elapsed_ms
+                )
+                self.stats["input_tokens"] += usage.input_tokens
+                self.stats["output_tokens"] += usage.output_tokens
+                return payload, usage, model
+            except Exception as exc:  # 主模型失败才试 fallback
+                last_error = exc
+        raise NlpParseError(f"平台 NLP 调用失败：{last_error}")
+
+    def analyze(
+        self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
+    ) -> AnalysisDecision:
+        rule_decision = analyze_text(segment.text)
+        if rule_decision.action != ACTION_CANDIDATE:
+            self.stats["rule_passthrough"] += 1
+            return rule_decision
+
+        segment_id = segment.segment_id
+        latched = self._latch.get(segment_id)
+        if (
+            latched is not None
+            and not segment.stable
+            and tuple(rule_decision.intent_types) == latched["rule_types"]
+        ):
+            self.stats["latch_hits"] += 1
+            return latched["decision"].to_analysis()
+        if latched is None and not segment.stable:
+            last = self._last_attempt.get(segment_id)
+            if last is not None and segment.end_ms - last < 4_000:
+                self.stats["throttled"] += 1
+                return rule_decision
+
+        window = build_window(history, segment, self.window_ms)
+        key = self._cache_key(self.model, window)
+        cached = self.cache.get(key)
+        if cached is not None:
+            self.stats["cache_hits"] += 1
+            return decision_from_payload(cached["payload"]).to_analysis()
+
+        self.stats["cache_misses"] += 1
+        try:
+            payload, usage, used_model = self._call_model(self._messages(window))
+            decision = decision_from_payload(payload)
+        except Exception:
+            self.stats["degraded"] += 1
+            return rule_decision
+        self._last_attempt[segment_id] = segment.end_ms
+        self.cache.put(key, used_model, payload, usage)
+        if decision.intent_types:
+            self._latch[segment_id] = {
+                "decision": decision,
+                "rule_types": tuple(rule_decision.intent_types),
+            }
+        return decision.to_analysis()
+
+    def close(self) -> None:
+        self.cache.close()

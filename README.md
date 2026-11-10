@@ -2,7 +2,7 @@
 
 从连续课堂语音中识别教师发起的互动意图，并输出与原始音频对齐的时间区间，供后续举手、起立分析使用。
 
-当前完成 S1 骨架与 S2 真实 ASR 链路：PCM 解码、流式识别、候选/终稿双轨、事件状态机、SQLite 持久化、检查点恢复和查询 CLI。意图侧已有可解释规则基线，LLM 接口待配置。数据范围为 `data/raw/` 中全部 17 节课程。
+当前完成 S1 骨架与 S2 真实 ASR 链路：PCM 解码、流式识别、候选/终稿双轨、事件状态机、SQLite 持久化、检查点恢复和查询 CLI。意图侧已接入希沃平台 NLP（`OPENAI_GPT_35`，`OPENAI_GPT_4` 兜底），不需要外部 key；同时保留规则基线用于预筛和降级。数据范围为 `data/raw/` 中全部 17 节课程。
 
 ## 快速验证
 
@@ -21,7 +21,7 @@ python3 -m unittest discover -s tests -v
 真实课程端到端（1 倍速；前 3 分钟）：
 
 ```bash
-python3 scripts/run_course.py --seq 001 --max-duration-ms 180000 --speed 1.0
+python3 scripts/run_course.py --seq 001 --max-duration-ms 180000 --speed 1.0 --analyzer nlp
 ```
 
 `manifest.timing` 会记录首候选、首终稿的音频时间和本地耗时。真实 ASR 需要 `.env` 中的凭据，模板见 `.env.example`。

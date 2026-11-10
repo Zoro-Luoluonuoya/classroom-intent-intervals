@@ -24,6 +24,7 @@ from classroom_intent.asr import AudioPacket, AsrConfig, FilePacketSource, load_
 from classroom_intent.audio_decode import DecodeError, decode_to_pcm16  # noqa: E402
 from classroom_intent.audio_qc import file_md5, inspect_media, parse_audio_index  # noqa: E402
 from classroom_intent.models import ACTION_NONE, AnalysisDecision, RunConfig  # noqa: E402
+from classroom_intent.nlp import PlatformNlpAnalyzer  # noqa: E402
 from classroom_intent.pipeline import Pipeline  # noqa: E402
 from classroom_intent.rules import RuleIntentAnalyzer  # noqa: E402
 from classroom_intent.store import CourseStore  # noqa: E402
@@ -117,7 +118,12 @@ def main(argv=None) -> int:
     parser.add_argument("--run-root", default="data/runs", help="运行结果根目录")
     parser.add_argument("--max-duration-ms", type=int, default=0, help="只跑前 N 毫秒，0 为整课")
     parser.add_argument("--speed", type=float, default=1.0, help="回放倍率；实时性验收必须 1.0")
-    parser.add_argument("--analyzer", choices=("rule", "none"), default="rule")
+    parser.add_argument(
+        "--analyzer",
+        choices=("nlp", "rule", "none"),
+        default="nlp",
+        help="nlp=规则门控+平台 NLP+缓存；rule=仅规则；none=只出片段",
+    )
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
 
@@ -151,7 +157,22 @@ def main(argv=None) -> int:
         run_limit_ms,
     )
     adapter = make_asr_adapter(course_id, packets, env)
-    analyzer = RuleIntentAnalyzer() if args.analyzer == "rule" else NullAnalyzer()
+    if args.analyzer == "nlp":
+        try:
+            analyzer = PlatformNlpAnalyzer.from_env(env)
+        except Exception as exc:
+            print(f"[错误] 平台 NLP 初始化失败：{exc}", file=sys.stderr)
+            return 2
+        model_version = f"nlp:{analyzer.model}"
+        prompt_version = analyzer.prompt_version
+    elif args.analyzer == "rule":
+        analyzer = RuleIntentAnalyzer()
+        model_version = "rule-v1"
+        prompt_version = "rule-v1"
+    else:
+        analyzer = NullAnalyzer()
+        model_version = "none"
+        prompt_version = "none"
 
     started = time.monotonic()
     timed = TimingAsr(adapter, started)
@@ -179,7 +200,9 @@ def main(argv=None) -> int:
     try:
         pipeline = Pipeline(
             store=store,
-            config=RunConfig(model_version="rule-v1", prompt_version="rule-v1"),
+            config=RunConfig(
+                model_version=model_version, prompt_version=prompt_version
+            ),
             emit=emit,
         )
         result = pipeline.run_stream(
@@ -207,6 +230,8 @@ def main(argv=None) -> int:
                     "wall_ms": int((time.monotonic() - started) * 1000),
                 },
                 "event_timings": event_timings,
+                "analyzer": args.analyzer,
+                "analyzer_stats": dict(getattr(analyzer, "stats", {})),
             }
         )
         store.write_manifest(manifest)
@@ -228,6 +253,9 @@ def main(argv=None) -> int:
             "first_result_latency_ms": (
                 event_timings[0]["latency_ms"] if event_timings else None
             ),
+            "analyzer": args.analyzer,
+            "nlp_calls": getattr(analyzer, "stats", {}).get("calls"),
+            "nlp_cache_hits": getattr(analyzer, "stats", {}).get("cache_hits"),
             "manifest_path": result.manifest_path,
         }
         print(json.dumps(summary, ensure_ascii=False), flush=True)
@@ -268,6 +296,11 @@ def main(argv=None) -> int:
             store.export_segments()
         except Exception:
             pass
+        if hasattr(analyzer, "close"):
+            try:
+                analyzer.close()
+            except Exception:
+                pass
         store.close()
 
 

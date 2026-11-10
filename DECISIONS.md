@@ -65,7 +65,7 @@
 
 ---
 
-## D-007 ASR 采用“候选→终稿”双轨，候选事件可被终稿撤回（2026-11-10 用户接受建议）
+## D-009 ASR 采用“候选→终稿”双轨，候选事件可被终稿撤回（2026-11-10 用户接受建议）
 
 - **结论**：`sliceType=1` 作为开放候选，同一 `(voiceId,index)` 的 `sliceType=2` 作为终稿；候选与终稿共享 `segment_id`，按“同 ID 追加修订”覆盖证据，不新建重复事件。候选先输出 `open` 事件以满足首结果时延；终稿若不再命中目标意图，则从最终事件流撤回该候选，只在 `event_revisions.jsonl` 留下 `retracted` 审计记录。纯证据延长不重复推送 `event_update`，只落库，收口时输出最终区间。
 - **适用范围**：`classroom_intent/asr.py` 的片段产出、`pipeline.py` 的修订处理、`fsm.py` 的事件覆盖/撤回、`store.py` 的证据 UPSERT、`probe.py` 的成功判定（仍只认终稿）、`.env` 的 `SEEWO_ASR_EMIT_PARTIALS` / `SEEWO_ASR_PARTIAL_INTERVAL_MS` / `SEEWO_ASR_PARTIAL_MIN_CHARS`。
@@ -89,6 +89,15 @@
 - **适用范围**：`.env` 的 `SEEWO_USER_ID`、ticket 取票、LLM 调用的 `x-open-userId` / `user` 字段。
 - **替换条件**：以下任一情况出现时，必须换成真实希沃 UID——① 平台开始按 userId 维度校验或授权；② 需要按用户维度统计用量或排查限流；③ 平台明确要求 uid 合法。替换方式只需改 `.env` 一行。
 - **依据**：2026-11-10 实测。查询真实 UID 的路径已穷举：网关不提供用户查询接口（`/user/info`、`/user/me`、`/user/current`、`/app/info`、`/developer/info` 全为 404）；控制台 `open.seewo.com/dashboard` 需登录，非本人账号无法获取。单账号单项目场景下，用量按 appId 归集已足够。
+
+---
+
+## D-010 平台 NLP 走规则门控、窗口化、锁存与缓存（2026-11-10 用户要求）
+
+- **结论**：单句模型调用实测 5–7 秒，禁止逐 ASR 片段调用。意图分析固定为：①规则先筛，非候选不调用模型；②每次带最近 20 秒上下文；③同一片段一旦得到正向结论就锁存，后续候选直接复用，负结论至少间隔 4 秒再重试；④`sliceType=2` 终稿必调一次；⑤结果按“模型 + Prompt 版本 + 窗口文本”写入 SQLite 缓存；⑥`OPENAI_GPT_35` 失败时回退 `OPENAI_GPT_4`，模型整体失败再回退规则结论并记 `degraded`；⑦accessToken 进程内缓存 2 小时，提前 5 分钟刷新。
+- **适用范围**：`classroom_intent/nlp.py`、`scripts/run_course.py` 的 `--analyzer nlp`、`.env` 的 `SEEWO_LLM_*`、manifest 的 `analyzer_stats`。
+- **作废条件**：平台提供低延迟批量接口；或冻结标注集证明规则门控漏报导致 Recall <85%，需改成更宽的门控。
+- **依据**：2026-11-10 真实 30 秒课堂音频，逐片段策略调用 10 次、总模型耗时 17 秒；改为规则门控+锁存后降到 2 次，事件正常输出，首结果延迟 2.49 秒；相同素材二次运行命中 2 次磁盘缓存。
 
 ---
 
