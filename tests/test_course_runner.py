@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -123,6 +124,89 @@ class CourseRunnerTests(unittest.TestCase):
         self.assertEqual(manifest["event_count"], 1)
         self.assertEqual(manifest["last_processed_audio_ms"], 2_000)
         self.assertEqual(manifest["tail_unprocessed_ms"], 8_000)
+
+    def test_event_timing_splits_asr_queue_model_and_total(self) -> None:
+        class FakeAsr:
+            connection_count = 1
+
+            def iter_segments(self):
+                time.sleep(0.05)
+                yield TranscriptSegment(
+                    course_id="timed-course",
+                    voice_id="v1",
+                    index=0,
+                    start_ms=0,
+                    end_ms=1,
+                    text="谁来回答？",
+                    stable=True,
+                )
+
+        class FakeAnalyzer:
+            model_version = "test-model"
+            prompt_version = "test-prompt"
+            stats = {"calls": 1}
+
+            def __init__(self) -> None:
+                self.last_timing = {}
+
+            def analyze(self, segment, history):
+                started = time.monotonic()
+                time.sleep(0.01)
+                finished = time.monotonic()
+                self.last_timing[segment.segment_id] = {
+                    "started_monotonic": started,
+                    "finished_monotonic": finished,
+                    "elapsed_ms": int((finished - started) * 1000),
+                }
+                return AnalysisDecision(
+                    action=ACTION_CANDIDATE,
+                    intent_types=("invite_answer_unspecified",),
+                    confidence=0.9,
+                )
+
+            def close(self) -> None:
+                pass
+
+        with tempfile.TemporaryDirectory() as root:
+            audio = Path(root) / "audio.mp4"
+            audio.write_bytes(b"not-real-audio")
+            job = CourseJob(
+                course_id="timed-course",
+                audio_path=str(audio),
+                audio_duration_ms=10_000,
+                seq="999",
+            )
+            with mock.patch(
+                "classroom_intent.course_runner._pcm_cache",
+                return_value=Path(root) / "audio.pcm",
+            ), mock.patch(
+                "classroom_intent.course_runner.make_asr_adapter",
+                return_value=FakeAsr(),
+            ), mock.patch(
+                "classroom_intent.course_runner._build_analyzer",
+                return_value=(FakeAnalyzer(), "test-model", "test-prompt"),
+            ):
+                result = run_course_job(job, Path(root) / "runs", analyzer_name="fake")
+
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(len(result.event_timings), 1)
+        timing = result.event_timings[0]
+        for key in (
+            "asr_ready_wall_ms",
+            "asr_latency_ms",
+            "queue_wait_ms",
+            "model_latency_ms",
+            "post_analysis_ms",
+            "total_latency_ms",
+        ):
+            self.assertIn(key, timing)
+        split_total = (
+            timing["asr_latency_ms"]
+            + timing["queue_wait_ms"]
+            + timing["model_latency_ms"]
+            + timing["post_analysis_ms"]
+        )
+        self.assertLessEqual(abs(split_total - timing["total_latency_ms"]), 2)
 
 
 if __name__ == "__main__":

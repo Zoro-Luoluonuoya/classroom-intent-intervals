@@ -62,6 +62,7 @@ class TimingAsr:
         self.first_stable_wall_ms: Optional[int] = None
         self.partial_count = 0
         self.stable_count = 0
+        self.segment_arrival_wall_ms: dict[str, int] = {}
 
     @property
     def connection_count(self) -> int:
@@ -70,6 +71,7 @@ class TimingAsr:
     def iter_segments(self):
         for segment in self.inner.iter_segments():
             wall_ms = int((time.monotonic() - self.started_at) * 1000)
+            self.segment_arrival_wall_ms.setdefault(segment.segment_id, wall_ms)
             if segment.stable:
                 self.stable_count += 1
                 if self.first_stable_audio_ms is None:
@@ -214,14 +216,54 @@ def run_course_job(
             if event_type == "event_open":
                 wall_ms = elapsed_ms()
                 evidence_end_ms = max(item.end_ms for item in event.evidence)
-                event_timings.append(
-                    {
-                        "event_id": event.event_id,
-                        "evidence_end_ms": evidence_end_ms,
-                        "output_wall_ms": wall_ms,
-                        "latency_ms": max(0, wall_ms - evidence_end_ms),
-                    }
+                evidence_segment_id = event.evidence[-1].segment_id
+                asr_ready_wall_ms = timed.segment_arrival_wall_ms.get(
+                    evidence_segment_id, wall_ms
                 )
+                timing_row = {
+                    "event_id": event.event_id,
+                    "evidence_end_ms": evidence_end_ms,
+                    "asr_ready_wall_ms": asr_ready_wall_ms,
+                    "output_wall_ms": wall_ms,
+                    "asr_latency_ms": max(0, asr_ready_wall_ms - evidence_end_ms),
+                    "total_latency_ms": max(0, wall_ms - evidence_end_ms),
+                    # 兼容旧评估脚本；新脚本应优先读 total_latency_ms。
+                    "latency_ms": max(0, wall_ms - evidence_end_ms),
+                }
+                analyzer_timing = getattr(analyzer, "last_timing", {}).get(
+                    evidence_segment_id
+                )
+                if analyzer_timing:
+                    analyze_started_wall_ms = max(
+                        0,
+                        int(
+                            (analyzer_timing["started_monotonic"] - timed.started_at)
+                            * 1000
+                        ),
+                    )
+                    analyze_finished_wall_ms = max(
+                        0,
+                        int(
+                            (analyzer_timing["finished_monotonic"] - timed.started_at)
+                            * 1000
+                        ),
+                    )
+                    timing_row.update(
+                        {
+                            "analyze_started_wall_ms": analyze_started_wall_ms,
+                            "analyze_finished_wall_ms": analyze_finished_wall_ms,
+                            "queue_wait_ms": max(
+                                0, analyze_started_wall_ms - asr_ready_wall_ms
+                            ),
+                            "model_latency_ms": max(
+                                0, analyze_finished_wall_ms - analyze_started_wall_ms
+                            ),
+                            "post_analysis_ms": max(
+                                0, wall_ms - analyze_finished_wall_ms
+                            ),
+                        }
+                    )
+                event_timings.append(timing_row)
             if emit is not None:
                 emit(event_type, event)
             elif not quiet:

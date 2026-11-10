@@ -483,6 +483,7 @@ class PlatformNlpAnalyzer:
         self._clock = clock
         self._latch: Dict[str, dict] = {}
         self._last_attempt: Dict[str, int] = {}
+        self.last_timing: Dict[str, dict] = {}
         self.stats = {
             "calls": 0,
             "cache_hits": 0,
@@ -641,6 +642,20 @@ class PlatformNlpAnalyzer:
         return decision.to_analysis()
 
     def analyze(
+        self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
+    ) -> AnalysisDecision:
+        started = time.monotonic()
+        try:
+            return self._analyze(segment, history)
+        finally:
+            finished = time.monotonic()
+            self.last_timing[segment.segment_id] = {
+                "started_monotonic": started,
+                "finished_monotonic": finished,
+                "elapsed_ms": int((finished - started) * 1000),
+            }
+
+    def _analyze(
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
     ) -> AnalysisDecision:
         rule_decision = analyze_text(segment.text)
