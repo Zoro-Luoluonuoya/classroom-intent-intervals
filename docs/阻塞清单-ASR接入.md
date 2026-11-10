@@ -180,6 +180,27 @@
 
 **判定信号**：握手成功且首个 `sliceType=2` 片段的 `voiceText` 非空 = 格式被接受；握手即断或 `errorMsg` 非 `success` = 格式不被接受。不要用「连接建立了」当成功标准，要看到稳定文本。
 
+### 6.4 官方文档原文核对（2026-11-10，接口页 1541 全文）
+
+对方补齐了文档全文，逐条比对结果：
+
+| 项 | 官方原文 | 结论 |
+| --- | --- | --- |
+| 握手参数命名 | 表格列为 `app_id` / `user_id` / `ticket` / `engine_model_type` / `voice_format` / `model_type` / `sample_rate` | ✅ 与 6.1 一致，`build_ws_url` 改 snake_case 是对的 |
+| `model_type` 取值 | 明确三个：`TING_WU_SPEECH_RECOGNITION` / `TENCENT_SPEECH_RECOGNITION` / `GOOGLE_SPEECH_RECOGNITION` | ✅ 取值集合确认，可用 |
+| `voice_format` 取值 | 仍只写「默认为 SPEEX」+ 枚举类名 `AsrVoiceFormatType`，**没有列具体值** | ❌ 仍未知，按 6.3 探测或先不传 |
+| `engine_model_type` 取值 | 默认 `COMMON_CHINESE_16K`，枚举类 `AsrEngineModelType` | ✅ 默认值可用 |
+| WS 成功码 | **`code` 为 0 表示成功**，`errorMsg` 成功时为 `"success"` | ⚠️ 与 ticket 接口的 `code == "200"` **不同**，两处判定不能复用同一函数 |
+| `sliceType` | 出现在返回示例 JSON 里，但参数表**没有解释它的含义** | ⚠️ 说明它是服务商透传字段；按腾讯 `slice_type`（0 起始 / 1 非稳态 / 2 稳态）处理，联调时验证 |
+| 握手扩展性 | 原文：「**支持服务商特性，按照服务商的参数名称直接拼接在 url 后面即可**」 | ✅ 新能力：可直接透传腾讯原生参数（VAD、最长句、词级返回等），无需平台改代码 |
+| 并发 / 限流 | 全文没有 | ❌ 仍需问账号管理员 |
+
+**由此产生的三条硬提醒**：
+
+1. **两个成功码不同**：ticket 判 `"200"`（字符串），WS 响应判 `0`（数字）。写成同一个 `is_success()` 会埋雷。
+2. **`wordList` 不一定有内容**：词级返回通常由服务商参数控制（腾讯侧需要显式开启），不要假设 `wordList` 默认非空。区间精度若依赖 `stableFlag`，联调第一件事就是确认词级是否已开、怎么开。
+3. **可透传服务商参数是双刃剑**：能拿到 VAD、最长句等更好控制，但一旦传了平台不认的参数，可能直接握手失败——所以透传参数要按「先最小集跑通，再逐个加」的顺序验证，不要一次拼一堆。
+
 ---
 
 ## 七、已经确认的事实（不要再重复问）

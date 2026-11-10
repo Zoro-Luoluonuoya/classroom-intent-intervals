@@ -6,6 +6,7 @@
 <title>流程图视图 · 基于实时语音的课堂互动意图区间识别</title>
 <style>
   :root{
+    color-scheme:light;
     --bg:#F6F6F3; --card:#FFFFFF; --ink:#1F2430; --ink2:#5B6270; --ink3:#8A909C;
     --line:#E4E4DE; --line2:#D3D1C7;
     --blue:#185FA5; --blue-bg:#F3F8FE;
@@ -103,10 +104,12 @@
     .canvas{height:420px}
   }
   @media print{
-    aside,.tools{display:none}
+    aside,.tools,.hero p,.banner{display:none}
     body{background:#fff}
-    .card{break-inside:avoid; border:1px solid #ddd}
-    .canvas{height:auto}
+    .card{break-inside:avoid; border:1px solid #ddd; page-break-inside:avoid}
+    .canvas{height:auto !important; overflow:visible; background:#fff; border-top:none}
+    .inner{position:static !important; transform:none !important}
+    .inner svg{width:100% !important; height:auto !important}
   }
 </style>
 </head>
@@ -128,19 +131,19 @@
       <div><i style="background:#F1FAF6;border:1px solid #0F6E56"></i>第二部分 问答分析</div>
       <div><i style="background:#FDF7EC;border:1px solid #BA7517"></i>事件收敛</div>
     </div>
-    <div class="tip">滚轮缩放、拖拽平移、双击回到适应宽度。<br>鼠标悬停节点可单独高亮。<br>右上角可全屏投屏。</div>
+    <div class="tip">滚轮缩放、拖拽平移、双击回到适应宽度。<br>鼠标悬停节点可单独高亮。<br>右上角「全屏」适合投屏讲解。</div>
   </aside>
 
   <main>
     <div class="hero">
       <div class="kicker">渲染视图 · 正文未改动</div>
       <h2>五张图的放大版</h2>
-      <p>内容与「汇报方案.md」中的 mermaid 代码一致，仅调整布局方向、字号与分层配色，便于投屏讲解和打印。</p>
+      <p>与「汇报方案.md」的 4.1、4.2、4.3、6.2、6.4 一一对应：文字未改，只调整了布局方向、字号、分层配色和换行位置，便于投屏讲解与打印。</p>
     </div>
 
-    <div class="banner" id="banner">渲染库未能加载：本页需要联网（或把 mermaid.min.js 放在同目录）。图源不依赖网络，网络恢复后刷新即可。</div>
+    <div class="banner" id="banner">渲染库未能加载：本页首次打开需要联网拉取 mermaid。若要在断网环境（例如答辩现场）使用，把 mermaid.min.js 放到本文件同目录并改成本地引用即可；图源本身不含网络依赖，联网后刷新就能恢复。</div>
 
-    <section class="card" id="d1" data-kind="flow">
+    <section class="card" id="d1" data-kind="flow" data-minzoom="0.7" data-canvas-h="780">
       <div class="head">
         <div>
           <div class="title"><span class="idx">01</span><h3>整体流程图</h3></div>
@@ -154,7 +157,7 @@
       <div class="canvas">
         <div class="inner">
 <script type="text/plain" class="diagram">
-%%{init: {"flowchart":{"curve":"basis","nodeSpacing":45,"rankSpacing":70,"padding":12}} }%%
+%%{init: {"flowchart":{"curve":"basis","nodeSpacing":45,"rankSpacing":78,"padding":14,"subGraphTitleMargin":{"top":6,"bottom":14}}} }%%
 flowchart TB
     subgraph S1["① 输入 · 原始素材"]
         direction LR
@@ -174,11 +177,9 @@ flowchart TB
     end
     K["1 倍速回放器"]
     L["人工标注集"]
-    B --> C
-    E --> F
-    H --> I
-    K -.-> B
-    L -.-> F
+    S1 --> S2 --> S3 --> S4
+    K -.-> S1
+    L -.-> S3
 
     classDef ink fill:#FFFFFF,stroke:#94A3B8,color:#334155
     classDef asr fill:#FFFFFF,stroke:#185FA5,color:#0C447C
@@ -201,11 +202,11 @@ flowchart TB
       <p class="foot"><b>读图顺序：</b>音频先经过适配层确定“直推还是转码”，再由第一部分转成带时间戳的稳态片段；第二部分只消费片段，不直接接触音频；事件状态机负责把多次判定收敛成一条不重复、可补全的区间。</p>
     </section>
 
-    <section class="card" id="d2" data-kind="flow">
+    <section class="card" id="d2" data-kind="flow" data-canvas-h="980">
       <div class="head">
         <div>
           <div class="title"><span class="idx">02</span><h3>方案架构图</h3></div>
-          <p class="note">4.2　分层着色：同色即同层，虚线框是横切能力，不参与主链路。</p>
+          <p class="note">4.2　分层着色：同色即同层，虚线节点是横切能力，不参与主链路。</p>
         </div>
         <div class="tools">
           <button data-act="out">−</button><span class="pct">100%</span><button data-act="in">+</button>
@@ -215,7 +216,7 @@ flowchart TB
       <div class="canvas">
         <div class="inner">
 <script type="text/plain" class="diagram">
-%%{init: {"flowchart":{"curve":"linear","nodeSpacing":26,"rankSpacing":52,"padding":10}} }%%
+%%{init: {"flowchart":{"curve":"linear","nodeSpacing":18,"rankSpacing":36,"padding":12,"subGraphTitleMargin":{"top":8,"bottom":16}},"themeVariables":{"fontSize":"13.5px"}} }%%
 flowchart TB
     subgraph IN["输入层"]
         A1["原始音频 data/raw"]
@@ -242,15 +243,13 @@ flowchart TB
     end
     subgraph OUT["存储与输出"]
         E1["课程 SQLite"]
-        E2["segments / events / errors JSONL"]
-        E3["manifest 与延迟统计"]
+        E2["segments / events<br/>/ errors JSONL"]
+        E3["manifest<br/>与延迟统计"]
         E4["CLI lookup"]
     end
-    subgraph X["横切能力"]
-        F1[".env 凭据与配置"]
-        F2["水位 / 日志 / 耗时埋点"]
-        F3["失败清单与课程隔离"]
-    end
+    F1[".env 凭据与配置"]
+    F2["水位 / 日志<br/>耗时埋点"]
+    F3["失败清单<br/>课程隔离"]
     A1 --> B2
     A2 --> B1
     A3 --> B2
@@ -287,18 +286,17 @@ flowchart TB
     style ANA fill:#F1FAF6,stroke:#9FE1CB
     style EVT fill:#FDF7EC,stroke:#FAC775
     style OUT fill:#FAFAF8,stroke:#D3D1C7
-    style X fill:#FFFFFF,stroke:#D3D1C7,stroke-dasharray:5 4
 </script>
         </div>
       </div>
       <p class="foot"><b>架构的边界很清楚：</b>ASR 接入层只负责“把音频可靠地变成片段”，问答分析层只负责“把片段判断成意图”，事件层只负责“把判定收敛成区间”。三层通过结构化数据交接，任一层替换不影响另外两层。</p>
     </section>
 
-    <section class="card" id="d3" data-kind="seq">
+    <section class="card" id="d3" data-kind="seq" data-minzoom="0.6" data-canvas-h="500">
       <div class="head">
         <div>
           <div class="title"><span class="idx">03</span><h3>实时数据流</h3></div>
-          <p class="note">4.3　时序图：实线是请求，虚线是返回；九个参与方按数据先后排列。</p>
+          <p class="note">4.3　时序图：实线是请求，虚线是返回；九个参与方按数据先后从左到右排列。</p>
         </div>
         <div class="tools">
           <button data-act="out">−</button><span class="pct">100%</span><button data-act="in">+</button>
@@ -308,7 +306,7 @@ flowchart TB
       <div class="canvas">
         <div class="inner">
 <script type="text/plain" class="diagram">
-%%{init: {"sequence":{"actorMargin":56,"width":150,"height":42,"boxMargin":8,"messageMargin":38,"mirrorActors":false,"bottomMarginAdj":12},"themeVariables":{"fontSize":"14px"}} }%%
+%%{init: {"sequence":{"actorMargin":30,"width":104,"height":42,"boxMargin":8,"messageMargin":38,"mirrorActors":false,"bottomMarginAdj":12},"themeVariables":{"fontSize":"13.5px"}} }%%
 sequenceDiagram
     participant SRC as 音频源
     participant AD as 音频适配
@@ -323,20 +321,20 @@ sequenceDiagram
     SRC->>AD: 200 ms 音频块
     AD->>WS: 编码后的二进制帧
     WS->>ASR: 持续发送（1:1 实时率）
-    ASR-->>WS: 片段（slice_type / 起止时间 / 文本）
+    ASR-->>WS: 片段<br/>slice_type / 起止时间 / 文本
     WS->>ST: 仅稳态片段入库
     ST->>AN: 新片段 + 上下文窗口
     AN->>LLM: 结构化判断请求
-    LLM-->>AN: JSON（类型 / 证据 / 置信度）
+    LLM-->>AN: JSON<br/>类型 / 证据 / 置信度
     AN->>FSM: 校验后的判定
-    FSM->>OUT: open 事件；收口时更新 closed
+    FSM->>OUT: open 事件<br/>收口时更新 closed
 </script>
         </div>
       </div>
       <p class="foot"><b>关键：</b>实时链路的关键是“三水位”——已接收音频、已 ASR、已分析。三者差值就是积压，课程结束前必须归零；任一环节卡住，都能从检查点恢复，而不是从头重跑。</p>
     </section>
 
-    <section class="card" id="d4" data-kind="flow">
+    <section class="card" id="d4" data-kind="flow" data-minzoom="0.62" data-canvas-h="185">
       <div class="head">
         <div>
           <div class="title"><span class="idx">04</span><h3>问答分析流程</h3></div>
@@ -371,7 +369,7 @@ flowchart LR
       <p class="foot"><b>门控的原则是宽召回：</b>只排除明显无关的讲解片段，候选和不确定窗口都送模型。第三类“未指定动作的作答邀请”常常不含动作词，门控一收紧就会直接伤 Recall。</p>
     </section>
 
-    <section class="card" id="d5" data-kind="state">
+    <section class="card" id="d5" data-kind="state" data-canvas-h="360">
       <div class="head">
         <div>
           <div class="title"><span class="idx">05</span><h3>事件状态机</h3></div>
@@ -434,8 +432,11 @@ stateDiagram-v2
     var h = (vb && vb.height) || svg.getBoundingClientRect().height || 1;
     var cw = canvas.clientWidth, ch = canvas.clientHeight;
     var pad = 36;
-    var s = Math.min((cw - pad*2)/w, (ch - pad*2)/h, 1);
+    var s = Math.min((cw - pad*2)/w, (ch - pad*2)/h, 1.6);
     if(!isFinite(s) || s <= 0) s = 1;
+    var card = canvas.closest('.card');
+    var minz = parseFloat((card && card.getAttribute('data-minzoom')) || '0') || 0;
+    if(s < minz) s = minz;
     canvas._s = s;
     canvas._w = w; canvas._h = h;
     canvas._tx = (cw - w*s)/2;
@@ -588,6 +589,8 @@ stateDiagram-v2
       bindCanvas(canvas);
       bindTools(card);
       if(card && card.getAttribute('data-kind') === 'flow') bindFocus(canvas);
+      var chh = card && card.getAttribute('data-canvas-h');
+      if(chh) canvas.style.height = chh + 'px';
       fitCanvas(canvas);
     }
   })();

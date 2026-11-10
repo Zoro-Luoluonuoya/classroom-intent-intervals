@@ -228,6 +228,9 @@ def parse_result(payload: object) -> Optional[AsrResult]:
     """
     if not isinstance(payload, dict):
         return None
+    raw_code = payload.get("code")
+    if raw_code is not None and str(raw_code).strip() not in ("0", ""):
+        return None
     body = payload.get("data") or payload.get("result") or payload
     if not isinstance(body, dict):
         return None

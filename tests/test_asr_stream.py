@@ -143,6 +143,13 @@ class ParserTests(unittest.TestCase):
         )
         self.assertIsNone(result)
 
+    def test_non_zero_code_is_rejected(self) -> None:
+        """WS 成功码是数字 0；与 ticket 的字符串 "200" 不是一回事。"""
+        payload = json.loads(stable_message(0, 500, "请举手回答"))
+        payload["code"] = 1001
+        payload["errorMsg"] = "invalid voice_format"
+        self.assertIsNone(parse_result(payload))
+
 
 class SessionTests(unittest.TestCase):
     def _session(self, packets, factories, clock, end_timeout_ms=1000):
