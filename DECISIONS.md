@@ -74,6 +74,15 @@
 
 ---
 
+## D-007 意图分析改用平台 NLP 接口，不引入外部 API key（2026-11-10 实测后拍板）
+
+- **结论**：意图分析走希沃 AI 开放平台的 `POST https://ai-open.test.seewo.com/api/v1/nlp/chat/completion`，鉴权用 `appId` + `accessToken`（由 appId+appSecret 换取，2 小时有效）。首轮模型 `OPENAI_GPT_35`，升级模型 `OPENAI_GPT_4`。**不再向项目方索要外部 LLM 的 endpoint/model/key**，spec 的 Q2 按"平台内接口"落地。
+- **适用范围**：意图分析 adapter、`.env` 的 `SEEWO_LLM_BASE_URL` / `SEEWO_LLM_MODEL` / `SEEWO_LLM_FALLBACK_MODEL`、成本统计与模型分层策略。
+- **作废条件**：平台侧回收该应用的 NLP 权限，或实测质量不满足验收（P/R 不达标）且平台无更强模型可用。
+- **依据**：2026-11-10 实测，`OPENAI_GPT_35` 返回 5.4s、`OPENAI_GPT_4` 返回 6.8s，两者 `code=0` 且能输出期望 JSON；`OPENAI_GPT_4O` / `DEEPSEEK_CHAT` / `QWEN_TURBO` 等返回 `code=4000`（该账号未开通）。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |

@@ -123,7 +123,7 @@
 | 编号 | 事项 | 状态 | 怎么定 |
 | --- | --- | --- | --- |
 | B-06 | 用哪家模型（TENCENT / TING_WU / GOOGLE） | ⚠️ 建议 TENCENT，待确认开通情况 | 见下方推荐理由 |
-| B-10 | 意图模型 endpoint / model / 密钥 | ❌ 未解决 | 与 ASR 并行，不阻塞 S2 |
+| B-10 | 意图模型 endpoint / model / 密钥 | ✅ 已解决（2026-11-10 实测）：同一 appId 已开通平台 NLP，`POST https://ai-open.test.seewo.com/api/v1/nlp/chat/completion`，`OPENAI_GPT_35` / `OPENAI_GPT_4` 均可用，**不需要另找 API key** |
 | B-05b | 平台侧 `AsrVoiceFormatType` 字符串写法 | ❌ 未解决 | 拿到账号后试一次 |
 
 ### B-06 为什么建议选腾讯
