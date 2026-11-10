@@ -52,10 +52,13 @@ EXIT_CONFIG = 2
 EXIT_HTTP = 3
 EXIT_PARSE = 4
 
-# 官方鉴权域名：生产/测试各一套，见 SDK README「auth-host 域名信息」
+# 官方鉴权域名（2026-11-10 官方「请求和鉴权地址」表）：
+#   内网测试环境、线上正式环境统一用 https://openapi.seewo.com
+#   海外环境用 https://ai-open.r302.cc
 AUTH_HOSTS = {
     "prod": "https://openapi.seewo.com",
-    "test": "https://openapi-beta.test.seewo.com",
+    "test": "https://openapi.seewo.com",
+    "overseas": "https://ai-open.r302.cc",
 }
 TICKET_PATH = "/api/v1/ticket/access"
 SUCCESS_CODE = "200"
@@ -78,8 +81,15 @@ def load_env(path: Path = ENV_PATH) -> dict[str, str]:
             key, _, value = line.partition("=")
             key = key.strip()
             value = value.strip()
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                value = value[1:-1]
+            if value and value[:1] in "\"'":
+                end = value.find(value[0], 1)
+                if end != -1:
+                    value = value[1:end]
+            else:
+                for marker in (" #", "\t#"):
+                    if marker in value:
+                        value = value.split(marker, 1)[0].rstrip()
+                        break
             env[key] = value
     for key in list(env) + [k for k in os.environ if k.startswith("SEEWO_")]:
         if key in os.environ:

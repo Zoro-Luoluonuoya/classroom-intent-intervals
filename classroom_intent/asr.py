@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 import queue
 import shlex
 import subprocess
@@ -283,11 +284,19 @@ def load_env_file(path: Optional[Path] = None, environ: Optional[Mapping[str, st
                 continue
             key, value = line.split("=", 1)
             value = value.strip()
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
-                value = value[1:-1]
+            if value and value[:1] in "\"'":
+                end = value.find(value[0], 1)
+                if end != -1:
+                    value = value[1:end]
+            else:
+                for marker in (" #", "\t#"):
+                    if marker in value:
+                        value = value.split(marker, 1)[0].rstrip()
+                        break
             env[key.strip()] = value
     source = dict(env)
-    source.update({k: v for k, v in (environ or {}).items() if k in env or k.startswith("SEEWO_")})
+    overrides = os.environ if environ is None else environ
+    source.update({k: v for k, v in overrides.items() if k in env or k.startswith("SEEWO_")})
     return source
 
 
