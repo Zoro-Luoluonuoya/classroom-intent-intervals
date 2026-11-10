@@ -357,6 +357,7 @@ class AsrStreamSession:
         pacer: Optional[StreamPacer] = None,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        on_connection: Optional[Callable[[], None]] = None,
     ) -> None:
         self.course_id = course_id
         self.config = config
@@ -366,6 +367,7 @@ class AsrStreamSession:
         self.pacer = pacer or StreamPacer(config.speed, config.max_burst_ms, clock, sleep)
         self._clock = clock
         self._sleep = sleep
+        self._on_connection = on_connection
         self._seen: Set[tuple] = set()
         self._indexes: Dict[str, int] = {}
 
@@ -375,6 +377,8 @@ class AsrStreamSession:
         while True:
             ticket = self.tickets.get()
             transport = self.transport_factory(ticket, self.config)
+            if self._on_connection is not None:
+                self._on_connection()
             inbox: "queue.Queue[object]" = queue.Queue()
             stop = threading.Event()
             finished = threading.Event()

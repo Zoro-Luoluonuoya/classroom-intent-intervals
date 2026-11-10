@@ -39,6 +39,7 @@ class Pipeline:
         status: str,
         processed_new_segments: int,
         interruption_reason: Optional[str] = None,
+        asr_connection_count: int = 1,
     ) -> None:
         existing = self.store.load_manifest() or {}
         started_at = existing.get("started_at") or utc_now()
@@ -59,9 +60,7 @@ class Pipeline:
             "status": status,
             "last_processed_audio_ms": last_processed_audio_ms,
             "tail_unprocessed_ms": tail_unprocessed_ms,
-            "asr_connection_count": int(
-                self.store.get_state("asr_connection_count", 1) or 1
-            ),
+            "asr_connection_count": asr_connection_count,
             "event_count": len(events),
             "processed_new_segments": processed_new_segments,
             "started_at": started_at,
@@ -99,7 +98,13 @@ class Pipeline:
         self.store.set_state("status", "running")
         self.store.set_state("asr_connection_count", 1)
         self._write_manifest(
-            course_id, source_path, source_sha256, audio_duration_ms, "running", 0
+            course_id,
+            source_path,
+            source_sha256,
+            audio_duration_ms,
+            "running",
+            0,
+            asr_connection_count=getattr(asr, "connection_count", 1) or 1,
         )
         processed_new = 0
 
@@ -128,6 +133,7 @@ class Pipeline:
                     "partial",
                     processed_new,
                     "segment_limit_reached",
+                    asr_connection_count=getattr(asr, "connection_count", 1) or 1,
                 )
                 self.store.write_checkpoint(status="partial")
                 return RunResult(
@@ -144,7 +150,13 @@ class Pipeline:
         )
         self.store.set_state("status", "completed")
         self._write_manifest(
-            course_id, source_path, source_sha256, audio_duration_ms, "completed", processed_new
+            course_id,
+            source_path,
+            source_sha256,
+            audio_duration_ms,
+            "completed",
+            processed_new,
+            asr_connection_count=getattr(asr, "connection_count", 1) or 1,
         )
         self.store.write_checkpoint(status="completed")
         return RunResult(

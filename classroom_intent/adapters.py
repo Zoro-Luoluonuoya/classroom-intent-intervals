@@ -198,6 +198,12 @@ class SeewoAsrAdapter:
         self.env = dict(env or {})
         self.transport_factory = transport_factory or self._default_transport
         self.pacer = pacer
+        self.connection_count = 0
+        self.reconnect_count = 0
+
+    def _on_connection(self) -> None:
+        self.connection_count += 1
+        self.reconnect_count = max(0, self.connection_count - 1)
 
     def _default_transport(self, ticket: str, config: AsrConfig) -> Transport:
         app_id = str(self.env.get("SEEWO_APP_ID", "")).strip()
@@ -214,6 +220,7 @@ class SeewoAsrAdapter:
             transport_factory=self.transport_factory,
             packets=self.packets,
             pacer=self.pacer,
+            on_connection=self._on_connection,
         )
         return session.run()
 
