@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -35,13 +36,23 @@ class _Handler(BaseHTTPRequestHandler):
             "path": self.path,
             "body": self.rfile.read(length).decode() if length else "",
             "app_key": self.headers.get("X-App-Key", ""),
+            "headers": {k.lower(): v for k, v in self.headers.items()},
         }
         if "/boom" in self.path:
             self.send_response(500)
             self.end_headers()
             self.wfile.write(b'{"code":1}')
             return
-        if "/other" in self.path:
+        if "/denied" in self.path:
+            payload = {
+                "code": "400",
+                "subCode": "auth.sign.invalid",
+                "message": "sign 校验失败",
+                "body": None,
+            }
+        elif "/access" in self.path:
+            payload = {"code": "200", "body": {"ticket": "T-NATIVE", "expireTime": 5}}
+        elif "/other" in self.path:
             payload = {"data": {"other": "x"}}
         elif "/nested" in self.path:
             payload = {"data": {"list": [{"token": "T-NESTED"}]}}
@@ -132,6 +143,91 @@ class GetTicketTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertNotIn("secret-test", proc.stderr)
         self.assertNotIn("key-test", proc.stderr)
+
+
+class NativeTicketTest(unittest.TestCase):
+    """native 模式：按官方鉴权规则（sign=md5(appId&appSecret&timestamp) + 四个 x-open-* 头）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = HTTPServer(("127.0.0.1", 0), _Handler)
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+
+    def run_native(self, path="/api/v1/ticket/access", **overrides):
+        env = {
+            **os.environ,
+            "SEEWO_APP_ID": "aid-test",
+            "SEEWO_USER_ID": "uid-test",
+            "SEEWO_APP_SECRET": "secret-test",
+            "SEEWO_TICKET_API_PATH": path,
+            "SEEWO_AUTH_HOST": self.base,
+            "SEEWO_TICKET_API_URL": "",
+            **overrides,
+        }
+        return subprocess.run(
+            [sys.executable, str(SCRIPT)], capture_output=True, text=True, env=env
+        )
+
+    def test_native_sends_signed_headers_and_empty_body(self):
+        proc = self.run_native()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.strip(), "T-NATIVE")
+
+        seen = _Handler.seen
+        self.assertEqual(seen["method"], "POST")
+        self.assertEqual(seen["path"], "/api/v1/ticket/access")
+        self.assertEqual(seen["body"], "")
+        headers = seen["headers"]
+        self.assertEqual(headers.get("x-open-appid"), "aid-test")
+        self.assertEqual(headers.get("x-open-userid"), "uid-test")
+        self.assertIn("application/json", headers.get("content-type", ""))
+
+        ts = headers.get("x-open-timestamp", "")
+        self.assertTrue(ts.isdigit() and len(ts) == 13, ts)
+        expected = hashlib.md5(f"appId=aid-test&appSecret=secret-test&timestamp={ts}".encode()).hexdigest()
+        self.assertEqual(headers.get("x-open-sign"), expected)
+
+    def test_native_sign_uses_lowercase_hex(self):
+        proc = self.run_native()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        sign = _Handler.seen["headers"].get("x-open-sign", "")
+        self.assertEqual(sign, sign.lower())
+        self.assertEqual(len(sign), 32)
+
+    def test_native_rejects_when_code_not_200(self):
+        proc = self.run_native(path="/denied")
+        self.assertEqual(proc.returncode, 3)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("auth.sign.invalid", proc.stderr)
+
+    def test_native_requires_app_secret(self):
+        proc = self.run_native(SEEWO_APP_SECRET="")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("SEEWO_APP_SECRET", proc.stderr)
+
+    def test_native_show_request_masks_sign(self):
+        env = {
+            **os.environ,
+            "SEEWO_APP_ID": "aid-test",
+            "SEEWO_USER_ID": "uid-test",
+            "SEEWO_APP_SECRET": "secret-test",
+            "SEEWO_AUTH_HOST": self.base,
+            "SEEWO_TICKET_API_URL": "",
+        }
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--show-request"],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertNotIn("secret-test", proc.stderr)
+        self.assertIn("***", proc.stderr)
 
 
 if __name__ == "__main__":

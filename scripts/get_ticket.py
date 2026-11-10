@@ -1,26 +1,44 @@
 #!/usr/bin/env python3
 """获取 ASR 握手用 ticket，向 stdout 打印一次性 ticket。
 
-设计约束（来自 ASR 文档）：
+协议来源（已核实，非猜测）：
+  - `seewo-ai-open-sdk` 的 `auth/AiOpenAuthApi.getTicket()`：
+    POST {authHost}/api/v1/ticket/access，空 body；
+    sign = md5("appId={appId}&appSecret={appSecret}&timestamp={ms}")（小写 16 进制）；
+    请求头 x-open-sign / x-open-timestamp / x-open-appId / x-open-userId。
+  - SWQA 接口页（api/14277/interface/76849）：
+    返回体为 {code, subCode, body:{ticket, expireTime, expireAt, createTimestamp}, message, subMessage}；
+    ticket 有效期 5 秒、用户级、每次重新生成、旧 ticket 不受影响；
+    请求 timestamp 允许多大偏差——5 分钟内有效。
+
+设计约束：
   - ticket 有效期 5 秒，不能缓存、不能写死在 .env 里当常量用；
   - 每次新建 WebSocket 连接前都要重新调用本脚本；
   - stdout 只输出 ticket 一行（便于被 SEEWO_TICKET_HELPER 直接消费），
     所有诊断信息走 stderr，凭据永不打印。
 
+两种取票方式：
+  native  —— 走开放平台官方鉴权（推荐，需要 app_id + app_secret + user_id）
+  generic —— 走任意 HTTP 接口，URL/头/体/字段全部由配置描述（默认兼容老配置）
+
 用法：
     python3 scripts/get_ticket.py              # 取 ticket，stdout 输出
     python3 scripts/get_ticket.py --check      # 只检查配置完整性，不发请求
     python3 scripts/get_ticket.py --show-request  # 打印将要发送的请求（脱敏）
+    python3 scripts/get_ticket.py --mode native   # 强制用官方鉴权
 
 配置读取项目根目录 .env；进程环境变量优先于 .env。
+填了 SEEWO_TICKET_API_URL 走 generic，否则走 native。
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -33,6 +51,14 @@ PLACEHOLDERS = ("app_id", "user_id", "app_key", "app_secret")
 EXIT_CONFIG = 2
 EXIT_HTTP = 3
 EXIT_PARSE = 4
+
+# 官方鉴权域名：生产/测试各一套，见 SDK README「auth-host 域名信息」
+AUTH_HOSTS = {
+    "prod": "https://openapi.seewo.com",
+    "test": "https://openapi-beta.test.seewo.com",
+}
+TICKET_PATH = "/api/v1/ticket/access"
+SUCCESS_CODE = "200"
 
 
 class TicketError(Exception):
@@ -90,6 +116,45 @@ def dig(data: object, dotted: str) -> object:
     return cur
 
 
+def md5_hex(text: str) -> str:
+    """小写 16 进制 MD5，与 SDK 的 md5Encode(..., uppercase=false) 一致。"""
+    return hashlib.md5(text.encode("utf-8")).hexdigest()
+
+
+def resolve_mode(env: dict[str, str], forced: str | None = None) -> str:
+    if forced and forced != "auto":
+        return forced
+    return "generic" if env.get("SEEWO_TICKET_API_URL", "").strip() else "native"
+
+
+def resolve_ticket_url(env: dict[str, str]) -> str:
+    """native 模式的目标地址：优先显式 AUTH_HOST，否则按环境标识取默认域名。"""
+    host = env.get("SEEWO_AUTH_HOST", "").strip()
+    if not host:
+        key = env.get("SEEWO_ASR_ENV", "prod").strip().lower() or "prod"
+        host = AUTH_HOSTS.get(key, AUTH_HOSTS["prod"])
+    path = env.get("SEEWO_TICKET_API_PATH", "").strip() or TICKET_PATH
+    return host.rstrip("/") + ("" if path.startswith("/") else "/") + path
+
+
+def build_native_request(env: dict[str, str], timestamp: int | None = None) -> tuple[str, str, dict[str, str], bytes | None]:
+    """按官方鉴权规则构造请求。timestamp 可注入，便于测试复算签名。"""
+    ts = int(time.time() * 1000) if timestamp is None else int(timestamp)
+    app_id = env.get("SEEWO_APP_ID", "").strip()
+    app_secret = env.get("SEEWO_APP_SECRET", "").strip()
+    user_id = env.get("SEEWO_USER_ID", "").strip()
+
+    sign = md5_hex(f"appId={app_id}&appSecret={app_secret}&timestamp={ts}")
+    headers = {
+        "Content-Type": "application/json",
+        "x-open-sign": sign,
+        "x-open-timestamp": str(ts),
+        "x-open-appId": app_id,
+        "x-open-userId": user_id,
+    }
+    return resolve_ticket_url(env), "POST", headers, None
+
+
 def build_request(env: dict[str, str]) -> tuple[str, str, dict[str, str], bytes | None]:
     url = env.get("SEEWO_TICKET_API_URL", "").strip()
     method = (env.get("SEEWO_TICKET_API_METHOD", "POST").strip() or "POST").upper()
@@ -120,17 +185,21 @@ def build_request(env: dict[str, str]) -> tuple[str, str, dict[str, str], bytes 
     return url, method, headers, payload
 
 
-def check_config(env: dict[str, str]) -> list[str]:
+def check_config(env: dict[str, str], mode: str) -> list[str]:
     """返回缺失项说明；空列表代表可以发请求。"""
     problems = []
     for key in ("SEEWO_APP_ID", "SEEWO_USER_ID"):
         if not env.get(key, "").strip():
             problems.append(f"{key} 为空：这是开放平台发放的账号值，必须填，不能编造")
-    if not env.get("SEEWO_TICKET_API_URL", "").strip():
-        problems.append(
-            "SEEWO_TICKET_API_URL 为空：ticket 鉴权接口地址未确认，"
-            "需从接口文档或开放平台 SDK 的 getTicket 方法里取"
-        )
+    if mode == "native":
+        if not env.get("SEEWO_APP_SECRET", "").strip():
+            problems.append(
+                "SEEWO_APP_SECRET 为空：官方鉴权的 sign = "
+                "md5('appId=..&appSecret=..&timestamp=..')，没有 appSecret 算不出签名"
+            )
+    else:
+        if not env.get("SEEWO_TICKET_API_URL", "").strip():
+            problems.append("SEEWO_TICKET_API_URL 为空（generic 模式必需）")
     return problems
 
 
@@ -142,7 +211,7 @@ def mask_request(url: str, headers: dict[str, str], payload: bytes | None, env: 
         if env.get(key, "").strip()
     }
     for key, value in headers.items():
-        if value and any(tag in key.lower() for tag in ("secret", "token", "auth", "key")):
+        if value and any(tag in key.lower() for tag in ("secret", "token", "auth", "key", "sign")):
             secrets.add(value)
     secrets.discard("")
 
@@ -159,8 +228,7 @@ def mask_request(url: str, headers: dict[str, str], payload: bytes | None, env: 
     return f"{shown_url}\nheaders: {shown_headers}{body}"
 
 
-def fetch_ticket(env: dict[str, str], timeout: float) -> str:
-    url, method, headers, payload = build_request(env)
+def http_json(url: str, method: str, headers: dict[str, str], payload: bytes | None, timeout: float) -> object:
     request = urllib.request.Request(url, data=payload, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as resp:
@@ -168,7 +236,10 @@ def fetch_ticket(env: dict[str, str], timeout: float) -> str:
             status = resp.status
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", "replace")[:400]
-        raise TicketError(f"ticket 接口返回 HTTP {exc.code}：{detail}", EXIT_HTTP)
+        hint = ""
+        if exc.code in (401, 403):
+            hint = "（签名或凭据不对：检查 appId/appSecret 是否配对、时间戳是否为毫秒、系统时钟是否偏差过大）"
+        raise TicketError(f"ticket 接口返回 HTTP {exc.code}{hint}：{detail}", EXIT_HTTP)
     except urllib.error.URLError as exc:
         raise TicketError(f"ticket 接口不可达：{exc.reason}", EXIT_HTTP)
 
@@ -176,11 +247,33 @@ def fetch_ticket(env: dict[str, str], timeout: float) -> str:
         raise TicketError(f"ticket 接口返回 HTTP {status}", EXIT_HTTP)
 
     try:
-        payload_obj = json.loads(raw)
+        return json.loads(raw)
     except json.JSONDecodeError:
         raise TicketError(f"ticket 接口返回的不是 JSON（前 200 字符）：{raw[:200]}", EXIT_PARSE)
 
-    field = env.get("SEEWO_TICKET_RESPONSE_FIELD", "ticket").strip() or "ticket"
+
+def extract_ticket(payload_obj: object, env: dict[str, str], mode: str) -> str:
+    if mode == "native":
+        if not isinstance(payload_obj, dict):
+            raise TicketError("native 模式响应不是 JSON 对象", EXIT_PARSE)
+        code = str(payload_obj.get("code", "")).strip()
+        if code != SUCCESS_CODE:
+            detail = payload_obj.get("subMessage") or payload_obj.get("message") or ""
+            sub = payload_obj.get("subCode") or ""
+            raise TicketError(
+                f"鉴权失败：code={code or '(缺失)'}"
+                + (f", subCode={sub}" if sub else "")
+                + (f", message={detail}" if detail else ""),
+                EXIT_HTTP,
+            )
+        field = env.get("SEEWO_TICKET_RESPONSE_FIELD", "").strip() or "body.ticket"
+        # 兼容旧配置：generic 时代默认值就是 "ticket"，直接拿去查官方返回体必然扑空
+        if "." not in field:
+            field = "body." + field
+            print(f"[提示] native 模式的 ticket 位于 body 下，已按 {field} 取值", file=sys.stderr)
+    else:
+        field = env.get("SEEWO_TICKET_RESPONSE_FIELD", "ticket").strip() or "ticket"
+
     value = dig(payload_obj, field)
     ticket = str(value).strip()
     if not ticket:
@@ -190,15 +283,31 @@ def fetch_ticket(env: dict[str, str], timeout: float) -> str:
     return ticket
 
 
+def fetch_ticket(env: dict[str, str], timeout: float, mode: str) -> str:
+    if mode == "native":
+        url, method, headers, payload = build_native_request(env)
+    else:
+        url, method, headers, payload = build_request(env)
+    payload_obj = http_json(url, method, headers, payload, timeout)
+    return extract_ticket(payload_obj, env, mode)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="获取 ASR 握手 ticket（stdout 只输出 ticket）")
     parser.add_argument("--check", action="store_true", help="只校验配置，不发请求")
     parser.add_argument("--show-request", action="store_true", help="打印将要发送的请求（脱敏）")
     parser.add_argument("--timeout", type=float, default=8.0, help="HTTP 超时秒数，默认 8")
+    parser.add_argument(
+        "--mode",
+        choices=("auto", "native", "generic"),
+        default="auto",
+        help="auto（默认）：配了 SEEWO_TICKET_API_URL 走 generic，否则 native",
+    )
     args = parser.parse_args(argv)
 
     env = load_env()
-    problems = check_config(env)
+    mode = resolve_mode(env, args.mode)
+    problems = check_config(env, mode)
     if problems:
         for item in problems:
             print(f"[配置缺失] {item}", file=sys.stderr)
@@ -206,16 +315,20 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_CONFIG
 
     if args.check:
-        print("[ok] 必填项齐全，可以发请求", file=sys.stderr)
+        target = resolve_ticket_url(env) if mode == "native" else env.get("SEEWO_TICKET_API_URL", "")
+        print(f"[ok] 模式={mode}，目标={target}", file=sys.stderr)
         return 0
 
     if args.show_request:
-        url, method, headers, payload = build_request(env)
-        print(f"method: {method}\n{mask_request(url, headers, payload, env)}", file=sys.stderr)
+        if mode == "native":
+            url, method, headers, payload = build_native_request(env)
+        else:
+            url, method, headers, payload = build_request(env)
+        print(f"mode: {mode}\nmethod: {method}\n{mask_request(url, headers, payload, env)}", file=sys.stderr)
         return 0
 
     try:
-        ticket = fetch_ticket(env, args.timeout)
+        ticket = fetch_ticket(env, args.timeout, mode)
     except TicketError as exc:
         print(f"[失败] {exc}", file=sys.stderr)
         return exc.code

@@ -47,6 +47,15 @@
 
 ---
 
+## D-005 ticket 鉴权以开放平台 SDK 源码为准（2026-11-10 用户提供 SDK 源码）
+
+- **结论**：ASR 握手 ticket 由 `POST {authHost}/api/v1/ticket/access` 获取，空 body；`sign = md5("appId={appId}&appSecret={appSecret}&timestamp={毫秒}")`，小写 16 进制；请求头 `x-open-sign`、`x-open-timestamp`、`x-open-appId`、`x-open-userId`；成功判定 `code == "200"`（字符串），ticket 取 `body.ticket`。`scripts/get_ticket.py` 默认走 native 实现；仅当 `SEEWO_TICKET_API_URL` 非空时走 generic 兜底。
+- **适用范围**：`scripts/get_ticket.py`、ASR adapter 建连前取票、`.env` 中 `SEEWO_AUTH_HOST` / `SEEWO_TICKET_API_PATH` / `SEEWO_TICKET_RESPONSE_FIELD` 三项配置。
+- **作废条件**：平台改用 OAuth/accessToken 换 ticket；或官方文档给出的签名规则与 SDK 源码不一致，且以文档为准时。
+- **依据**：`seewo-ai-open-sdk` 的 `auth/AiOpenAuthApi.getTicket()` 与 `constants/AiOpenApiConstants`；SWQA 接口页 `api/14277/interface/76849`（ticket 有效期 5s、用户级、每次重新生成、请求 timestamp 5 分钟内有效）。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |

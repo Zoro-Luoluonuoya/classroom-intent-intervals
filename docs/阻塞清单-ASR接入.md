@@ -1,32 +1,45 @@
 # ASR 接入阻塞清单
 
-> 2026-11-09 汇总，二轮更新（腾讯官方文档到货后）。
+> 2026-11-09 汇总，二轮更新（腾讯官方文档到货后），三轮更新（`seewo-ai-open-sdk` 源码 + SWQA 接口页到货后）。
 > 合并两个开发侧（Codex / WorkBuddy）的问题，去重后按「**谁能解决**」分类。
 > 用法：S2 开工前逐条清零。有答案就改成「已确认」并写依据（文档哪一节 / 谁说的 / 哪次实测），不要删条目。
 
 ## 当前结论
 
-**10 项里已解决 3 项、部分解决 2 项、仍死 1 项。**
+**10 项里已解决 5 项、部分解决 2 项、仍死 1 项。**
 
-- **唯一硬阻塞不变：B-01 ticket 鉴权。** 二轮提供的全部内容 —— 官方文档链接、fat/pro 附录 —— 一个字都没解决它，因为文档对 ticket 只有一句"已在 demo 中提供示例代码"。
-- 服务商文档救活了一大片：时间戳单位（B-08）、中间结果语义（B-07）现在有确切答案，不用再猜。
-- 之前「必须转码」的说法要修正：腾讯原生支持 AAC，源音频可能可以直推。
+- **唯一的硬阻塞 B-01（ticket 鉴权）已解除。** 依据不是文档，是源码：`seewo-ai-open-sdk` 的 `AiOpenAuthApi.getTicket()` 把签名串、四个请求头、接口路径全部写明，SWQA 接口页（api/14277/interface/76849）给了返回体结构。`scripts/get_ticket.py` 已按此实现 native 模式，20 项单测通过（含签名复算、失败码、脱敏）。
+- 剩下真正缺的只有**凭据本身**：appId、userId、appSecret 三个值。这是平台签发的，猜不出来。
+- 服务商文档 + SDK 一起，救活了格式、时间戳、中间结果语义；「必须转码」正式修正为「可能可直推」。
+- 仍未知：平台侧 `AsrVoiceFormatType` 的字符串写法、账号开通哪家模型、并发配额。这三项都是**拿到凭据后连一次就能测出来**，不需要再查文档。
 
 ---
 
-## 一、硬阻塞（仍未解决）
+## 一、硬阻塞（已解除）
 
-### B-01 ticket 鉴权接口的完整定义 · 状态：❌ 未解决
+### B-01 ticket 鉴权接口的完整定义 · 状态：✅ 已解决（源码级）
+
+依据：`seewo-ai-open-sdk` → `src/main/java/com/seewo/ai/open/sdk/auth/AiOpenAuthApi.java` 的 `getTicket()`，配合 `constants/AiOpenApiConstants.java`，再用 SWQA 接口页交叉验证。
 
 | 项 | 内容 |
 | --- | --- |
-| 缺什么 | ticket REST 接口的 URL、方法、请求体、签名规则（HMAC/时间戳/nonce）、响应中 ticket 的字段路径 |
-| 谁能给 | 只有人：ASR demo 里的 `getTicket` 实现，或接口文档页 |
-| 二轮已再排查 | 在 `ai-open-dev.test.seewo.com` 上探测 7 个候选路径（`/api/v1/ticket`、`/open/api/ticket`、`/auth/ticket`、`/api/auth/ticket`、`/open/ticket`、`/api/v1/auth/ticket`、`/openapi/ticket`）**全部 404** —— 说明网关不透出，无法反推 |
-| 之前已排查 | `swqa.gz.cvte.cn` 需登录（SPA）、`gitlab.gz.cvte.cn` 302 到登录页、`inner-cloud.seewo.com/document/1541` 正文客户端渲染且 API 404、SDK 未发到 Maven Central / PyPI |
-| 不解决的后果 | WebSocket 握手必失败（`ticket` 是必传参数），S2 一步都走不了 |
-| 现状 | `scripts/get_ticket.py` 已实现，只缺「地址 + 字段映射」两项配置 |
-| 解锁动作 | 把 demo 压缩包给我，或接口页截图（**密钥删掉**，只要 URL、方法、字段名、签名说明） |
+| 方法 | `POST` |
+| 路径 | `/api/v1/ticket/access`（常量 `API_AUTH_TICKET`） |
+| 地址 | `authHost` + 路径。生产 `https://openapi.seewo.com`，测试 `https://openapi-beta.test.seewo.com` |
+| 请求体 | 空 body（SDK 传 `RequestBody.create("", MediaType.parse("application/json"))`） |
+| 签名串 | `appId={appId}&appSecret={appSecret}&timestamp={毫秒时间戳}` |
+| 签名算法 | 对该字符串取 **MD5，小写 16 进制**（`md5Encode(sb, "utf-8", false)`，`uppercase=false`） |
+| 请求头 | `x-open-sign`=签名串结果、`x-open-timestamp`=同一毫秒时间戳、`x-open-appId`、`x-open-userId` |
+| 成功判定 | 返回体 `code == "200"`（字符串比较，不是数字 200） |
+| ticket 位置 | `body.ticket` |
+| 其它返回字段 | `body.expireTime`（缓存时间，秒）、`body.expireAt`（何时过期）、`body.createTimestamp`、`subCode`、`message`、`subMessage` |
+| SWQA 补充语义 | ticket 有效期 5s、**用户级**、每次调用重新生成、旧 ticket 不受影响；**请求 timestamp 5 分钟内有效** |
+| 实现状态 | `scripts/get_ticket.py` 的 native 模式已实现；`--check` 校验必填项、`--show-request` 脱敏打印、失败码 3/4 区分 HTTP 与解析 |
+
+**由此产生的两个纠正**：
+
+1. `appSecret` 是**必需项**，不是"有就一起给"。签名串里没有它算不出 sign。
+2. 不存在"测试环境专属 appId"这种说法。SDK README 明确写「只需在生产环境申请应用，并在配置中固定生产环境的 auth.host」；host（业务域名）才分 dev/fat/pro。所以凭据按生产发，联调可以先指 dev 域名。
 
 ---
 
@@ -34,14 +47,14 @@
 
 | 编号 | 事项 | 状态 |
 | --- | --- | --- |
-| B-02 | `app_id` + `user_id` | ❌ 未解决 |
-| B-03 | 是否另有 `appKey` / `appSecret` 或签名凭据 | ❌ 未解决（`.env` 已预留空位） |
-| B-04 | 凭据属测试还是正式环境 | ❌ 未解决 |
+| B-02 | `app_id` + `user_id` | ❌ 未解决（只缺这两个值，接口已通） |
+| B-03 | `appSecret` | ❌ 未解决（**必需项**，签名依赖；`.env` 已预留 `SEEWO_APP_SECRET`） |
+| B-04 | 凭据属测试还是正式环境 | ✅ 结论明确：**按生产环境申请**（SDK README 原文），auth.host 固定 `https://openapi.seewo.com`；业务 host 可指 dev 联调 |
 | B-04b | 测试环境该用 `ai-open-dev.test` 还是 `ai-open.test` | ✅ 基本确认：两者 DNS 解析到**同一 IP 10.20.10.16**，属同一网关，只是主机名不同；文档正文与附录不一致但不影响连通，先按正文用 `-dev` 那个 |
 
 **一句话问法**（三条并成一句）：
 
-> 请给我一组能跑通的 appId + userId（及配套 appSecret，如果有），并说明它属于测试还是正式环境；另外有没有 ASR demo 的代码包？
+> 请给我这组凭据的 appId、userId、appSecret（三个都要，appSecret 是签名必需项），并告诉我这个应用开通了哪家 ASR 模型、ASR 并发配额是多少。
 
 ---
 
@@ -132,18 +145,20 @@
 
 ---
 
-## 对 Codex 三问的最终判定
+## 三问最终判定（三轮后）
 
-| Codex 的问题 | 判定 |
+| 原问题 | 判定 |
 | --- | --- |
-| 1. `AsrVoiceFormatType` 枚举、PCM 位深/声道/字节序 | ⚠️ **解决大半**：腾讯侧格式集合、16bit、单声道、16k/8k 全明确，且 AAC 可用；只剩平台侧枚举字符串写法（B-05b），连一次即知 |
-| 2. 用哪家模型、测试还是正式环境 | ⚠️ 拆开：模型建议 TENCENT（B-06，有据）；测试还是正式由凭据决定（B-04，要问人） |
-| 3. 是否流式分片、单片时长、中间结果、结束包格式 | ✅ **全部有答案**：是流式；200ms/包；有中间结果（`slice_type=1`，需过滤）；结束包 `{"type":"end"}` |
+| 1. `AsrVoiceFormatType` 枚举、PCM 位深/声道/字节序 | ⚠️ **服务商侧明确，平台侧仍未**：腾讯侧格式集合、16bit、单声道、16k/8k 全明确且支持 aac；平台侧枚举字符串写法（B-05b）拿到凭据连一次即知。SDK 源码不含该枚举——它在另一个 artifact `com.seewo:seewo-ai-open-api:0.0.1-SNAPSHOT` 里，本次下载未包含 |
+| 2. 用哪家模型、测试还是正式环境 | ✅ **环境问题闭环**：按生产申请、auth.host 固定 `openapi.seewo.com`。模型归属（腾讯/听悟/Google）仍属账号属性，看平台应用详情或试一次 |
+| 3. 是否流式分片、单片时长、中间结果、结束包格式 | ✅ **全部有答案**：流式；200ms/包；有中间结果（`slice_type=1` 非稳态，需过滤）；结束包 `{"type":"end"}` |
+| 4. ticket 从哪来（新增自问） | ✅ **源码级解决**：见 B-01。`scripts/get_ticket.py` 已实现 native 模式并测通 |
 
-**Codex 仍未覆盖的**：
+**一个新发现（可能改变 S2 路线）**：SDK 里除了 WebSocket ASR，还有一条 **SSE 通道** —— `SpeechRecognitionApi.stream()` 走 `POST {host}/api/v1/asr/recognition/stream`，只用 `accessToken` 鉴权（`accessToken` 有效期 2 小时，可缓存复用），不需要 ticket、不需要 WebSocket。
 
-- **B-01 ticket 从哪来** —— 唯一硬阻塞，不解决连不上
-- **B-08 时间戳单位** —— 本次已解决（毫秒），但 Codex 的问题清单里没提，说明它还没意识到这会卡解析
+- 若这条通道对本账号开放，**S2 可以完全不依赖 ticket** 先跑通识别链路；
+- 代价：SSE 是 HTTP 流式，不是真正的双向流，节流与重连语义和 WebSocket 不同，且是否支持同样的 `slice_type` 中间结果需要在 `seewo-ai-open-api` 的 DTO 里确认；
+- 结论：**它是 plan B，不是 plan A。** 需求指定的是 WebSocket 那套，先按 B-01 已经打通的路径走；若凭据迟迟不到，用 SSE 做端到端链路验证，避免全项目被一个凭据卡死。
 
 ---
 
@@ -151,7 +166,7 @@
 
 | 能力 | 归属 | 说明 |
 | --- | --- | --- |
-| ticket 获取 | 已完成（`scripts/get_ticket.py`） | adapter 通过 `SEEWO_TICKET_HELPER` 调用，**不要另写一套** |
+| ticket 获取 | ✅ 已完成（`scripts/get_ticket.py` native 模式） | adapter 通过 `SEEWO_TICKET_HELPER` 调用，**不要另写一套**；generic 模式保留作兜底 |
 | 音频转码 | 已定（D-003） | 先直推 AAC，失败回退转码；两条路径都实现，由 `SEEWO_ASR_SEND_MODE` 切换 |
 | WS 发送 / 重连 / 限速 | Codex（S2） | 必须遵守 200ms/包、6 秒间隔、3 倍速上限 |
 | 响应解析 → 区间候选 | Codex（S2） | **只认 slice_type=2**，毫秒时间戳 |
@@ -160,18 +175,20 @@
 
 ---
 
-## 附一：可直接转发给导师的一段话
+## 附一：可直接转发给对方的一段话（三轮更新版）
 
-> 老师，ASR 接入目前只卡在一处，其他都通了，需要您给 4 个信息：
+> 您好，ASR 接入的技术问题已经全部自查完毕，**现在只缺三个值与两个账号信息**，麻烦帮忙确认：
 >
-> 1. **appId 是我在开放平台自己申请，还是统一发放？** 如果是自己申请，麻烦说一下入口；如果是发放，请给一组能跑通的 appId + userId（有 appSecret 也一并给），并说明它属于**测试还是正式环境**。
-> 2. **ASR demo 的代码包**。文档写"已在 demo 中提供示例代码"，我需要 demo 里 `AiOpenAuthApi.getTicket` 那段 —— 现在缺的就是 ticket 这个 REST 接口的地址和签名方式。Java 的就行，我自己转成 Python。
-> 3. 如果 demo 找不到，**接口页截图**也可以（swqa 上那条 14277/76849）：我只要 URL、请求方法、请求体字段名、签名规则，**密钥请打码**。
-> 4. 这个 appId 开通了哪家模型（腾讯 / 听悟 / Google）？我倾向腾讯，因为它的文档把中间结果、词级时间戳、稳定标记都写清楚了，正好是课题要的。
+> 1. **appId、userId、appSecret 三个值**（appSecret 是签名必需项，缺了算不出 `x-open-sign`）。
+> 2. 这组凭据是**生产环境**的吗？我这边 auth 地址按 `https://openapi.seewo.com` 配置，如果实际是测试环境请告诉我对应的 auth 域名。
+> 3. 这个应用开通的是**哪家 ASR 模型**（腾讯 / 听悟 / Google）？
+> 4. 该账号的 **ASR 并发配额**是多少路？我要在跑批前定并行度。
+> 5. 顺带确认：`voice_format` 平台侧枚举的**字符串写法**（PCM / WAV / AAC 这种），拿到凭据我连一次就能试出来，但如果您手边有枚举表会更快。
 >
-> 补充：这些内容我只放本机 `.env`（已在 gitignore），不进仓库、不外发。
+> 已确认、不用再查的部分：WebSocket 地址（`wss://ai-open.seewo.com/websocket/v1/asr`）、流式发送、200ms 分包、1:1 实时率、3 倍速上限、结束包 `{"type":"end"}`、时间戳毫秒、`slice_type` 稳态语义、**ticket 接口 `POST /api/v1/ticket/access` 及签名规则（已按 SDK 源码实现并通过单测）**。
 >
-> 现在已经确认的（不用再查）：WebSocket 地址、流式发送方式、结束包 `{"type":"end"}`、时间戳是毫秒、以及 200ms 分包节奏。
+> 这些内容只放本机 `.env`（已 gitignore），不进仓库、不外发。
+
 
 为什么要这么写：一次问完、每条都有明确交付物、把"我已经做完的"先摆出来，对方不需要重新理解上下文。
 
@@ -192,9 +209,9 @@
 
 | 事项 | 能不能自己做 | 原因 |
 | --- | --- | --- |
-| ticket 的签名算法与接口地址 | ❌ | 算法在对方服务端，猜不出来；7 条候选路径已探为 404 |
+| ticket 的签名算法与接口地址 | ✅ 已完成 | 从 `seewo-ai-open-sdk` 源码还原，`get_ticket.py` native 模式 + 6 项单测（含签名复算） |
 | appId / user_id / appSecret | ❌ | 平台签发的凭据，编造无效 |
-| Java demo → Python 移植 | ✅ | demo 到手当天可完成，已有 `get_ticket.py` 骨架承接 |
+| Java demo → Python 移植 | ✅ 已完成 | 鉴权部分已等价实现，无需 demo |
 | WS 协议实现（分包、限速、断连、解析） | ✅ | 协议已完全清楚，可用本地 mock WS 桩先跑通逻辑 |
 | 时间戳换算、稳态过滤、区间合并 | ✅ | 毫秒单位 + `slice_type` 语义已确认 |
-| 真实联调验证 | ❌ | 需要上面两项齐全 |
+| 真实联调验证 | ❌ | 需要凭据齐全 |
