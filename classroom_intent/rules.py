@@ -207,6 +207,38 @@ class RuleIntentAnalyzer:
         return analyze_text(segment.text)
 
 
+_NON_TARGET_CHORAL = ("一起说", "一起来说", "齐说", "一起读", "一起来读", "预备起")
+_NON_TARGET_RITUAL = (
+    "对不对",
+    "是不是",
+    "可以吗",
+    "可以吧",
+    "行不行",
+    "好吗",
+    "对吗",
+    "了吧",
+)
+
+
+def is_non_target_short(text: str, max_chars: int = 30) -> bool:
+    """识别“整段就是齐说/仪式性反问”的短片段。
+
+    只对短片段生效，避免把“他说的对不对？我们一起来把话说一下”这类
+    先有真实提问、后有齐说的长片段整段否掉。
+    """
+    normalized = _normalize(text)
+    if not normalized or len(normalized) > max_chars:
+        return False
+    if _has_any(normalized, _NON_TARGET_CHORAL):
+        return True
+    tags = sum(1 for item in _NON_TARGET_RITUAL if item in normalized)
+    if tags >= 2:
+        return True
+    if ("能" in normalized and "吗" in normalized) and "可以了吧" in normalized:
+        return True
+    return False
+
+
 def should_consult_model(text: str, version: str = "v3") -> bool:
     """模型门控：命中教师提问形式就交给模型判断。
 

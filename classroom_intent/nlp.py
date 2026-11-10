@@ -29,7 +29,7 @@ from .models import (
     AnalysisDecision,
     TranscriptSegment,
 )
-from .rules import analyze_text, should_consult_model
+from .rules import analyze_text, is_non_target_short, should_consult_model
 
 DEFAULT_AUTH_HOST = "https://openapi.seewo.com"
 TOKEN_PATH = "/api/v1/token/access"
@@ -99,6 +99,25 @@ PROMPT_BY_VERSION = {
     "nlp-intent-v3": SYSTEM_PROMPT_V3,
     "nlp-intent-v4": SYSTEM_PROMPT_V4,
 }
+
+REFINE_PROMPT = """你是二遍判定器。输入仍是课堂 ASR 时间窗口，请只判断最后一个片段（target）中教师是否在等待学生回答。
+
+判为 yes（任一即可）：
+1. 有点名、“你/大家/同学/谁来/请”等明确作答对象；
+2. 问题需要学生补全，如“什么/怎么/为什么/多少/哪/哪些/谁/对不对/有没有”；
+3. 教师明确要求学生说、读、写、算、回答、判断。
+4. 片段开头教师提问，后面出现学生回答或齐答，仍算 yes。
+
+判为 no：
+- 教师提问后立刻自己给出答案、继续演算或解释；
+- 齐读、齐说、复述定义、全班朗读；
+- 没有作答对象的仪式性确认，如“能口算出来了吗？可以了吧？”；
+- 纪律管理、设备/上厕所/问候/拿物品/调座位。
+
+只输出 JSON，不要 Markdown：
+{"intent_types": ["invite_answer_unspecified"], "confidence": 0.8, "reason": "简短依据"}
+或
+{"intent_types": [], "confidence": 0.0, "reason": "自问自答/齐说/仪式性确认"}"""
 
 
 
@@ -446,6 +465,7 @@ class PlatformNlpAnalyzer:
         window_ms: int = DEFAULT_WINDOW_MS,
         max_tokens: int = DEFAULT_MAX_TOKENS,
         gate_version: str = "v3",
+        refine_empty: bool = True,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.client = client
@@ -459,6 +479,7 @@ class PlatformNlpAnalyzer:
         if gate_version not in ("v1", "v2", "v3"):
             raise ValueError("gate_version 只支持 v1、v2 或 v3")
         self.gate_version = gate_version
+        self.refine_empty = refine_empty
         self._clock = clock
         self._latch: Dict[str, dict] = {}
         self._last_attempt: Dict[str, int] = {}
@@ -470,6 +491,9 @@ class PlatformNlpAnalyzer:
             "throttled": 0,
             "rule_passthrough": 0,
             "gate_hits": 0,
+            "post_filtered": 0,
+            "refine_calls": 0,
+            "refine_hits": 0,
             "degraded": 0,
             "input_tokens": 0,
             "output_tokens": 0,
@@ -523,7 +547,38 @@ class PlatformNlpAnalyzer:
             gate_version=(
                 str(env.get("SEEWO_LLM_GATE_VERSION", "")).strip() or "v3"
             ),
+            refine_empty=str(env.get("SEEWO_LLM_REFINE", "1")).strip().lower()
+            not in ("0", "false", "no", "off"),
         )
+
+    def _refine_messages(self, window: List[dict]) -> List[dict]:
+        user = (
+            "窗口片段按时间排序，i 是窗口内序号；target 是最后一个片段。\n"
+            + json.dumps(window, ensure_ascii=False, indent=2)
+        )
+        return [
+            {"role": "system", "content": REFINE_PROMPT},
+            {"role": "user", "content": user},
+        ]
+
+    def _refine(self, segment: TranscriptSegment, window: List[dict]):
+        self.stats["refine_calls"] += 1
+        key = self._cache_key(f"refine-v1:{self.model}", window)
+        cached = self.cache.get(key)
+        if cached is not None:
+            self.stats["cache_hits"] += 1
+            return decision_from_payload(cached["payload"])
+        self.stats["cache_misses"] += 1
+        try:
+            payload, usage, used_model = self._call_model(self._refine_messages(window))
+            decision = decision_from_payload(payload)
+        except Exception:
+            self.stats["degraded"] += 1
+            return None
+        self.cache.put(key, used_model, payload, usage)
+        if decision.intent_types:
+            self.stats["refine_hits"] += 1
+        return decision
 
     def _messages(self, window: List[dict]) -> List[dict]:
         user = (
@@ -574,6 +629,17 @@ class PlatformNlpAnalyzer:
                 last_error = exc
         raise NlpParseError(f"平台 NLP 调用失败：{last_error}")
 
+    def _finalize(
+        self,
+        segment: TranscriptSegment,
+        rule_decision: AnalysisDecision,
+        decision,
+    ) -> AnalysisDecision:
+        if decision.intent_types and is_non_target_short(segment.text):
+            self.stats["post_filtered"] += 1
+            return AnalysisDecision()
+        return decision.to_analysis()
+
     def analyze(
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
     ) -> AnalysisDecision:
@@ -607,23 +673,27 @@ class PlatformNlpAnalyzer:
         cached = self.cache.get(key)
         if cached is not None:
             self.stats["cache_hits"] += 1
-            return decision_from_payload(cached["payload"]).to_analysis()
-
-        self.stats["cache_misses"] += 1
-        try:
-            payload, usage, used_model = self._call_model(self._messages(window))
-            decision = decision_from_payload(payload)
-        except Exception:
-            self.stats["degraded"] += 1
-            return rule_decision
-        self._last_attempt[segment_id] = segment.end_ms
-        self.cache.put(key, used_model, payload, usage)
-        if decision.intent_types:
-            self._latch[segment_id] = {
-                "decision": decision,
-                "rule_types": tuple(rule_decision.intent_types),
-            }
-        return decision.to_analysis()
+            decision = decision_from_payload(cached["payload"])
+        else:
+            self.stats["cache_misses"] += 1
+            try:
+                payload, usage, used_model = self._call_model(self._messages(window))
+                decision = decision_from_payload(payload)
+            except Exception:
+                self.stats["degraded"] += 1
+                return rule_decision
+            self._last_attempt[segment_id] = segment.end_ms
+            self.cache.put(key, used_model, payload, usage)
+            if decision.intent_types:
+                self._latch[segment_id] = {
+                    "decision": decision,
+                    "rule_types": tuple(rule_decision.intent_types),
+                }
+        if self.refine_empty and not decision.intent_types and segment.stable:
+            refined = self._refine(segment, window)
+            if refined is not None and refined.intent_types:
+                decision = refined
+        return self._finalize(segment, rule_decision, decision)
 
     def close(self) -> None:
         self.cache.close()

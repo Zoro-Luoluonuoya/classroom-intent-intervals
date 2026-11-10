@@ -9,7 +9,7 @@ from classroom_intent.models import (
     INTENT_HAND_RAISE,
     INTENT_STAND_ANSWER,
 )
-from classroom_intent.rules import analyze_text, should_consult_model
+from classroom_intent.rules import analyze_text, is_non_target_short, should_consult_model
 
 
 class RuleAnalyzerTests(unittest.TestCase):
@@ -86,3 +86,17 @@ class ModelGateTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertFalse(should_consult_model(text))
+
+
+class NonTargetShortTests(unittest.TestCase):
+    def test_ritual_and_choral_short_segments(self) -> None:
+        self.assertTrue(is_non_target_short("能口算出来了吗？可以了吧？"))
+        self.assertTrue(is_non_target_short("对的是吗？好，我们一起来说一下。"))
+
+    def test_real_tag_or_long_mixed_segment_is_kept(self) -> None:
+        self.assertFalse(is_non_target_short("对不对？"))
+        self.assertFalse(
+            is_non_target_short(
+                "他说的对不对？我们一起来把他的话说一下。一个数乘两个数的和等于这个数分别乘这两个数再相加。"
+            )
+        )

@@ -290,3 +290,51 @@ class GateVersionTests(unittest.TestCase):
             analyzer.close()
         self.assertEqual(client.calls, 0)
         self.assertEqual(decision.action, ACTION_NONE)
+
+
+class RefineAndFilterTests(unittest.TestCase):
+    def _cache(self):
+        return NlpCache(Path(tempfile.mkdtemp()) / "cache.sqlite3")
+
+    def test_post_filter_drops_ritual_short_segment(self) -> None:
+        class Client:
+            def complete(self, **kwargs):
+                return ({"intent_types": ["invite_answer_unspecified"], "confidence": 0.9}, NlpUsage())
+
+        analyzer = PlatformNlpAnalyzer(client=Client(), cache=self._cache(), refine_empty=False)
+        segment = TranscriptSegment(
+            course_id="c", voice_id="v", index=0, start_ms=0, end_ms=1000,
+            text="能口算出来了吗？可以了吧？", stable=True,
+        )
+        try:
+            decision = analyzer.analyze(segment, [])
+        finally:
+            analyzer.close()
+        self.assertEqual(decision.action, ACTION_NONE)
+        self.assertEqual(analyzer.stats["post_filtered"], 1)
+
+    def test_refine_recovers_empty_stable_segment(self) -> None:
+        class Client:
+            def __init__(self):
+                self.calls = 0
+
+            def complete(self, model, messages, max_tokens):
+                self.calls += 1
+                system = messages[0]["content"]
+                if "二遍判定器" in system:
+                    return ({"intent_types": ["invite_answer_unspecified"], "confidence": 0.8}, NlpUsage())
+                return ({"intent_types": [], "confidence": 0.0}, NlpUsage())
+
+        client = Client()
+        analyzer = PlatformNlpAnalyzer(client=client, cache=self._cache(), refine_empty=True)
+        segment = TranscriptSegment(
+            course_id="c", voice_id="v", index=0, start_ms=0, end_ms=1000,
+            text="下一题下面哪些算式是正确的？", stable=True,
+        )
+        try:
+            decision = analyzer.analyze(segment, [])
+        finally:
+            analyzer.close()
+        self.assertEqual(decision.intent_types, ("invite_answer_unspecified",))
+        self.assertEqual(analyzer.stats["refine_calls"], 1)
+        self.assertEqual(client.calls, 2)
