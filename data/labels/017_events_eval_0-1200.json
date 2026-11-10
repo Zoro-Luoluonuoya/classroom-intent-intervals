@@ -1,0 +1,400 @@
+{
+  "iou_threshold": 0.5,
+  "label_windows": 24,
+  "prediction_windows": 21,
+  "courses": 1,
+  "overall": {
+    "tp": 8,
+    "fp": 13,
+    "fn": 16,
+    "precision": 0.381,
+    "recall": 0.3333
+  },
+  "by_intent_type": {
+    "invite_answer_unspecified": {
+      "tp": 8,
+      "fp": 13,
+      "fn": 5,
+      "precision": 0.381,
+      "recall": 0.6154
+    },
+    "invite_stand_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 11,
+      "precision": 0.0,
+      "recall": 0.0
+    }
+  },
+  "boundary_error_ms": {
+    "matched": 8,
+    "start_error_ms": {
+      "median": 0.0,
+      "p95": 12760.0,
+      "max": 12760
+    },
+    "end_error_ms": {
+      "median": 19230.0,
+      "p95": 29000.0,
+      "max": 29000
+    }
+  },
+  "fp": [
+    {
+      "event_id": "evt_ef269c1f2a534e81",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 34120,
+      "end_ms": 93280,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_271b290fe41a7cfa",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 220900,
+      "end_ms": 304660,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_f63c3b7a6bf84338",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 349440,
+      "end_ms": 392120,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_0e3ac8ecccffd334",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 392120,
+      "end_ms": 432680,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_61e4bd64be78202d",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 432680,
+      "end_ms": 476840,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_0b4795fff98e3638",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 584580,
+      "end_ms": 617100,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_b4c662a4e468af16",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 617100,
+      "end_ms": 661640,
+      "status": "closed_no_response",
+      "text": ""
+    },
+    {
+      "event_id": "evt_c750c436a0c38ae7",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 710620,
+      "end_ms": 750920,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_7914e6f1c466b2c2",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 750920,
+      "end_ms": 768300,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_4dc29561e02db99b",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 768300,
+      "end_ms": 776400,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_4b2063085e3b5957",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 816760,
+      "end_ms": 849580,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_9e5357bd42cc623c",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 849580,
+      "end_ms": 926320,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_0b5611e98c25cee7",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1073400,
+      "end_ms": 1108320,
+      "status": "closed_no_response",
+      "text": ""
+    }
+  ],
+  "fn": [
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0001",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 34120,
+      "end_ms": 52500,
+      "status": "closed_completed",
+      "text": "比如说加法的交换律和结合律，他们都是什么？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0002",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 93280,
+      "end_ms": 153600,
+      "status": "closed_completed",
+      "text": "那这样的两句话你还可以怎么说呢？比如说，第一句啊，我们小李是我和小张是我的好朋友。一句，我是你朋友，须爸爸爱我，妈妈也爱我，对我们可以分开，这是一种哦。好，那下一句，我还有那么我的好朋友是我是爸爸和妈妈爱我，我还有一种爸妈不爱我，爸爸妈都爱我啊，爸妈都爱我不就是第一种吗？爸爸和妈妈爱好吗？好，第二句话，第二句话，朱欣怡，你说想相对小李和小张都是都是我的好朋友。好，那我们今天就要把这样的一句话的改变方法运用到我们的这个嗯，解决问题当中，还是上次的解决问题，对吧？一共有25个小组，每一组中4人负责挖坑和种树，两个人负责浇水。 || 每一组要种什棵树？每棵树浇两桶水。好，一共有多少名同学来参加这次的活动呢？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0009",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 331200,
+      "end_ms": 348400,
+      "status": "closed_completed",
+      "text": "用自己的话来总结一下，你发现了什么问题？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0019",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 849580,
+      "end_ms": 859800,
+      "status": "closed_completed",
+      "text": "我们经常会列竖式，但是竖式中有没有我们今天学的乘法分配律？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0022",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1012340,
+      "end_ms": 1042400,
+      "status": "closed_completed",
+      "text": "记得下面哪些算式运用了乘法的确律，第一个第一个是第一个有没有用？有没有有我们把这句话来说一遍，一个数横每个数的等6个数分别乘这两个数再相家。所以第一题有运用。 || 第二题有没有没没有有有，这一题跟我这一你的是一假吗？有没有有有为什么感觉变短了一点啊，你是不是后面还可以继续写，比如说你这个。"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0004",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 199180,
+      "end_ms": 212200,
+      "status": "closed_completed",
+      "text": "150人这样的题要很快口算出来，还有别的练算式方法吗？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0005",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 220900,
+      "end_ms": 228500,
+      "status": "closed_completed",
+      "text": "那你25×4算的是什么？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0006",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 254840,
+      "end_ms": 275900,
+      "status": "closed_completed",
+      "text": "25×2+25×4，好，朱雨辰，请问你25×2算的是什么？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0007",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 275900,
+      "end_ms": 289200,
+      "status": "closed_completed",
+      "text": "一共有多少个人去抬水浇树？25个组嘛。一组两个人排水浇树，那就是有多少人在抬水和浇树。25×4算的是什么？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0010",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 349440,
+      "end_ms": 391400,
+      "status": "closed_completed",
+      "text": "加起来再加起来，好听懂他的意思吗？我面那个后面有点绕口是吧？那我们待会儿一起再来试一下。李子恒，你再来说一个数乘以两个数的和等于两个，这个数乘以分别数值乘以这两个数在。"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0011",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 457500,
+      "end_ms": 489600,
+      "status": "closed_completed",
+      "text": "之陈均加C的额等于A×1×BA+A×1+A×C，好请坐，那如果我现在是变成中间这里会是减号怎么办呢？比如说。 || A×B-C的和一个数乘两个数的差，那等于什么呢？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0014",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 667080,
+      "end_ms": 695600,
+      "status": "closed_completed",
+      "text": "125×8+425×2+125×2好用，乘法分配率说一下。"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0015",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 700580,
+      "end_ms": 733200,
+      "status": "closed_superseded",
+      "text": "下一题下面哪些算式是正确的第一题。"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0016",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 765800,
+      "end_ms": 770400,
+      "status": "closed_completed",
+      "text": "对不对？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0018",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 816760,
+      "end_ms": 822500,
+      "status": "closed_completed",
+      "text": "对不对？"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0020",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 867500,
+      "end_ms": 911500,
+      "status": "closed_completed",
+      "text": "在哪里存在的分配率？黄一中。"
+    }
+  ],
+  "matches": [
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0021",
+      "prediction_event_id": "evt_9f57c83b549e2514",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.8414,
+      "label_start_ms": 926320,
+      "label_end_ms": 998700,
+      "prediction_start_ms": 926320,
+      "prediction_end_ms": 1012340
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0023",
+      "prediction_event_id": "evt_5221d775926c2f7d",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.8213,
+      "label_start_ms": 1042400,
+      "label_end_ms": 1067900,
+      "prediction_start_ms": 1042440,
+      "prediction_end_ms": 1073400
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0024",
+      "prediction_event_id": "evt_0cd5baa145ff92ff",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.7027,
+      "label_start_ms": 1109040,
+      "label_end_ms": 1177600,
+      "prediction_start_ms": 1109040,
+      "prediction_end_ms": 1206600
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0017",
+      "prediction_event_id": "evt_fa79cc7adfac003c",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.6615,
+      "label_start_ms": 776400,
+      "label_end_ms": 803100,
+      "prediction_start_ms": 776400,
+      "prediction_end_ms": 816760
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0003",
+      "prediction_event_id": "evt_fd798a2c63138760",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.612,
+      "label_start_ms": 153600,
+      "label_end_ms": 194800,
+      "prediction_start_ms": 153580,
+      "prediction_end_ms": 220900
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0008",
+      "prediction_event_id": "evt_6fe5283cad517755",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.5279,
+      "label_start_ms": 304660,
+      "label_end_ms": 328300,
+      "prediction_start_ms": 304660,
+      "prediction_end_ms": 349440
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0013",
+      "prediction_event_id": "evt_be09a3a8f171d9f7",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.5183,
+      "label_start_ms": 559380,
+      "label_end_ms": 608000,
+      "prediction_start_ms": 559380,
+      "prediction_end_ms": 584580
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0012",
+      "prediction_event_id": "evt_72a5a2d2c0bdcbbc",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.5099,
+      "label_start_ms": 489600,
+      "label_end_ms": 520900,
+      "prediction_start_ms": 476840,
+      "prediction_end_ms": 538220
+    }
+  ],
+  "labels": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/labels/017_events_frozen.csv",
+  "events": "/private/tmp/017_events_0-1200.jsonl",
+  "warnings": []
+}
