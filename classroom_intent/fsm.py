@@ -35,13 +35,16 @@ class EventStateMachine:
         self.emit(event_type, event)
 
     def _new_event(self, segment: TranscriptSegment, decision: AnalysisDecision) -> Event:
-        assert decision.intent_type is not None
+        assert decision.intent_types
         event = Event(
             event_id=make_event_id(
-                segment.course_id, decision.intent_type, segment.start_ms, segment.text
+                segment.course_id,
+                decision.intent_types,
+                segment.start_ms,
+                segment.text,
             ),
             course_id=segment.course_id,
-            intent_type=decision.intent_type,
+            intent_types=list(decision.intent_types),
             start_ms=segment.start_ms,
             end_ms=None,
             status="open",
@@ -70,6 +73,12 @@ class EventStateMachine:
     ) -> Event:
         if any(item.segment_id == segment.segment_id for item in event.evidence):
             return event
+        merged_types = list(event.intent_types)
+        for intent_type in decision.intent_types:
+            if intent_type not in merged_types:
+                merged_types.append(intent_type)
+        if merged_types != event.intent_types:
+            event.intent_types = merged_types
         event.evidence.append(self._evidence(segment))
         event.evidence.sort(key=lambda item: (item.start_ms, item.end_ms))
         event.confidence = max(event.confidence, decision.confidence)
@@ -108,8 +117,11 @@ class EventStateMachine:
         if decision.action != ACTION_CANDIDATE:
             return active
 
-        assert decision.intent_type is not None
-        if active is not None and active.intent_type == decision.intent_type:
+        assert decision.intent_types
+        shares_intent = active is not None and bool(
+            set(active.intent_types) & set(decision.intent_types)
+        )
+        if active is not None and shares_intent:
             within_merge_window = (
                 segment.start_ms - active.last_evidence_end_ms
                 <= self.config.merge_gap_ms
@@ -124,7 +136,10 @@ class EventStateMachine:
             active = None
 
         deterministic_id = make_event_id(
-            segment.course_id, decision.intent_type, segment.start_ms, segment.text
+            segment.course_id,
+            decision.intent_types,
+            segment.start_ms,
+            segment.text,
         )
         existing = self.store.get_event(deterministic_id)
         if existing is not None:

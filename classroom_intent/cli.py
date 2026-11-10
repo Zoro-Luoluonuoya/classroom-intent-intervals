@@ -56,7 +56,9 @@ def _load_events(path: Path) -> List[Event]:
                 Event(
                     event_id=payload["event_id"],
                     course_id=payload["course_id"],
-                    intent_type=payload["intent_type"],
+                    intent_types=(
+                        payload.get("intent_types") or [payload["intent_type"]]
+                    ),
                     start_ms=payload["start_ms"],
                     end_ms=payload.get("end_ms"),
                     status=payload["status"],

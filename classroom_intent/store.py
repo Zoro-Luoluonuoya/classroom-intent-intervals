@@ -72,6 +72,7 @@ class CourseStore:
                 event_id TEXT PRIMARY KEY,
                 course_id TEXT NOT NULL,
                 intent_type TEXT NOT NULL,
+                intent_types TEXT,
                 start_ms INTEGER NOT NULL,
                 end_ms INTEGER,
                 status TEXT NOT NULL,
@@ -109,6 +110,11 @@ class CourseStore:
             );
             """
         )
+        columns = {
+            row["name"] for row in self._conn.execute("PRAGMA table_info(events)")
+        }
+        if "intent_types" not in columns:
+            self._conn.execute("ALTER TABLE events ADD COLUMN intent_types TEXT")
         self._conn.commit()
 
     def close(self) -> None:
@@ -237,7 +243,11 @@ class CourseStore:
         return Event(
             event_id=row["event_id"],
             course_id=row["course_id"],
-            intent_type=row["intent_type"],
+            intent_types=(
+                json.loads(row["intent_types"])
+                if row["intent_types"]
+                else [row["intent_type"]]
+            ),
             start_ms=row["start_ms"],
             end_ms=row["end_ms"],
             status=row["status"],
@@ -255,11 +265,12 @@ class CourseStore:
             self._conn.execute(
                 """
                 INSERT INTO events(
-                    event_id, course_id, intent_type, start_ms, end_ms, status,
+                    event_id, course_id, intent_type, intent_types, start_ms, end_ms, status,
                     confidence, revision, model_version, prompt_version,
                     created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(event_id) DO UPDATE SET
+                    intent_types=excluded.intent_types,
                     end_ms=excluded.end_ms,
                     status=excluded.status,
                     confidence=excluded.confidence,
@@ -272,6 +283,7 @@ class CourseStore:
                     event.event_id,
                     event.course_id,
                     event.intent_type,
+                    json.dumps(event.intent_types, ensure_ascii=False),
                     event.start_ms,
                     event.end_ms,
                     event.status,

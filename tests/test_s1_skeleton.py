@@ -266,7 +266,7 @@ class StateMachineTests(unittest.TestCase):
                     Event(
                         event_id="evt_a",
                         course_id="course_a",
-                        intent_type="invite_hand_raise",
+                        intent_types=["invite_hand_raise"],
                         start_ms=1000,
                         end_ms=2000,
                         status="closed_completed",
@@ -286,6 +286,65 @@ class StateMachineTests(unittest.TestCase):
             finally:
                 store_a.close()
                 store_b.close()
+
+    def test_compound_instruction_merges_into_one_multilabel_event(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = make_store(root)
+            fsm = EventStateMachine(
+                store=store, config=RunConfig(merge_gap_ms=5000)
+            )
+            try:
+                first = TranscriptSegment(
+                    course_id="course_demo",
+                    voice_id="voice",
+                    index=0,
+                    start_ms=1000,
+                    end_ms=2000,
+                    text="请起立",
+                )
+                fsm.handle_segment(
+                    first,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=("invite_stand_answer",),
+                        confidence=0.8,
+                    ),
+                )
+                second = TranscriptSegment(
+                    course_id="course_demo",
+                    voice_id="voice",
+                    index=1,
+                    start_ms=2500,
+                    end_ms=3500,
+                    text="并举手回答",
+                )
+                fsm.handle_segment(
+                    second,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(
+                            "invite_stand_answer",
+                            "invite_hand_raise",
+                        ),
+                        confidence=0.9,
+                    ),
+                )
+                fsm.end_course(5000)
+                events = store.list_events()
+            finally:
+                store.close()
+
+            self.assertEqual(len(events), 1)
+            event = events[0]
+            self.assertEqual(
+                event.intent_types,
+                ["invite_stand_answer", "invite_hand_raise"],
+            )
+            self.assertEqual(event.intent_type, "invite_stand_answer")
+            self.assertEqual(len(event.evidence), 2)
+            self.assertEqual(event.revision, 3)
+            self.assertEqual(event.status, "closed_course_end")
+            self.assertIn("intent_types", event.to_dict())
 
 
 class LookupCliTests(unittest.TestCase):

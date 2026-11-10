@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 
 INTENT_HAND_RAISE = "invite_hand_raise"
@@ -42,11 +42,24 @@ def normalize_text(text: str) -> str:
     return "".join(text.split()).lower()
 
 
+def normalize_intent_types(values: Iterable[str]) -> List[str]:
+    normalized: List[str] = []
+    for value in values:
+        if value not in INTENT_TYPES:
+            raise ValueError(f"未知互动类型: {value}")
+        if value not in normalized:
+            normalized.append(value)
+    return normalized
+
+
 def make_event_id(
-    course_id: str, intent_type: str, start_ms: int, evidence_text: str
+    course_id: str, intent_types: Iterable[str], start_ms: int, evidence_text: str
 ) -> str:
+    if isinstance(intent_types, str):
+        intent_types = [intent_types]
+    canonical = ",".join(sorted(normalize_intent_types(intent_types)))
     raw = "|".join(
-        [course_id, intent_type, str(start_ms), normalize_text(evidence_text)]
+        [course_id, canonical, str(start_ms), normalize_text(evidence_text)]
     )
     return "evt_" + hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
@@ -110,7 +123,7 @@ class Evidence:
 class Event:
     event_id: str
     course_id: str
-    intent_type: str
+    intent_types: List[str]
     start_ms: int
     end_ms: Optional[int]
     status: str
@@ -123,10 +136,16 @@ class Event:
     updated_at: str = field(default_factory=utc_now)
 
     def __post_init__(self) -> None:
-        if self.intent_type not in INTENT_TYPES:
-            raise ValueError(f"未知互动类型: {self.intent_type}")
+        self.intent_types = normalize_intent_types(self.intent_types)
+        if not self.intent_types:
+            raise ValueError("事件至少需要一个互动类型")
         if self.end_ms is not None and self.end_ms < self.start_ms:
             raise ValueError("事件结束时间不能早于开始时间")
+
+    @property
+    def intent_type(self) -> str:
+        """主类型，仅用于向后兼容；多标签以 intent_types 为准。"""
+        return self.intent_types[0]
 
     @property
     def last_evidence_end_ms(self) -> int:
@@ -138,6 +157,7 @@ class Event:
         return {
             "event_id": self.event_id,
             "course_id": self.course_id,
+            "intent_types": list(self.intent_types),
             "intent_type": self.intent_type,
             "start_ms": self.start_ms,
             "end_ms": self.end_ms,
@@ -155,6 +175,7 @@ class Event:
 @dataclass(frozen=True)
 class AnalysisDecision:
     action: str = ACTION_NONE
+    intent_types: Tuple[str, ...] = field(default_factory=tuple)
     intent_type: Optional[str] = None
     confidence: float = 0.0
     close_reason: Optional[str] = None
@@ -163,9 +184,15 @@ class AnalysisDecision:
     def __post_init__(self) -> None:
         if self.action not in ACTIONS:
             raise ValueError(f"未知分析动作: {self.action}")
+        declared: List[str] = list(self.intent_types)
+        if self.intent_type is not None:
+            declared.insert(0, self.intent_type)
+        normalized = tuple(normalize_intent_types(declared))
+        object.__setattr__(self, "intent_types", normalized)
+        object.__setattr__(self, "intent_type", normalized[0] if normalized else None)
         if self.action == ACTION_CANDIDATE:
-            if self.intent_type not in INTENT_TYPES:
-                raise ValueError("candidate 必须提供合法 intent_type")
+            if not normalized:
+                raise ValueError("candidate 必须提供至少一个合法 intent_type")
             if not 0.0 <= self.confidence <= 1.0:
                 raise ValueError("confidence 必须在 0 到 1 之间")
         if self.action == ACTION_CLOSE and self.close_reason not in CLOSE_REASON_TO_STATUS:

@@ -49,8 +49,12 @@ def load_fake_fixture(path: Path) -> FakeCourseFixture:
             final=bool(item.get("final", False)),
         )
         decision_raw = item.get("decision", {"action": ACTION_NONE})
+        raw_intent_types = decision_raw.get("intent_types") or []
+        if isinstance(raw_intent_types, str):
+            raw_intent_types = [raw_intent_types]
         decision = AnalysisDecision(
             action=str(decision_raw.get("action", ACTION_NONE)),
+            intent_types=tuple(str(item) for item in raw_intent_types),
             intent_type=(
                 str(decision_raw["intent_type"])
                 if decision_raw.get("intent_type") is not None
