@@ -33,6 +33,14 @@
 - **防线升级（已执行）**：`test_demo_pipeline_merges_closes_and_deduplicates` 增加 manifest 尾部和水位断言，恢复测试增加 checkpoint 终态断言。
 - **状态**：已修复并验证，`python3 -m unittest discover -s tests -v` 全部通过。
 
+## M-002 模型分析阻塞 ASR 发送，触发伪造的“包间隔超过 6 秒”（2026-11-10）
+- **现象**：课程 017 完整跑批到 `421480 ms` 时失败，报 `AsrReconnectError: ASR 连接重试 3 次仍失败`；同一运行已有 46 个片段和 3 个事件，`errors.jsonl` 只留下最终异常。
+- **根因**：`classroom_intent/pipeline.py` 在 ASR 生成器循环内同步调用平台 NLP。稳定片段一到，解析、规则门控和二遍召回期间停止发送 200 ms 音频包；单次分析超过 6 秒后，`classroom_intent/asr.py::_stream_once` 的本地包间隔检查把自己误判为连接故障。NLP 越慢，故障越稳定。
+- **为什么测试没拦住**：已有测试只覆盖“ASR 产出后立即分析”的短路径，没有让分析器阻塞超过包间隔阈值，也没有断言分析期间 ASR 仍继续产出；这是 L1 缺少时序耦合用例，不是环境问题。
+- **修复**：`Pipeline.run_stream` 把 ASR 放到后台生产者线程，通过有上限队列交给原线程串行分析；ASR 线程不接触 SQLite。`runtime_stats` 记录队列高水位。回包、分析、事件写入顺序保持不变。
+- **防线升级（已执行）**：新增 `tests/test_pipeline_decoupling.py`，把分析器阻塞在事件上，断言 ASR 仍能产出全部后续片段；真实 017 前 90 秒、1 倍速复跑得到 `completed`、1 个事件、首结果 3.58 秒、队列高水位 0。
+- **状态**：已修复并验证；完整 017 课程复跑进行中，最终以 `status=completed`、`tail_unprocessed_ms=0`、无 `errors.jsonl` 为准。
+
 ## 升级与退役
 
 - 同根因第 3 次出现：把「防线升级」那行抄进 CLAUDE.md 硬约束或 `.claude/rules/`，并在本条状态写「已升级」。

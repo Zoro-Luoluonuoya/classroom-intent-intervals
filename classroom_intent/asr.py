@@ -193,7 +193,7 @@ class StreamPacer:
         self._clock = clock
         self._sleep = sleep
         self._sent: List[tuple] = []
-        self._next_at = 0.0
+        self._next_at: Optional[float] = None
 
     def pace(self, duration_ms: int) -> None:
         now = self._clock()
@@ -205,11 +205,17 @@ class StreamPacer:
             oldest = self._sent[0][0]
             self._sleep(max(0.001, 1.0 - (now - oldest)))
             now = self._clock()
-        if now < self._next_at:
-            self._sleep(self._next_at - now)
+        if self._next_at is None:
+            deadline = now
+        else:
+            deadline = self._next_at
+        if now < deadline:
+            self._sleep(deadline - now)
             now = self._clock()
         self._sent.append((now, duration_ms))
-        self._next_at = now + (duration_ms / 1000.0) / self.speed
+        # 以音频时间轴为基准推进，而不是以上一次实际发送时刻为基准。
+        # 后者会把每包的调度/序列化开销逐包累加，长课程会稳定拖慢输入。
+        self._next_at = deadline + (duration_ms / 1000.0) / self.speed
 
     def _prune(self, now: float) -> None:
         self._sent = [item for item in self._sent if now - item[0] < 1.0]

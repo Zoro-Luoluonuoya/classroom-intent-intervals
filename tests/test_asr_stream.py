@@ -106,6 +106,23 @@ class PacerTests(unittest.TestCase):
             total = sum(200 for stamp in stamps[i:] if stamp - start < 1.0)
             self.assertLessEqual(total, 3000, f"window at {start:.3f}s exceeded cap")
 
+    def test_send_schedule_does_not_drift_over_long_courses(self) -> None:
+        clock = FakeClock()
+
+        def sleep_with_overhead(seconds: float) -> None:
+            clock.sleep(seconds + 0.002)
+
+        pacer = StreamPacer(
+            speed=1.0,
+            max_burst_ms=3000,
+            clock=clock,
+            sleep=sleep_with_overhead,
+        )
+        for _ in range(1000):
+            pacer.pace(200)
+        # 第 1000 个包按音频时间轴应在 199.8s；每包 2ms 开销若累加会漂移 2s。
+        self.assertLess(abs(clock.now - 199.8), 0.01)
+
 
 class ParserTests(unittest.TestCase):
     def test_accepts_camel_case_and_string_slice_type(self) -> None:
