@@ -7,8 +7,8 @@
   "split_candidates": 3,
   "events_from_split_candidates": 6,
   "by_intent_type": {
-    "invite_answer_unspecified": 13,
-    "invite_stand_answer": 11
+    "invite_answer_unspecified": 12,
+    "invite_stand_answer": 12
   },
   "by_course": {
     "e09248d0663b4773a3c2c24a599dfe7c": 24
