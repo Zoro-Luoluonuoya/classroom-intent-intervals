@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 from .adapters import load_fake_fixture
-from .batch import load_jobs
+from .batch import BatchRunner, CourseOutcome, load_jobs
+from .course_runner import run_course_job
 from .models import Event, RunConfig
 from .pipeline import Pipeline
 from .store import CourseStore, _safe_course_dirname
@@ -152,6 +153,14 @@ def _command_batch(args: argparse.Namespace) -> int:
         print("concurrency 必须在 1 到 8 之间", file=sys.stderr)
         return EXIT_INPUT_ERROR
     jobs = load_jobs(Path(args.index), Path(args.raw_dir))
+    if args.seq:
+        wanted = {item.strip() for item in args.seq.split(",") if item.strip()}
+        known = {job.seq for job in jobs}
+        unknown = sorted(wanted - known)
+        if unknown:
+            print(f"未知课程序号：{','.join(unknown)}", file=sys.stderr)
+            return EXIT_INPUT_ERROR
+        jobs = [job for job in jobs if job.seq in wanted]
     missing = [job for job in jobs if not Path(job.audio_path).exists()]
     plan = {
         "course_count": len(jobs),
@@ -184,13 +193,60 @@ def _command_batch(args: argparse.Namespace) -> int:
         for job in missing:
             print(f"缺少音频：{job.audio_path}", file=sys.stderr)
         return EXIT_INPUT_ERROR
-    if not args.dry_run:
-        print(
-            "真实 ASR worker 尚未接入；当前只支持 --dry-run 生成批处理计划。",
-            file=sys.stderr,
+    if args.dry_run:
+        return EXIT_OK
+
+    def worker(job):
+        result = run_course_job(
+            job=job,
+            run_root=run_root,
+            analyzer_name=args.analyzer,
+            speed=args.speed,
+            max_duration_ms=args.max_duration_ms,
+            quiet=True,
         )
-        return EXIT_INPUT_ERROR
-    return EXIT_OK
+        return CourseOutcome(
+            course_id=job.course_id,
+            status=result.status,
+            event_count=result.event_count,
+            elapsed_ms=result.elapsed_ms,
+            error=result.error,
+        )
+
+    def progress(outcome: CourseOutcome) -> None:
+        print(
+            json.dumps(
+                {"type": "course_done", **outcome.to_dict()},
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+    report = BatchRunner(
+        run_root=run_root,
+        jobs=jobs,
+        worker=worker,
+        concurrency=args.concurrency,
+        resume=not args.no_resume,
+        progress=progress,
+    ).run()
+    payload = report.to_dict()
+    print(
+        json.dumps(
+            {
+                "type": "batch_summary",
+                "total": payload["total"],
+                "completed": payload["completed"],
+                "failed": payload["failed"],
+                "partial": payload["partial"],
+                "skipped": payload["skipped"],
+                "manifest_path": str(run_root / "batch_manifest.json"),
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
+    return EXIT_OK if report.count("failed") == 0 else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -229,7 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
     lookup_parser.set_defaults(func=_command_lookup)
 
     batch_parser = subparsers.add_parser(
-        "batch", help="生成 17 节课的批处理计划（真实 worker 待 S2 连通后接入）"
+        "batch", help="批量运行课程：默认生成计划并真实调用 ASR"
     )
     batch_parser.add_argument(
         "--index", default="data/raw/audio_index.csv", help="音频索引 CSV"
@@ -242,6 +298,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     batch_parser.add_argument(
         "--concurrency", type=int, default=2, help="并发课程数，默认 2，范围 1–8"
+    )
+    batch_parser.add_argument(
+        "--seq", default="", help="只跑指定序号，逗号分隔，如 001,002；默认全部"
+    )
+    batch_parser.add_argument(
+        "--analyzer",
+        choices=("nlp", "rule", "none"),
+        default="nlp",
+        help="nlp=规则门控+平台 NLP+缓存；rule=仅规则；none=只出片段",
+    )
+    batch_parser.add_argument(
+        "--speed", type=float, default=1.0, help="回放倍率，批处理默认 1.0"
+    )
+    batch_parser.add_argument(
+        "--max-duration-ms",
+        type=int,
+        default=0,
+        help="每课只跑前 N 毫秒，0 为整课；烟测用",
+    )
+    batch_parser.add_argument(
+        "--no-resume", action="store_true", help="忽略已完成 manifest，强制重跑"
     )
     batch_parser.add_argument(
         "--dry-run", action="store_true", help="只校验文件并生成计划，不调用 ASR"

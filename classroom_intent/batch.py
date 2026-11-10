@@ -11,7 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, List, Sequence
+from typing import Callable, List, Optional, Sequence
 
 from .audio_qc import parse_audio_index
 from .models import utc_now
@@ -106,6 +106,7 @@ class BatchRunner:
         worker: Worker,
         concurrency: int = 2,
         resume: bool = True,
+        progress: Optional[Callable[[CourseOutcome], None]] = None,
     ) -> None:
         if not 1 <= concurrency <= 8:
             raise ValueError("concurrency 必须在 1 到 8 之间")
@@ -114,6 +115,7 @@ class BatchRunner:
         self.worker = worker
         self.concurrency = concurrency
         self.resume = resume
+        self.progress = progress
 
     def _completed_course(self, job: CourseJob) -> bool:
         manifest = self.run_root / _safe_course_dirname(job.course_id) / "manifest.json"
@@ -160,6 +162,8 @@ class BatchRunner:
             for future in as_completed(futures):
                 outcome = future.result()
                 report.outcomes.append(outcome)
+                if self.progress is not None:
+                    self.progress(outcome)
 
         report.outcomes.sort(key=lambda item: item.course_id)
         report.ended_at = utc_now()

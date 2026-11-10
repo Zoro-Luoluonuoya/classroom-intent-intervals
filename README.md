@@ -42,17 +42,23 @@ python3 -m classroom_intent lookup \
 
 无匹配结果时退出码为 `3`，输入错误为 `2`。
 
-## 数据质检与批处理计划
+## 数据质检与批处理
 
 ```bash
 # 核对 17 节课的 MD5、时长、采样率、声道和编码
 python3 scripts/check_audio.py --markdown docs/data-qc-2026-11-10.md
 
-# 生成 S3 批处理计划（不调用 ASR）
+# 只生成计划，不调用 ASR
 python3 -m classroom_intent batch --dry-run
+
+# 真实批处理：2 路并发，默认跑全部课程
+python3 -m classroom_intent batch --concurrency 2 --analyzer nlp
+
+# 只跑指定课程、每课只取前 90 秒做烟测
+python3 -m classroom_intent batch   --run-root data/runs/s3_smoke --concurrency 2 --seq 001,002   --max-duration-ms 90000 --analyzer nlp
 ```
 
-批处理计划写入 `data/runs/batch_plan.json`；真实 worker 在 S2 连通后接入，当前 `batch` 只支持 `--dry-run`。
+批处理计划写入 `<run-root>/batch_plan.json`，汇总写入 `<run-root>/batch_manifest.json`，每门课仍有独立目录。`--max-duration-ms` 的烟测结果 manifest 也是 `completed`，不要与全量结果共用 `--run-root`，否则续跑会跳过。
 
 ## 课程输出
 
