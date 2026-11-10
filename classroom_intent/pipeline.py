@@ -32,7 +32,10 @@ class Pipeline:
 
     def _write_manifest(
         self,
-        fixture: FakeCourseFixture,
+        course_id: str,
+        source_path: str,
+        source_sha256: str,
+        audio_duration_ms: int,
         status: str,
         processed_new_segments: int,
         interruption_reason: Optional[str] = None,
@@ -41,18 +44,18 @@ class Pipeline:
         started_at = existing.get("started_at") or utc_now()
         events = self.store.list_events()
         if status == "completed":
-            last_processed_audio_ms = fixture.audio_duration_ms
+            last_processed_audio_ms = audio_duration_ms
             tail_unprocessed_ms = 0
         else:
             last_processed_audio_ms = self.store.last_processed_audio_ms()
             tail_unprocessed_ms = max(
-                0, fixture.audio_duration_ms - last_processed_audio_ms
+                0, audio_duration_ms - last_processed_audio_ms
             )
         manifest = {
-            "course_id": fixture.course_id,
-            "source_path": fixture.source_path,
-            "source_sha256": fixture.source_sha256,
-            "audio_duration_ms": fixture.audio_duration_ms,
+            "course_id": course_id,
+            "source_path": source_path,
+            "source_sha256": source_sha256,
+            "audio_duration_ms": audio_duration_ms,
             "status": status,
             "last_processed_audio_ms": last_processed_audio_ms,
             "tail_unprocessed_ms": tail_unprocessed_ms,
@@ -73,12 +76,31 @@ class Pipeline:
         fixture: FakeCourseFixture,
         max_new_segments: Optional[int] = None,
     ) -> RunResult:
+        return self.run_stream(
+            course_id=fixture.course_id,
+            asr=FakeAsrAdapter(fixture),
+            analyzer=FakeIntentAnalyzer(fixture),
+            source_path=fixture.source_path,
+            source_sha256=fixture.source_sha256,
+            audio_duration_ms=fixture.audio_duration_ms,
+            max_new_segments=max_new_segments,
+        )
+
+    def run_stream(
+        self,
+        course_id: str,
+        asr,
+        analyzer,
+        source_path: str,
+        source_sha256: str,
+        audio_duration_ms: int,
+        max_new_segments: Optional[int] = None,
+    ) -> RunResult:
         self.store.set_state("status", "running")
         self.store.set_state("asr_connection_count", 1)
-        self._write_manifest(fixture, "running", 0)
-
-        analyzer = FakeIntentAnalyzer(fixture)
-        asr = FakeAsrAdapter(fixture)
+        self._write_manifest(
+            course_id, source_path, source_sha256, audio_duration_ms, "running", 0
+        )
         processed_new = 0
 
         for segment in asr.iter_segments():
@@ -99,26 +121,34 @@ class Pipeline:
             if max_new_segments is not None and processed_new >= max_new_segments:
                 self.store.set_state("status", "partial")
                 self._write_manifest(
-                    fixture, "partial", processed_new, "segment_limit_reached"
+                    course_id,
+                    source_path,
+                    source_sha256,
+                    audio_duration_ms,
+                    "partial",
+                    processed_new,
+                    "segment_limit_reached",
                 )
                 self.store.write_checkpoint(status="partial")
                 return RunResult(
-                    course_id=fixture.course_id,
+                    course_id=course_id,
                     status="partial",
                     processed_new_segments=processed_new,
                     event_count=self.store.count_events(),
                     manifest_path=str(self.store.manifest_path),
                 )
 
-        self.fsm.end_course(fixture.audio_duration_ms)
+        self.fsm.end_course(audio_duration_ms)
         self.store.set_state(
-            "last_processed_audio_ms", fixture.audio_duration_ms
+            "last_processed_audio_ms", audio_duration_ms
         )
         self.store.set_state("status", "completed")
-        self._write_manifest(fixture, "completed", processed_new)
+        self._write_manifest(
+            course_id, source_path, source_sha256, audio_duration_ms, "completed", processed_new
+        )
         self.store.write_checkpoint(status="completed")
         return RunResult(
-            course_id=fixture.course_id,
+            course_id=course_id,
             status="completed",
             processed_new_segments=processed_new,
             event_count=self.store.count_events(),

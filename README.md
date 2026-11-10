@@ -51,6 +51,8 @@ python3 -m classroom_intent lookup \
 ASR 凭据配置模板见 `.env.example`，说明见 `docs/配置说明.md`。`.env` 只保存在本机，不提交到仓库。
 ASR 接入前尚未确认的事项汇总在 `docs/阻塞清单-ASR接入.md`（含 ticket 鉴权、音频格式、模型选择）。
 
+真实 ASR 需要 WebSocket 客户端依赖：`python3 -m pip install -r requirements.txt`。仅跑 fake/ mock 链路不需要安装，单测只用标准库。
+
 ## 边界
 
 - 不实现视觉识别；

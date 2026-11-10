@@ -1,0 +1,2 @@
+# 真实 WebSocket ASR 客户端依赖；mock WS 与单测只用标准库。
+websockets>=12.0,<16
