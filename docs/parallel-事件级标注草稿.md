@@ -137,3 +137,9 @@ python3 scripts/build_event_label_draft.py \
 - 没有学生应答结束时间，`end_ms` 只能作为待修正的片段边界；
 - 没有事件级 P/R，本文件不产生任何验收指标；
 - 本批全部为候选草稿，必须由用户或标注人确认后才能冻结。
+
+## 8. 下一步
+
+已基于 `threshold_0ms.csv` 生成人工复核表和冻结工具，流程见
+`docs/parallel-事件级复核流程.md`。复核完成后运行 `scripts/freeze_event_labels.py`
+生成 `data/labels/017_events_frozen.csv`，再用 `scripts/evaluate_events.py` 计算事件级 P/R。

@@ -56,6 +56,18 @@
 - 因此 **28 与 29 都不能直接当作“正确事件数”**；事件数差异必须先解释，不能用于质量比较。
 - 本轮 `final` 仍是有效的实时性样本，因为延迟统计使用的是每个最终事件首次输出的 timing，而不是事件总数。
 
+### 2.4 最小复现
+
+`scripts/reproduce_retraction_state.py` 用合成片段复现同一状态机缺陷，不调用 ASR/NLP：
+
+```bash
+python3 scripts/reproduce_retraction_state.py --fail-on-bug
+```
+
+当前输出 `bug_reproduced: true`：前一个事件在候选打开时被写成 `closed_superseded`、
+`end_ms=5000`；候选被撤回后，它仍保持该状态，`active_event_id=None`。期望是恢复为
+`open`、`end_ms=None`，并重新成为活动事件。
+
 ## 3. 延迟复核
 
 `python3 scripts/latency_summary.py --run-root data/runs/s3_full_017_final`：

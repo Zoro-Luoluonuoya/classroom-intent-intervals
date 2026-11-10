@@ -1,0 +1,9 @@
+{
+  "schema": "event-label-review-sheet/v1",
+  "source": "data/parallel/event_label_draft_017_v1/threshold_0ms.csv",
+  "candidate_count": 34,
+  "high_priority_count": 19,
+  "multi_segment_count": 4,
+  "batch_count": 4,
+  "review_status": "pending"
+}
