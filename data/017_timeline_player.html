@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>017 时间断点播放器</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --line:#e4e7ec; --text:#1f2328; --muted:#6b7280;
+    --accent:#2563eb; --accent-soft:#eef4ff; --warn:#b45309; --ok:#0f766e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 20px 80px}
+
+  /* 顶部播放器 */
+  .player{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);
+          backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+          padding:14px 16px;margin-bottom:18px;box-shadow:0 2px 10px rgba(16,24,40,.05)}
+  .prow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .clock{font-variant-numeric:tabular-nums;font-size:24px;font-weight:650;letter-spacing:.5px;min-width:118px}
+  .clock small{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+  .seg{display:flex;gap:6px;align-items:center;background:#f1f3f6;border-radius:10px;padding:4px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);
+         border-radius:9px;padding:6px 11px;transition:.12s}
+  button:hover{border-color:#c7ccd6;background:#fafbfc}
+  button:active{transform:translateY(1px)}
+  .seg button{border:none;background:transparent;padding:6px 10px}
+  .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.12);color:var(--accent);font-weight:600}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:9px 20px}
+  .btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8}
+  audio{width:100%;margin-top:12px;height:38px}
+  .hint{color:var(--muted);font-size:12.5px;margin-top:8px}
+  kbd{background:#f1f3f6;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+      padding:1px 5px;font-size:11.5px;font-family:inherit}
+
+  /* 表格 */
+  h2{font-size:16px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  h2 .count{font-size:12px;font-weight:500;color:var(--muted);background:#eef0f3;
+            border-radius:20px;padding:2px 9px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{font-size:12.5px;color:var(--muted);font-weight:600;background:#fbfcfd;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.num{color:var(--muted);font-variant-numeric:tabular-nums;width:38px}
+  td.t{width:132px;white-space:nowrap}
+  td.flag{width:78px}
+  td.vote{width:52px;text-align:center;font-variant-numeric:tabular-nums}
+
+  .tbtn{font-variant-numeric:tabular-nums;background:#f4f6f9;border:1px solid var(--line);
+        border-radius:8px;padding:4px 9px;color:#334155;font-size:13.5px;white-space:nowrap}
+  .tbtn:hover{background:var(--accent-soft);border-color:#bfd4ff;color:var(--accent)}
+  .tbtn .play{opacity:.45;margin-right:5px;font-size:11px}
+
+  tr.active td{background:var(--accent-soft)}
+  tr.active .tbtn{background:var(--accent);border-color:var(--accent);color:#fff}
+  tr.active .tbtn .play{opacity:.9}
+  tr.active td.num{color:var(--accent);font-weight:600}
+
+  .tag{font-size:12px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+  .tag.miss{background:#fff4e6;color:var(--warn)}
+  .tag.false{background:#fdecef;color:#b42318}
+  .tag.edge{background:#eef2f6;color:#475467}
+  td.diff{font-weight:600}
+  td.diff.bad{color:#b42318}
+  td.diff.good{color:var(--ok)}
+  .text{color:#374151}
+
+  /* 音频加载失败兜底 */
+  .fallback{display:none;margin-top:10px;padding:12px;border:1px dashed #d0d5dd;border-radius:10px;
+            background:#fffdf7;color:#7a5b12;font-size:13.5px}
+  .fallback.show{display:block}
+  .fallback input{margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="player">
+    <div class="prow">
+      <div class="clock" id="clock">0分00.0秒<small>当前</small></div>
+      <button class="btn-primary" id="playBtn">▶ 播放</button>
+      <div class="seg">
+        <button data-nudge="-5">−5s</button>
+        <button data-nudge="-1">−1s</button>
+        <button data-nudge="1">+1s</button>
+        <button data-nudge="5">+5s</button>
+      </div>
+      <div class="seg" id="speedSeg">
+        <button data-rate="0.75">0.75×</button>
+        <button data-rate="1" class="on">1×</button>
+        <button data-rate="1.25">1.25×</button>
+      </div>
+      <div class="seg" id="winSeg">
+        <button data-win="6">试听6s</button>
+        <button data-win="10" class="on">10s</button>
+        <button data-win="20">20s</button>
+        <button data-win="0">不自动停</button>
+      </div>
+      <button id="loopBtn">↻ 循环本句</button>
+      <button id="prevBtn">↑ 上一处</button>
+      <button id="nextBtn">↓ 下一处</button>
+      <button id="stopBtn">■ 停止</button>
+    </div>
+    <audio id="au" preload="metadata" controls src="raw/017_e09248d0.mp4"></audio>
+    <div class="hint">
+      点任意时间即跳转（会提前 1.5 秒起播，方便听清开头）。快捷键：
+      <kbd>空格</kbd> 播放/暂停 · <kbd>←</kbd><kbd>→</kbd> ±1s（<kbd>shift</kbd> ±5s）·
+      <kbd>↑</kbd><kbd>↓</kbd> 上/下一处 · <kbd>L</kbd> 循环
+    </div>
+    <div class="fallback" id="fallback">
+      浏览器没加载到音频文件（可能是预览环境限制了本地文件）。请手动选一下：
+      <input type="file" id="picker" accept="audio/*,video/mp4,.mp4">
+    </div>
+  </div>
+
+  <div id="sections"></div>
+</div>
+
+<script>
+const AUDIO_SRC = "raw/017_e09248d0.mp4";
+const SECTIONS = [
+  {
+    title: "017 前 10 分钟：互动复核清单",
+    cols: [
+      {k:"proposal", label:"提案", cls:"vote"},
+      {k:"system",   label:"系统", cls:"vote"},
+      {k:"flag",     label:"标记", cls:"flag", tag:true},
+    ],
+    rows: [
+      {no:4,  t:34.1,  proposal:1, system:1, flag:"",     text:"那我们前面学的这四条运算定律当中，你发现有什么特点，区和？"},
+      {no:5,  t:42.2,  proposal:1, system:1, flag:"",     text:"比如说加法的交换律和结合律，他们都是什么？"},
+      {no:8,  t:93.3,  proposal:0, system:0, flag:"边界确认", text:"那这样的两句话你还可以怎么说呢？比如说，第一句啊，我们小李是我和小张是我的好朋友……"},
+      {no:9,  t:153.6, proposal:1, system:1, flag:"",     text:"每一组要种什棵树？每棵树浇两桶水。好，一共有多少名同学来参加这次的活动呢？"},
+      {no:11, t:168.3, proposal:1, system:1, flag:"",     text:"25层括号四二十五乘括号4+2，是这样吗？好，王一翔，我问你，请问你的4+2算的是什么？每组的人数？"},
+      {no:12, t:183.5, proposal:0, system:1, flag:"系统误报", text:"各位，每组的人数那25去乘它就是总共有多少，就是25个组的总人数，对吧？好，那我们把它算出来，25×6等于。"},
+      {no:13, t:199.2, proposal:1, system:1, flag:"",     text:"150人这样的题要很快口算出来，还有别的练算式方法吗？"},
+      {no:16, t:218.1, proposal:0, system:1, flag:"系统误报", text:"在什么？"},
+      {no:17, t:220.9, proposal:1, system:1, flag:"",     text:"那你25×4算的是什么？"},
+      {no:18, t:224.8, proposal:0, system:1, flag:"系统误报", text:"啊对啊，扎实一点吗。"},
+      {no:20, t:236.8, proposal:1, system:0, flag:"系统漏报", text:"后面再乘4，这跟刚刚有什么区别啊？啊，你交换两个英数的位置没有改变。"},
+      {no:22, t:254.8, proposal:1, system:1, flag:"",     text:"25×2+25×4，好，朱雨辰，请问你25×2算的是什么？"},
+      {no:24, t:271.8, proposal:1, system:1, flag:"",     text:"一共有多少个人去抬水浇树？25个组嘛。一组两个人排水浇树，那就是有多少人在抬水和浇树。25×4算的是什么？"},
+      {no:28, t:304.7, proposal:1, system:1, flag:"",     text:"我们用了两种不同的列综合算式的方法，最后的结果都是相同的150……那我们这两个算式是不是可以画等于号？"},
+      {no:29, t:326.1, proposal:1, system:1, flag:"",     text:"可不可以？可以可以，那你来观察一下这两个算式。"},
+      {no:30, t:331.2, proposal:1, system:1, flag:"",     text:"用自己的话来总结一下，你发现了什么问题？"},
+      {no:33, t:349.4, proposal:1, system:1, flag:"",     text:"加起来再加起来，好听懂他的意思吗？……李子恒，你再来说一个数乘以两个数的和等于两个数分别相乘在。"},
+      {no:37, t:392.1, proposal:1, system:0, flag:"系统漏报", text:"他说的对不对？我们一起来把他的话说一下。一个数乘两个数的和等于这个数分别乘这两个数再相加。这叫做乘法分配律。"},
+      {no:39, t:432.7, proposal:1, system:1, flag:"",     text:"一个是不能乘两个数的，和等于这个数分别乘这两个数再相加，这叫做乘法分配率。好，那可以用字母表示吗？用字母表示啊，孙梦洁。"},
+      {no:42, t:476.8, proposal:1, system:1, flag:"",     text:"之陈均加C的额等于A×1×BA+A×1+A×C，好请坐，那如果我现在是变成中间这里会是减号怎么办呢？比如说。"},
+      {no:43, t:496.4, proposal:1, system:1, flag:"",     text:"A×B-C的和一个数乘两个数的差，那等于什么呢？"},
+      {no:45, t:540.3, proposal:0, system:0, flag:"边界确认", text:"有很多种哦，好，当然上面的这一个还可以变形，比如说我变成A+B的和去乘C，它会等于什么呢？"},
+      {no:46, t:559.4, proposal:1, system:1, flag:"",     text:"交换位置可以吧，怎么说？"},
+    ],
+  },
+  {
+    title: "017 600–1200 秒：留出集边界复核",
+    cols: [
+      {k:"proposal", label:"提案", cls:"vote"},
+      {k:"v3",       label:"v3",  cls:"vote"},
+      {k:"v4",       label:"v4",  cls:"vote"},
+    ],
+    rows: [
+      {no:1,  t:647.1,  proposal:0, v3:0, v4:0, text:"于4×25+2×25，是不是两个数的和乘一个数就等于这两个数分别去乘这个数，再相加好第二个夏天。"},
+      {no:2,  t:667.1,  proposal:1, v3:0, v4:0, text:"125×8+425×2+125×2好用，乘法分配率说一下。"},
+      {no:3,  t:750.9,  proposal:0, v3:0, v4:0, text:"这里已经有了，接下来用56去乘28，他没写，哎，后面少了对吧？理解了吗？"},
+      {no:4,  t:768.3,  proposal:1, v3:1, v4:1, text:"对不对？"},
+      {no:5,  t:776.4,  proposal:1, v3:1, v4:1, text:"等两个数的乘两个数的积可以吗？"},
+      {no:6,  t:820.4,  proposal:0, v3:1, v4:0, text:"对的是吗？好，我们一起来说一下。"},
+      {no:7,  t:1064.1, proposal:0, v3:1, v4:0, text:"是不是这样嘛？他是把它夹起来了吧？"},
+      {no:8,  t:1109.0, proposal:1, v3:0, v4:1, text:"怎么做运用今天所学啊一百九百九百八十六吧。"},
+      {no:9,  t:1121.3, proposal:1, v3:1, v4:1, text:"他这个题怎么做中心学的？"},
+      {no:10, t:1194.9, proposal:1, v3:1, v4:1, text:"能口算出来了吗？可以了吧？"},
+    ],
+  },
+];
+
+/* ---------- 工具 ---------- */
+const PRE_ROLL = 1.5;           // 点时间后提前多少秒起播
+let winSec = 10;                 // 试听窗口，0 = 不自动停
+let loop = false;
+let anchor = null;               // 当前锚点（原始标注秒数）
+let autoPauseAt = null;
+
+const au = document.getElementById('au');
+const clock = document.getElementById('clock');
+const playBtn = document.getElementById('playBtn');
+
+function fmt(sec){
+  if (sec == null || isNaN(sec)) return '—';
+  const s = Math.max(0, sec);
+  const m = Math.floor(s / 60);
+  const r = s - m * 60;
+  const rs = r.toFixed(1).padStart(4,'0');
+  return m > 0 ? `${m}分${rs}秒` : `${r.toFixed(1)}秒`;
+}
+function fmtShort(sec){
+  const s = Math.max(0, sec||0);
+  const m = Math.floor(s/60); const r = s-m*60;
+  return `${String(m).padStart(2,'0')}:${r.toFixed(1).padStart(4,'0')}`;
+}
+
+/* ---------- 渲染 ---------- */
+const host = document.getElementById('sections');
+let allRows = [];
+
+SECTIONS.forEach((sec, si) => {
+  const h = document.createElement('h2');
+  h.innerHTML = `${sec.title}<span class="count">${sec.rows.length} 条</span>`;
+  host.appendChild(h);
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  const ths = ['#','时间', ...sec.cols.map(c=>c.label), '原话']
+      .map(l=>`<th>${l}</th>`).join('');
+  let html = `<table><thead><tr>${ths}</tr></thead><tbody>`;
+  sec.rows.forEach((r, ri) => {
+    const id = `r${si}_${ri}`;
+    allRows.push({...r, id, el:null});
+    const cols = sec.cols.map(c => {
+      const v = r[c.k];
+      if (c.tag) {
+        const cls = v === '系统误报' ? 'false' : v === '系统漏报' ? 'miss' : v ? 'edge' : '';
+        return `<td class="${c.cls}">${v?`<span class="tag ${cls}">${v}</span>`:''}</td>`;
+      }
+      const diff = (c.k !== 'flag' && v !== r.proposal);
+      const dcls = diff ? (v ? 'good' : 'bad') : '';
+      return `<td class="${c.cls} ${diff?'diff':''} ${dcls}">${v}</td>`;
+    }).join('');
+    html += `<tr id="${id}">
+      <td class="num">${r.no}</td>
+      <td class="t"><button class="tbtn" data-t="${r.t}" title="跳到 ${fmtShort(r.t)}">
+        <span class="play">▶</span>${fmt(r.t)}</button></td>
+      ${cols}
+      <td class="text">${r.text}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  card.innerHTML = html;
+  host.appendChild(card);
+});
+
+allRows.sort((a,b)=>a.t-b.t);
+
+/* ---------- 播放控制 ---------- */
+function seek(t, opts={}){
+  const start = Math.max(0, t - (opts.preRoll === false ? 0 : PRE_ROLL));
+  au.currentTime = start;
+  if (opts.play !== false) au.play().catch(()=>{});
+  setAnchor(t, opts.window !== false);
+}
+function setAnchor(t, withWindow){
+  anchor = t;
+  autoPauseAt = withWindow && winSec > 0 ? t + winSec : null;
+  highlight();
+}
+function highlight(){
+  let hit = null;
+  allRows.forEach(r => {
+    const active = anchor !== null && r.t === anchor;
+    r.el = r.el || document.getElementById(r.id);
+    r.el.classList.toggle('active', active);
+    if (active) hit = r.el;
+  });
+  if (hit) {
+    const box = hit.getBoundingClientRect();
+    if (box.top < 140 || box.bottom > window.innerHeight - 20)
+      hit.scrollIntoView({block:'center', behavior:'smooth'});
+  }
+}
+function updateClock(){
+  clock.innerHTML = `${fmt(au.currentTime)}<small>当前</small>`;
+  playBtn.textContent = au.paused ? '▶ 播放' : '❚❚ 暂停';
+
+  if (anchor !== null) {
+    if (loop && autoPauseAt !== null && au.currentTime > autoPauseAt) {
+      au.currentTime = Math.max(0, anchor - PRE_ROLL);
+    } else if (autoPauseAt !== null && au.currentTime > autoPauseAt && !au.paused) {
+      au.pause();
+      autoPauseAt = null;
+    }
+  }
+}
+au.addEventListener('timeupdate', updateClock);
+au.addEventListener('play', updateClock);
+au.addEventListener('pause', updateClock);
+au.addEventListener('error', () => {
+  document.getElementById('fallback').classList.add('show');
+});
+
+document.querySelectorAll('.tbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    const t = parseFloat(b.dataset.t);
+    if (anchor === t && !au.paused) { au.pause(); return; }
+    seek(t);
+  });
+});
+
+playBtn.addEventListener('click', () => au.paused ? au.play() : au.pause());
+document.getElementById('stopBtn').addEventListener('click', () => { au.pause(); au.currentTime = 0; anchor = null; autoPauseAt = null; highlight(); });
+document.querySelectorAll('[data-nudge]').forEach(b => {
+  b.addEventListener('click', () => {
+    au.currentTime = Math.max(0, au.currentTime + parseFloat(b.dataset.nudge));
+    autoPauseAt = null;
+    updateClock();
+  });
+});
+document.querySelectorAll('#speedSeg button').forEach(b => {
+  b.addEventListener('click', () => {
+    au.playbackRate = parseFloat(b.dataset.rate);
+    document.querySelectorAll('#speedSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  });
+});
+document.querySelectorAll('#winSeg button').forEach(b => {
+  b.addEventListener('click', () => {
+    winSec = parseFloat(b.dataset.win);
+    document.querySelectorAll('#winSeg button').forEach(x=>x.classList.toggle('on', x===b));
+    if (anchor !== null) autoPauseAt = winSec > 0 ? anchor + winSec : null;
+  });
+});
+document.getElementById('loopBtn').addEventListener('click', e => {
+  loop = !loop;
+  e.currentTarget.style.background = loop ? '#eef4ff' : '#fff';
+  e.currentTarget.style.borderColor = loop ? '#bfd4ff' : '';
+  e.currentTarget.style.color = loop ? '#2563eb' : '';
+});
+document.getElementById('prevBtn').addEventListener('click', () => jump(-1));
+document.getElementById('nextBtn').addEventListener('click', () => jump(1));
+
+function jump(dir){
+  const list = allRows.map(r=>r.t);
+  const cur = au.currentTime;
+  let idx = -1;
+  if (dir < 0){
+    const limit = anchor !== null ? anchor - 0.01 : cur;
+    for (let i=0;i<list.length;i++) if (list[i] <= limit) idx = i;
+  } else {
+    const limit = anchor !== null ? anchor + 0.01 : cur;
+    idx = list.findIndex(t => t >= limit);
+  }
+  if (idx < 0 || idx >= list.length) return;
+  const t = list[idx];
+  seek(t);
+}
+
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); au.paused ? au.play() : au.pause(); }
+  else if (e.key === 'ArrowLeft')  { e.preventDefault(); au.currentTime = Math.max(0, au.currentTime - (e.shiftKey?5:1)); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); au.currentTime += (e.shiftKey?5:1); }
+  else if (e.key === 'ArrowUp')    { e.preventDefault(); jump(-1, true); }
+  else if (e.key === 'ArrowDown')  { e.preventDefault(); jump(1, false); }
+  else if (e.key.toLowerCase() === 'l') { document.getElementById('loopBtn').click(); }
+});
+
+document.getElementById('picker').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  au.src = URL.createObjectURL(f);
+  document.getElementById('fallback').classList.remove('show');
+});
+
+updateClock();
+</script>
+</body>
+</html>
