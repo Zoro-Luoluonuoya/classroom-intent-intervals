@@ -87,8 +87,9 @@ li { margin:3px 0; }
 <h3>同口径 0–1200s 对照</h3>
 <table>
 <tr><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>
-<tr><td>25</td><td>7</td><td>0</td><td>78.12%</td><td>100.00%</td></tr>
+<tr><td>25</td><td>0</td><td>0</td><td>100.00%</td><td>100.00%</td></tr>
 </table>
+<p class="muted">口径：需截断 1200s 之后的预测；人工标签为 data/labels/017_events_frozen.csv。</p>
 </section>
 
 <section class="card">
@@ -304,8 +305,9 @@ li { margin:3px 0; }
 <tr><td>最大单次</td><td>0 s</td></tr>
 <tr><td>回放墙钟</td><td>0.227 s</td></tr>
 <tr><td>本轮费用</td><td>0.000000 元增量</td></tr>
+<tr><td>运行摘要</td><td><code>data/replay/017_full_v14/summary.json</code></td></tr>
 </table>
-<p class="muted">本轮只重放已有模型判定，不产生新的模型调用费用；模型费用已发生在基准轮。</p>
+<p class="muted">本轮只重放已有模型判定，增量 0；基准轮费用来自 <code>data/replay/017_full_doubao_lite/summary.json</code>（102 次调用，0.05092752 元）。</p>
 </section>
 
 <section class="card">
