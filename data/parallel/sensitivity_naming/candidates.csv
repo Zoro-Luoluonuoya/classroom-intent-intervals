@@ -1,0 +1,5 @@
+event_number,r_id,start_ms,end_ms,evidence_text,current_intent_type,strict_rule_hit,basis
+0005,R3,220900,228500,那你25×4算的是什么？,invite_stand_answer,1,上一事件 0004 的 review_note 点名魏云清；本条 text 无姓名
+0007,R4,275900,289200,一共有多少个人去抬水浇树？25个组嘛。一组两个人排水浇树，那就是有多少人在抬水和浇树。25×4算的是什么？,invite_stand_answer,1,上一事件 0006 的 text 含朱雨辰；本条 text 无姓名
+0018,R5,816760,822500,对不对？,invite_stand_answer,1,紧邻前文/边界点名李先生；本条 text 仅为‘对不对？’
+0014,R7,667080,695600,125×8+425×2+125×2好用，乘法分配率说一下。,invite_stand_answer,0,正文和 note 均无姓名；以‘单个学生复述’推断站立

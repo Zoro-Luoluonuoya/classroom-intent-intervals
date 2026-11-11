@@ -1,0 +1,96 @@
+{
+  "source_labels": "data/labels/017_events_frozen.csv",
+  "source_eval": "data/labels/017_events_eval_0-1200.json",
+  "reconstruction": {
+    "predictions": 21,
+    "baseline_reproduced": true
+  },
+  "strict_rule": {
+    "definition": "stand + no name in evidence_text + named student in immediately preceding event/lead-in",
+    "changed_events": [
+      "0005",
+      "0007",
+      "0018"
+    ],
+    "baseline": {
+      "tp": 8,
+      "fp": 13,
+      "fn": 16,
+      "precision": 0.381,
+      "recall": 0.3333
+    },
+    "variant": {
+      "tp": 8,
+      "fp": 13,
+      "fn": 16,
+      "precision": 0.381,
+      "recall": 0.3333
+    },
+    "by_intent_type": {
+      "invite_answer_unspecified": {
+        "tp": 8,
+        "fp": 13,
+        "fn": 7,
+        "precision": 0.381,
+        "recall": 0.5333
+      },
+      "invite_stand_answer": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    },
+    "match_status_changes": {
+      "dropped_matches": [],
+      "added_matches": []
+    }
+  },
+  "sibling_no_name_rule": {
+    "definition": "strict plus stand events with no name anywhere and single-student inference",
+    "changed_events": [
+      "0005",
+      "0007",
+      "0014",
+      "0018"
+    ],
+    "variant": {
+      "tp": 8,
+      "fp": 13,
+      "fn": 16,
+      "precision": 0.381,
+      "recall": 0.3333
+    },
+    "by_intent_type": {
+      "invite_answer_unspecified": {
+        "tp": 8,
+        "fp": 13,
+        "fn": 8,
+        "precision": 0.381,
+        "recall": 0.5
+      },
+      "invite_stand_answer": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 8,
+        "precision": 0.0,
+        "recall": 0.0
+      }
+    }
+  },
+  "delete_instead_of_downgrade": {
+    "changed_events": [
+      "0005",
+      "0007",
+      "0018"
+    ],
+    "variant": {
+      "tp": 8,
+      "fp": 13,
+      "fn": 13,
+      "precision": 0.381,
+      "recall": 0.381
+    }
+  }
+}
