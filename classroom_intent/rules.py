@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from typing import List, Sequence, Tuple
 
+from .addressing import apply_individual_address_policy
 from .models import (
     ACTION_CANDIDATE,
     ACTION_NONE,
@@ -189,7 +190,13 @@ def analyze_text(text: str) -> AnalysisDecision:
         types.append(INTENT_ANSWER_UNSPECIFIED)
     if not types:
         return AnalysisDecision(action=ACTION_NONE)
-    confidence = 0.9 if (hand or stand) else 0.75
+    types = list(apply_individual_address_policy(types, text))
+    if hand or stand:
+        confidence = 0.9
+    elif INTENT_STAND_ANSWER in types:
+        confidence = 0.85
+    else:
+        confidence = 0.75
     return AnalysisDecision(
         action=ACTION_CANDIDATE,
         intent_types=tuple(types),
@@ -204,7 +211,24 @@ class RuleIntentAnalyzer:
     def analyze(
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
     ) -> AnalysisDecision:
-        return analyze_text(segment.text)
+        decision = analyze_text(segment.text)
+        history_texts = [
+            item.text
+            for item in history
+            if item.segment_id != segment.segment_id
+            and item.end_ms >= segment.start_ms - 30_000
+            and item.start_ms <= segment.end_ms
+        ]
+        intent_types = apply_individual_address_policy(
+            decision.intent_types, segment.text, history_texts
+        )
+        if intent_types == decision.intent_types:
+            return decision
+        return AnalysisDecision(
+            action=decision.action,
+            intent_types=intent_types,
+            confidence=decision.confidence,
+        )
 
 
 _NON_TARGET_CHORAL = ("一起说", "一起来说", "齐说", "一起读", "一起来读", "预备起")

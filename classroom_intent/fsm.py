@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
+from .addressing import is_individual_name_only, replace_unspecified_with_stand
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
@@ -9,6 +10,7 @@ from .models import (
     CLOSE_REASON_TO_STATUS,
     Event,
     Evidence,
+    INTENT_STAND_ANSWER,
     RunConfig,
     TranscriptSegment,
     AnalysisDecision,
@@ -92,6 +94,29 @@ class EventStateMachine:
         self._notify("event_update", event)
         return event
 
+    def _apply_addressee_policy(self, event: Event, segment: TranscriptSegment) -> Event:
+        """教师随后单独点名时，把当前开放事件从“未指定”改为“站立”。"""
+        mapped = replace_unspecified_with_stand(event.intent_types)
+        if mapped == tuple(event.intent_types):
+            return event
+        event.intent_types = list(mapped)
+        if not any(item.segment_id == segment.segment_id for item in event.evidence):
+            event.evidence.append(
+                Evidence(
+                    segment_id=segment.segment_id,
+                    start_ms=segment.start_ms,
+                    end_ms=segment.end_ms,
+                    text=segment.text,
+                    intent_types=(INTENT_STAND_ANSWER,),
+                )
+            )
+            event.evidence.sort(key=lambda item: (item.start_ms, item.end_ms))
+        event.revision += 1
+        event.updated_at = utc_now()
+        self.store.save_event(event)
+        self._notify("event_update", event)
+        return event
+
     def handle_segment(
         self, segment: TranscriptSegment, decision: AnalysisDecision
     ) -> Optional[Event]:
@@ -119,6 +144,8 @@ class EventStateMachine:
             return self.close_active(decision.close_reason, close_at)
 
         if decision.action != ACTION_CANDIDATE:
+            if active is not None and is_individual_name_only(segment.text):
+                return self._apply_addressee_policy(active, segment)
             return active
 
         assert decision.intent_types

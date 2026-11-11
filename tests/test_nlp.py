@@ -270,8 +270,9 @@ class GateVersionTests(unittest.TestCase):
         finally:
             analyzer.close()
         self.assertEqual(client.calls, 1)
-        self.assertEqual(decision.intent_types, ("invite_answer_unspecified",))
+        self.assertEqual(decision.intent_types, ("invite_stand_answer",))
         self.assertEqual(analyzer.stats["gate_hits"], 1)
+        self.assertEqual(analyzer.stats["addressee_mapped"], 1)
 
     def test_v1_keeps_model_closed_for_same_text(self) -> None:
         class Client:

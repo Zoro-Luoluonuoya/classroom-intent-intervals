@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from .addressing import apply_individual_address_policy
 from .models import (
     ACTION_CANDIDATE,
     ACTION_NONE,
@@ -493,6 +494,7 @@ class PlatformNlpAnalyzer:
             "rule_passthrough": 0,
             "gate_hits": 0,
             "post_filtered": 0,
+            "addressee_mapped": 0,
             "refine_calls": 0,
             "refine_hits": 0,
             "degraded": 0,
@@ -635,11 +637,39 @@ class PlatformNlpAnalyzer:
         segment: TranscriptSegment,
         rule_decision: AnalysisDecision,
         decision,
+        history: Sequence[TranscriptSegment],
     ) -> AnalysisDecision:
         if decision.intent_types and is_non_target_short(segment.text):
             self.stats["post_filtered"] += 1
             return AnalysisDecision()
-        return decision.to_analysis()
+        return self._apply_address_policy(segment, decision.to_analysis(), history)
+
+    def _apply_address_policy(
+        self,
+        segment: TranscriptSegment,
+        decision: AnalysisDecision,
+        history: Sequence[TranscriptSegment],
+    ) -> AnalysisDecision:
+        if decision.action != ACTION_CANDIDATE:
+            return decision
+        history_texts = [
+            item.text
+            for item in history
+            if item.segment_id != segment.segment_id
+            and item.end_ms >= segment.start_ms - 30_000
+            and item.start_ms <= segment.end_ms
+        ]
+        intent_types = apply_individual_address_policy(
+            decision.intent_types, segment.text, history_texts
+        )
+        if intent_types == decision.intent_types:
+            return decision
+        self.stats["addressee_mapped"] += 1
+        return AnalysisDecision(
+            action=decision.action,
+            intent_types=intent_types,
+            confidence=decision.confidence,
+        )
 
     def analyze(
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
@@ -665,7 +695,7 @@ class PlatformNlpAnalyzer:
             consult = should_consult_model(segment.text, self.gate_version)
         if not consult:
             self.stats["rule_passthrough"] += 1
-            return rule_decision
+            return self._apply_address_policy(segment, rule_decision, history)
         self.stats["gate_hits"] += 1
 
         segment_id = segment.segment_id
@@ -708,7 +738,7 @@ class PlatformNlpAnalyzer:
             refined = self._refine(segment, window)
             if refined is not None and refined.intent_types:
                 decision = refined
-        return self._finalize(segment, rule_decision, decision)
+        return self._finalize(segment, rule_decision, decision, history)
 
     def close(self) -> None:
         self.cache.close()
