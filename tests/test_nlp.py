@@ -139,6 +139,26 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(decision.action, ACTION_NONE)
         self.assertEqual(client.calls, 0)
 
+    def test_empty_model_does_not_veto_strong_rule_invitation(self) -> None:
+        class Client:
+            def complete(self, **kwargs):
+                return {"intent_types": [], "confidence": 0.0}, NlpUsage()
+
+        analyzer = PlatformNlpAnalyzer(
+            client=Client(), cache=self._cache(), refine_empty=False
+        )
+        text = (
+            "那这样的两句话你还可以怎么说呢？比如说，第一句啊，我们小李是我和小张"
+            "是我的好朋友。朱欣怡，你说说看。"
+        )
+        current = seg(text, start=0, end=60_000)
+        try:
+            decision = analyzer.analyze(current, [])
+        finally:
+            analyzer.close()
+        self.assertEqual(decision.action, ACTION_CANDIDATE)
+        self.assertEqual(decision.intent_types, ("invite_answer_unspecified",))
+
     def test_candidate_calls_model_once_then_cache_hits(self) -> None:
         class Client:
             def __init__(self):

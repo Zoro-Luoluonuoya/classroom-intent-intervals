@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from .addressing import is_individual_name_only, replace_unspecified_with_stand
-from .boundaries import starts_new_interaction
+from .boundaries import continues_same_interaction, starts_new_interaction
+from .closings import closing_cue_position
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
@@ -34,6 +35,7 @@ class EventStateMachine:
         self.store = store
         self.config = config or RunConfig()
         self.emit = emit or (lambda _event_type, _event: None)
+        self._pending_addressee: Optional[TranscriptSegment] = None
 
     def _notify(self, event_type: str, event: Event) -> None:
         self.emit(event_type, event)
@@ -47,19 +49,31 @@ class EventStateMachine:
 
     def _new_event(self, segment: TranscriptSegment, decision: AnalysisDecision) -> Event:
         assert decision.intent_types
+        start_ms = segment.start_ms
+        intent_types = list(decision.intent_types)
+        evidence = [self._evidence(segment, decision)]
+        pending = self._pending_addressee
+        if (
+            pending is not None
+            and 0 <= segment.start_ms - pending.end_ms <= self.config.name_lead_ms
+        ):
+            start_ms = pending.start_ms
+            evidence.insert(0, self._evidence(pending))
+            intent_types = list(replace_unspecified_with_stand(intent_types))
+        self._pending_addressee = None
         event = Event(
             event_id=make_event_id(
                 segment.course_id,
-                decision.intent_types,
-                segment.start_ms,
+                intent_types,
+                start_ms,
                 segment.text,
             ),
             course_id=segment.course_id,
-            intent_types=list(decision.intent_types),
-            start_ms=segment.start_ms,
+            intent_types=intent_types,
+            start_ms=start_ms,
             end_ms=None,
             status="open",
-            evidence=[self._evidence(segment, decision)],
+            evidence=evidence,
             confidence=decision.confidence,
             revision=1,
             model_version=self.config.model_version,
@@ -151,9 +165,14 @@ class EventStateMachine:
             )
             return self.close_active(decision.close_reason, close_at)
 
+        if active is not None and closing_cue_position(segment.text) is not None:
+            return self._handle_closing_segment(active, segment, decision)
+
         if decision.action != ACTION_CANDIDATE:
-            if active is not None and is_individual_name_only(segment.text):
-                return self._apply_addressee_policy(active, segment)
+            if is_individual_name_only(segment.text):
+                if active is not None:
+                    return self._apply_addressee_policy(active, segment)
+                self._pending_addressee = segment
             return active
 
         assert decision.intent_types
@@ -189,6 +208,26 @@ class EventStateMachine:
             self.store.set_active_event_id(existing.event_id)
             return self._merge_event(existing, segment, decision)
         return self._new_event(segment, decision)
+
+    def _handle_closing_segment(
+        self, active: Event, segment: TranscriptSegment, decision: AnalysisDecision
+    ) -> Event:
+        """教师明确收尾时闭合开放事件。
+
+        - 多学生接力：本片段仍属于同一问题，先并入再闭合；
+        - 其余候选片段：这是上一轮的收尾反馈，不另开新事件；
+        - 非候选片段：直接闭合。
+        """
+        if decision.action == ACTION_CANDIDATE:
+            relay = (
+                continues_same_interaction(segment.text)
+                and not starts_new_interaction(segment.text)
+                and segment.start_ms - active.last_evidence_end_ms
+                <= self.config.relay_window_ms
+            )
+            if relay:
+                self._merge_event(active, segment, decision)
+        return self.close_active("response_completed", segment.end_ms)
 
     def revise_segment(
         self, segment: TranscriptSegment, decision: AnalysisDecision

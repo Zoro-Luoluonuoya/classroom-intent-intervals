@@ -22,7 +22,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from .addressing import apply_individual_address_policy
+from .addressing import (
+    MAX_ADDRESS_SEGMENT_MS,
+    apply_individual_address_policy,
+    trim_history_at_group,
+)
 from .models import (
     ACTION_CANDIDATE,
     ACTION_NONE,
@@ -30,7 +34,12 @@ from .models import (
     AnalysisDecision,
     TranscriptSegment,
 )
-from .rules import analyze_text, is_non_target_short, should_consult_model
+from .rules import (
+    analyze_text,
+    is_non_target_short,
+    is_strong_rule_invitation,
+    should_consult_model,
+)
 
 DEFAULT_AUTH_HOST = "https://openapi.seewo.com"
 TOKEN_PATH = "/api/v1/token/access"
@@ -642,6 +651,12 @@ class PlatformNlpAnalyzer:
         if decision.intent_types and is_non_target_short(segment.text):
             self.stats["post_filtered"] += 1
             return AnalysisDecision()
+        if (
+            not decision.intent_types
+            and rule_decision.action == ACTION_CANDIDATE
+            and is_strong_rule_invitation(segment.text)
+        ):
+            return self._apply_address_policy(segment, rule_decision, history)
         return self._apply_address_policy(segment, decision.to_analysis(), history)
 
     def _apply_address_policy(
@@ -658,9 +673,13 @@ class PlatformNlpAnalyzer:
             if item.segment_id != segment.segment_id
             and item.end_ms >= segment.start_ms - 30_000
             and item.start_ms <= segment.end_ms
+            and item.end_ms - item.start_ms <= MAX_ADDRESS_SEGMENT_MS
         ]
         intent_types = apply_individual_address_policy(
-            decision.intent_types, segment.text, history_texts
+            decision.intent_types,
+            segment.text,
+            trim_history_at_group(history_texts),
+            current_duration_ms=segment.end_ms - segment.start_ms,
         )
         if intent_types == decision.intent_types:
             return decision
@@ -688,7 +707,9 @@ class PlatformNlpAnalyzer:
     def _analyze(
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
     ) -> AnalysisDecision:
-        rule_decision = analyze_text(segment.text)
+        rule_decision = analyze_text(
+            segment.text, duration_ms=segment.end_ms - segment.start_ms
+        )
         if self.gate_version == "v1":
             consult = rule_decision.action == ACTION_CANDIDATE
         else:

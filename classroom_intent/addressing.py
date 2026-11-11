@@ -178,6 +178,9 @@ _NON_NAME_WORDS = {
 }
 _NON_NAME_SUFFIXES = ("老师",)
 _PERSON_SUFFIXES = ("同学", "先生", "女士")
+# 超过 30 秒的 ASR 片段通常混合讲解、提问、点名和课堂事务，
+# 不能因为其中出现一个人名就把整段判成“点名单个学生”。
+MAX_ADDRESS_SEGMENT_MS = 30_000
 _GROUP_MARKERS = (
     "大家",
     "同学们",
@@ -235,10 +238,46 @@ def mentions_individual_address(text: str) -> bool:
     return bool(_name_clauses(text))
 
 
+_TRAILING_NAME_PREFIX = ("好", "嗯", "啊", "哎", "来", "请", "个", "位")
+
+
+def mentions_trailing_individual(text: str) -> bool:
+    """文本末尾是否是“好/第二个 + 人名”这种 ASR 粘连的点名。
+
+    只用于历史继承：当前句自己的邀请类型仍走 ``mentions_individual_address``，
+    避免把普通名词误当成点名。
+    """
+    clauses = [item for item in _CLAUSE_SPLIT.split(text or "") if item.strip()]
+    if not clauses:
+        return False
+    clause = _clean_clause(clauses[-1])
+    for length in (4, 3, 2):
+        if len(clause) <= length:
+            continue
+        suffix = clause[-length:]
+        if not _is_person_name(suffix):
+            continue
+        prefix = clause[:-length]
+        if prefix and prefix[-1] in _TRAILING_NAME_PREFIX:
+            return True
+    return False
+
+
 def mentions_group_address(text: str) -> bool:
     """当前句是否明确面向全班；用于阻止把上一名学生的类型继承到全班问题。"""
     normalized = "".join((text or "").split())
     return any(marker in normalized for marker in _GROUP_MARKERS)
+
+
+def trim_history_at_group(texts: Sequence[str]) -> List[str]:
+    """群体指令会重置点名继承：教师转向全班后，旧名字不再代表当前回答者。"""
+    kept: List[str] = []
+    for text in texts:
+        if mentions_group_address(text):
+            kept = [text]
+        else:
+            kept.append(text)
+    return kept
 
 
 def is_individual_name_only(text: str) -> bool:
@@ -274,6 +313,7 @@ def apply_individual_address_policy(
     intent_types: Sequence[str],
     text: str,
     history_texts: Sequence[str] = (),
+    current_duration_ms: int | None = None,
 ) -> Tuple[str, ...]:
     """对已判定为作答邀请的类型应用 D-016 点名策略。
 
@@ -283,10 +323,16 @@ def apply_individual_address_policy(
     """
     if INTENT_ANSWER_UNSPECIFIED not in intent_types:
         return tuple(intent_types)
+    if current_duration_ms is not None and current_duration_ms > MAX_ADDRESS_SEGMENT_MS:
+        return tuple(intent_types)
     current_addressed = mentions_individual_address(text)
     addressed = current_addressed or (
         not mentions_group_address(text)
-        and any(mentions_individual_address(item) for item in history_texts)
+        and any(
+            mentions_individual_address(item)
+            or mentions_trailing_individual(item)
+            for item in history_texts
+        )
     )
     if not addressed:
         return tuple(intent_types)

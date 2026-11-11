@@ -64,8 +64,8 @@ class SkeletonPipelineTests(unittest.TestCase):
                 self.assertEqual(unspecified.end_ms, 22000)
 
                 stand = by_type["invite_stand_answer"]
-                self.assertEqual(stand.status, "closed_course_end")
-                self.assertEqual(stand.end_ms, 30000)
+                self.assertEqual(stand.status, "closed_completed")
+                self.assertEqual(stand.end_ms, 28000)
 
                 self.assertEqual(
                     [kind for kind, _payload in emitted].count("event_open"), 3

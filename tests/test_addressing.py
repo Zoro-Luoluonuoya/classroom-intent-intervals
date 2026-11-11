@@ -8,6 +8,8 @@ from classroom_intent.addressing import (
     apply_individual_address_policy,
     is_individual_name_only,
     mentions_individual_address,
+    mentions_trailing_individual,
+    trim_history_at_group,
 )
 from classroom_intent.fsm import EventStateMachine
 from classroom_intent.models import (
@@ -68,6 +70,28 @@ class AddressDetectionTests(unittest.TestCase):
         self.assertEqual(
             apply_individual_address_policy(
                 (INTENT_ANSWER_UNSPECIFIED,), "那你再来说说"
+            ),
+            (INTENT_ANSWER_UNSPECIFIED,),
+        )
+
+    def test_trailing_name_glued_after_filler_is_detected(self) -> None:
+        self.assertTrue(
+            mentions_trailing_individual("再相加好第二个夏天。")
+        )
+        for text in ("这个时候应该怎么写", "这个方法很好", "第二个问题"):
+            with self.subTest(text=text):
+                self.assertFalse(mentions_trailing_individual(text))
+
+    def test_group_instruction_resets_name_inheritance(self) -> None:
+        self.assertEqual(
+            trim_history_at_group(["嗯，魏云清。", "我们一起来说一下。"]),
+            ["我们一起来说一下。"],
+        )
+        self.assertEqual(
+            apply_individual_address_policy(
+                (INTENT_ANSWER_UNSPECIFIED,),
+                "这一题对不对？",
+                ("我们一起来说一下。",),
             ),
             (INTENT_ANSWER_UNSPECIFIED,),
         )

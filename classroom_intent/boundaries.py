@@ -27,7 +27,23 @@ _NEW_INTERACTION_CUES = (
 )
 
 
+_RELAY_CUES = (
+    "然后呢",
+    "接下来轮到",
+    "轮到谁",
+    "接着说",
+    "继续说",
+    "再接着说",
+)
+
+
 def starts_new_interaction(text: str) -> bool:
     normalized = "".join((text or "").split())
     return any(cue in normalized for cue in _NEW_INTERACTION_CUES)
+
+
+def continues_same_interaction(text: str) -> bool:
+    """教师把同一问题交给下一位学生继续回答，而不是开启新问题。"""
+    normalized = "".join((text or "").split())
+    return any(cue in normalized for cue in _RELAY_CUES)
 

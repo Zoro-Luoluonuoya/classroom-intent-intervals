@@ -206,6 +206,8 @@ class RunConfig:
     merge_gap_ms: int = 5_000
     no_response_timeout_ms: int = 30_000
     response_tail_ms: int = 5_000
+    relay_window_ms: int = 20_000
+    name_lead_ms: int = 5_000
     model_version: str = "fake-intent-v1"
     prompt_version: str = "fake-prompt-v1"
 
@@ -216,3 +218,7 @@ class RunConfig:
             raise ValueError("no_response_timeout_ms 必须为正数")
         if self.response_tail_ms < 0:
             raise ValueError("response_tail_ms 不能为负数")
+        if self.relay_window_ms <= 0:
+            raise ValueError("relay_window_ms 必须为正数")
+        if self.name_lead_ms < 0:
+            raise ValueError("name_lead_ms 不能为负数")

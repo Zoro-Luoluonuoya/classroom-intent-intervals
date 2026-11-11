@@ -11,7 +11,11 @@ from __future__ import annotations
 import re
 from typing import List, Sequence, Tuple
 
-from .addressing import apply_individual_address_policy
+from .addressing import (
+    MAX_ADDRESS_SEGMENT_MS,
+    apply_individual_address_policy,
+    trim_history_at_group,
+)
 from .models import (
     ACTION_CANDIDATE,
     ACTION_NONE,
@@ -40,6 +44,8 @@ _ANSWER = (
     "读一读",
     "读一下",
     "读读",
+    "怎么说",
+    "再说一遍",
     "认一认",
     "认一下",
     "试试",
@@ -52,6 +58,19 @@ _ANSWER = (
     "复述",
     "背一背",
     "背一下",
+)
+# “……说一下/讲一下”后没有“来”时，通常是教师要求学生复述；
+# “我们来说一下/用文字来说一下”是教师领讲，交给模型而不是规则硬判。
+_TELL_REQUEST = ("说一下", "讲一下", "解释一下", "复述一下")
+_TELL_LEADIN = (
+    "来说一下",
+    "来讲一下",
+    "来解释一下",
+    "来复述一下",
+    "一起说",
+    "一起来",
+    "我们来说",
+    "我们来讲",
 )
 _ADDRESS = ("请", "大家", "同学", "会的", "不会的", "你来", "谁来", "我们")
 _IMPERATIVE = ("请", "大家", "同学", "会的", "不会的", "我们来", "把", "来")
@@ -149,7 +168,7 @@ def _is_excluded(clause: str) -> bool:
     return _has_any(clause, _EXCLUDE)
 
 
-def analyze_text(text: str) -> AnalysisDecision:
+def analyze_text(text: str, duration_ms: int | None = None) -> AnalysisDecision:
     normalized = _normalize(text)
     if not normalized:
         return AnalysisDecision()
@@ -175,7 +194,10 @@ def analyze_text(text: str) -> AnalysisDecision:
             stand = True
         if has_hand or has_stand:
             continue
-        if not _has_any(clause, _ANSWER):
+        tell_request = _has_any(clause, _TELL_REQUEST) and not _has_any(
+            clause, _TELL_LEADIN
+        )
+        if not _has_any(clause, _ANSWER) and not tell_request:
             continue
         if _has_any(clause, _RHETORICAL) and not _has_any(clause, _RHETORICAL_INVITE):
             continue
@@ -190,7 +212,11 @@ def analyze_text(text: str) -> AnalysisDecision:
         types.append(INTENT_ANSWER_UNSPECIFIED)
     if not types:
         return AnalysisDecision(action=ACTION_NONE)
-    types = list(apply_individual_address_policy(types, text))
+    types = list(
+        apply_individual_address_policy(
+            types, text, current_duration_ms=duration_ms
+        )
+    )
     if hand or stand:
         confidence = 0.9
     elif INTENT_STAND_ANSWER in types:
@@ -211,16 +237,22 @@ class RuleIntentAnalyzer:
     def analyze(
         self, segment: TranscriptSegment, history: Sequence[TranscriptSegment]
     ) -> AnalysisDecision:
-        decision = analyze_text(segment.text)
+        decision = analyze_text(
+            segment.text, duration_ms=segment.end_ms - segment.start_ms
+        )
         history_texts = [
             item.text
             for item in history
             if item.segment_id != segment.segment_id
             and item.end_ms >= segment.start_ms - 30_000
             and item.start_ms <= segment.end_ms
+            and item.end_ms - item.start_ms <= MAX_ADDRESS_SEGMENT_MS
         ]
         intent_types = apply_individual_address_policy(
-            decision.intent_types, segment.text, history_texts
+            decision.intent_types,
+            segment.text,
+            trim_history_at_group(history_texts),
+            current_duration_ms=segment.end_ms - segment.start_ms,
         )
         if intent_types == decision.intent_types:
             return decision
@@ -261,6 +293,19 @@ def is_non_target_short(text: str, max_chars: int = 30) -> bool:
     if ("能" in normalized and "吗" in normalized) and "可以了吧" in normalized:
         return True
     return False
+
+
+_STRONG_RULE_CUES = (
+    "还可以怎么说",
+    "可以怎么说呢",
+    "你还可以怎么说",
+)
+
+
+def is_strong_rule_invitation(text: str) -> bool:
+    """规则已能确定、且不应被模型空结论否决的邀请句。"""
+    normalized = _normalize(text)
+    return any(cue in normalized for cue in _STRONG_RULE_CUES)
 
 
 def should_consult_model(text: str, version: str = "v3") -> bool:
