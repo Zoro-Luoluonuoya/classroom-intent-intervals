@@ -1,0 +1,433 @@
+{
+  "iou_threshold": 0.5,
+  "label_windows": 34,
+  "prediction_windows": 31,
+  "courses": 1,
+  "overall": {
+    "tp": 29,
+    "fp": 2,
+    "fn": 5,
+    "precision": 0.9355,
+    "recall": 0.8529
+  },
+  "by_intent_type": {
+    "invite_answer_unspecified": {
+      "tp": 17,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.9444,
+      "recall": 0.8947
+    },
+    "invite_stand_answer": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.9231,
+      "recall": 0.8
+    }
+  },
+  "boundary_error_ms": {
+    "matched": 29,
+    "start_error_ms": {
+      "median": 0,
+      "p95": 10040.0,
+      "max": 12220
+    },
+    "end_error_ms": {
+      "median": 2900,
+      "p95": 15180.0,
+      "max": 16700
+    }
+  },
+  "fp": [
+    {
+      "event_id": "evt_a9913690d08bf046",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1333800,
+      "end_ms": 1406700,
+      "status": "closed_no_response",
+      "text": ""
+    },
+    {
+      "event_id": "evt_b826c04f6145b93e",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 236780,
+      "end_ms": 271820,
+      "status": "closed_superseded",
+      "text": ""
+    }
+  ],
+  "fn": [
+    {
+      "event_id": "heldout:3",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1333800,
+      "end_ms": 1346200,
+      "status": "集体回答",
+      "text": "我觉得这样问出来呢，我觉得我们现在就是要运用乘法分配律啊，这一题有没有运用？"
+    },
+    {
+      "event_id": "heldout:7",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1359000,
+      "end_ms": 1370400,
+      "status": "候选外漏检：位于22:21.2–23:21.7长片段内，模型整段判none；教师提问、学生集体回答",
+      "text": "这个相不相等相等相等相等吗？相粉105个，265-5个265，是不是105个减5个再乘265？所以这个也运用了最后一个，这个运用了成本分配率吗？没有没有运用了什么一结合对运用了乘法交换律和结合律。接下来请你拿出单行本，妈呀，我的课代表啊，真的是呀，去呀，黄金文，黄伟武，我再提醒你们一次，早上我坐在这改作业，这个改完了，你就要发下去。我如果拿到办公室去改了，你就去我办公室拿了，在上课之前就发下去，我们把。"
+    },
+    {
+      "event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0006",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 254840,
+      "end_ms": 275900,
+      "status": "closed_completed",
+      "text": "25×2+25×4，好，朱雨辰，请问你25×2算的是什么？"
+    },
+    {
+      "event_id": "heldout:1",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 1206600,
+      "end_ms": 1287200,
+      "status": "集体回答后点名单个学生回答；按D-016点名默认站立",
+      "text": "这种你就要想到他接近整法好，第三题，这个有没有运营成长的规律？ ｜ 有没有有没有有，当然有一个数乘两个数的和，是不是就等于一个数分别乘这两个数再相加对的最后一题有没有运用？没有没有，这运用的是什么？结合律乘法结合律对了，好，还有。 ｜ 单耳光来看一下，第一组算式，哪些算式它的结果相等。第一个等25×200，再加4，为什么相等？反正就是想把这个考试本来就是相等，为什么会付雨辰，你说。"
+    },
+    {
+      "event_id": "heldout:2",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 1287300,
+      "end_ms": 1317100,
+      "status": "集体回答后点名单个学生回答；按D-016点名默认站立",
+      "text": "可是两个我是我对呀，就是什么分辨率，200个25+4个25，所以第一组是相等的，第二组相等吗？标准相等吗？他运用的成本分配率没有有有在哪里呀？这这个210，可是这里是两百啊。"
+    }
+  ],
+  "matches": [
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0013",
+      "prediction_event_id": "evt_be09a3a8f171d9f7",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 1.0,
+      "label_start_ms": 559380,
+      "label_end_ms": 608000,
+      "prediction_start_ms": 559380,
+      "prediction_end_ms": 608000
+    },
+    {
+      "label_event_id": "final:1",
+      "prediction_event_id": "evt_04d6246622c62422",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 1.0,
+      "label_start_ms": 1900980,
+      "label_end_ms": 1948140,
+      "prediction_start_ms": 1900980,
+      "prediction_end_ms": 1948140
+    },
+    {
+      "label_event_id": "final:2",
+      "prediction_event_id": "evt_d7147da25d5fb84c",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 1.0,
+      "label_start_ms": 1948140,
+      "label_end_ms": 1989480,
+      "prediction_start_ms": 1948140,
+      "prediction_end_ms": 1989480
+    },
+    {
+      "label_event_id": "final:3",
+      "prediction_event_id": "evt_9b04751e9abe0e8f",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 1.0,
+      "label_start_ms": 1995980,
+      "label_end_ms": 2012120,
+      "prediction_start_ms": 1995980,
+      "prediction_end_ms": 2012120
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0002",
+      "prediction_event_id": "evt_5839e79591636e12",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.9997,
+      "label_start_ms": 93280,
+      "label_end_ms": 153600,
+      "prediction_start_ms": 93280,
+      "prediction_end_ms": 153580
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0022",
+      "prediction_event_id": "evt_34af3840f32da4f6",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.9987,
+      "label_start_ms": 1012340,
+      "label_end_ms": 1042400,
+      "prediction_start_ms": 1012340,
+      "prediction_end_ms": 1042440
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0003",
+      "prediction_event_id": "evt_f51b447b4ea4976d",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.9986,
+      "label_start_ms": 153600,
+      "label_end_ms": 168340,
+      "prediction_start_ms": 153580,
+      "prediction_end_ms": 168340
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0001",
+      "prediction_event_id": "evt_8ab40b315bd659ca",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.9913,
+      "label_start_ms": 34120,
+      "label_end_ms": 52500,
+      "prediction_start_ms": 34120,
+      "prediction_end_ms": 52340
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0023",
+      "prediction_event_id": "evt_428c41da3ff3c40f",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.9725,
+      "label_start_ms": 1042400,
+      "label_end_ms": 1067900,
+      "prediction_start_ms": 1042440,
+      "prediction_end_ms": 1068580
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0021",
+      "prediction_event_id": "evt_6bebd5ae3505dec0",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.9251,
+      "label_start_ms": 926320,
+      "label_end_ms": 998700,
+      "prediction_start_ms": 926320,
+      "prediction_end_ms": 993280
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0008",
+      "prediction_event_id": "evt_6fe5283cad517755",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.8907,
+      "label_start_ms": 304660,
+      "label_end_ms": 328300,
+      "prediction_start_ms": 304660,
+      "prediction_end_ms": 331200
+    },
+    {
+      "label_event_id": "heldout:1",
+      "prediction_event_id": "evt_b9c1cdf3970ed316",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.8777,
+      "label_start_ms": 1206600,
+      "label_end_ms": 1287200,
+      "prediction_start_ms": 1206600,
+      "prediction_end_ms": 1277340
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0019",
+      "prediction_event_id": "evt_9e5357bd42cc623c",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.8646,
+      "label_start_ms": 849580,
+      "label_end_ms": 859800,
+      "prediction_start_ms": 849580,
+      "prediction_end_ms": 861400
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0024",
+      "prediction_event_id": "evt_f71cad2a73b36778",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.7984,
+      "label_start_ms": 1109040,
+      "label_end_ms": 1177600,
+      "prediction_start_ms": 1121260,
+      "prediction_end_ms": 1176000
+    },
+    {
+      "label_event_id": "heldout:2",
+      "prediction_event_id": "evt_4577a649b905228d",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.5832,
+      "label_start_ms": 1287300,
+      "label_end_ms": 1317100,
+      "prediction_start_ms": 1282700,
+      "prediction_end_ms": 1333800
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0017",
+      "prediction_event_id": "evt_dfc59f6d81aa3432",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.5715,
+      "label_start_ms": 776400,
+      "label_end_ms": 803100,
+      "prediction_start_ms": 786080,
+      "prediction_end_ms": 806180
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0012",
+      "prediction_event_id": "evt_2e26751853319c72",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_answer_unspecified",
+      "iou": 0.5367,
+      "label_start_ms": 489600,
+      "label_end_ms": 520900,
+      "prediction_start_ms": 496420,
+      "prediction_end_ms": 513220
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0004",
+      "prediction_event_id": "evt_e2b41cfe02a53a74",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.9585,
+      "label_start_ms": 199180,
+      "label_end_ms": 212200,
+      "prediction_start_ms": 199180,
+      "prediction_end_ms": 211660
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0003b",
+      "prediction_event_id": "evt_6500ca066eb0ee9f",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.858,
+      "label_start_ms": 168340,
+      "label_end_ms": 194800,
+      "prediction_start_ms": 168340,
+      "prediction_end_ms": 199180
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0014",
+      "prediction_event_id": "evt_62ba99684f4fc0ae",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.8513,
+      "label_start_ms": 667080,
+      "label_end_ms": 695600,
+      "prediction_start_ms": 667080,
+      "prediction_end_ms": 700580
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0020",
+      "prediction_event_id": "evt_ae8210d2992e8b53",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.7364,
+      "label_start_ms": 867500,
+      "label_end_ms": 911500,
+      "prediction_start_ms": 867500,
+      "prediction_end_ms": 899900
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0018",
+      "prediction_event_id": "evt_26af87b10ee1267d",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.734,
+      "label_start_ms": 816760,
+      "label_end_ms": 822500,
+      "prediction_start_ms": 816760,
+      "prediction_end_ms": 824580
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0007",
+      "prediction_event_id": "evt_8d67a0afaf81daf7",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.6951,
+      "label_start_ms": 275900,
+      "label_end_ms": 289200,
+      "prediction_start_ms": 271820,
+      "prediction_end_ms": 287980
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0009",
+      "prediction_event_id": "evt_ea7d6e65d9e2dd9f",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.686,
+      "label_start_ms": 331200,
+      "label_end_ms": 348400,
+      "prediction_start_ms": 331200,
+      "prediction_end_ms": 343000
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0011",
+      "prediction_event_id": "evt_d4d4685a623fc83d",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.6755,
+      "label_start_ms": 457500,
+      "label_end_ms": 489600,
+      "prediction_start_ms": 448898,
+      "prediction_end_ms": 496420
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0010",
+      "prediction_event_id": "evt_8eeed4e1c816921b",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.6382,
+      "label_start_ms": 349440,
+      "label_end_ms": 391400,
+      "prediction_start_ms": 349440,
+      "prediction_end_ms": 376220
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0015",
+      "prediction_event_id": "evt_59918ebf16c3c107",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.5205,
+      "label_start_ms": 700580,
+      "label_end_ms": 733200,
+      "prediction_start_ms": 710620,
+      "prediction_end_ms": 727600
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0016",
+      "prediction_event_id": "evt_0c5a9d59db9ea092",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.5111,
+      "label_start_ms": 765800,
+      "label_end_ms": 770400,
+      "prediction_start_ms": 765760,
+      "prediction_end_ms": 774760
+    },
+    {
+      "label_event_id": "label:e09248d0663b4773a3c2c24a599dfe7c:0005",
+      "prediction_event_id": "evt_311a9be842d28c9c",
+      "course_id": "e09248d0663b4773a3c2c24a599dfe7c",
+      "intent_type": "invite_stand_answer",
+      "iou": 0.5105,
+      "label_start_ms": 220900,
+      "label_end_ms": 228500,
+      "prediction_start_ms": 220900,
+      "prediction_end_ms": 224780
+    }
+  ],
+  "labels": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/labels/017_doubao_labels_all.jsonl",
+  "events": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/replay/017_full_doubao_lite_cold2_20261111/fsm/e09248d0663b4773a3c2c24a599dfe7c/events.jsonl",
+  "warnings": []
+}

@@ -1,0 +1,31 @@
+{
+  "course": "017",
+  "model": "doubao-seed-2-0-lite-260428",
+  "audio_ms": 2032832,
+  "segments": 152,
+  "gated": 74,
+  "candidates": 46,
+  "fsm_event_count": 31,
+  "nlp_stats": {
+    "calls": 105,
+    "cache_hits": 0,
+    "cache_misses": 105,
+    "latch_hits": 0,
+    "throttled": 0,
+    "rule_passthrough": 78,
+    "gate_hits": 74,
+    "post_filtered": 4,
+    "addressee_mapped": 20,
+    "refine_calls": 31,
+    "refine_hits": 15,
+    "degraded": 0,
+    "input_tokens": 82140,
+    "output_tokens": 5048,
+    "cached_input_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost_cny": 0.05396544,
+    "total_latency_ms": 263231,
+    "max_latency_ms": 4610
+  },
+  "wall_ms": 263795
+}

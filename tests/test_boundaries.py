@@ -40,6 +40,7 @@ class NewQuestionRoundTests(unittest.TestCase):
             "一共有多少个人去抬水浇树？25个组嘛。",
             "什么是乘法分配律？",
             "哪些算式是正确的？",
+            "后面再乘4，这跟刚刚有什么区别啊？",
         ):
             with self.subTest(text=text):
                 self.assertTrue(starts_new_question_round(text))

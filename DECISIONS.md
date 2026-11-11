@@ -282,3 +282,18 @@
 - **作废条件**：出现"10 秒不够用、且用户明确要求重试"的场景；或误码率高于 5% 需要重试兜底。
 - **依据**：spec 第 3 节；实测 95 分位响应 2.3 秒；用户原话"宁可报错也别等"。
 ```
+
+---
+
+## D-024 问答模型切到豆包网关，关闭 reasoning 并按网关单价计费（2026-11-11 实测后拍板）
+
+- **结论**：
+  1. 主通道改为 OpenAI 兼容 `POST https://narrows-gateway.test.seewo.com/v1/chat/completions`，模型 `doubao-seed-2-0-lite-260428`，Bearer API key 鉴权；原平台 NLP 通道保留为可切换实现，不删除。
+  2. 请求固定 `reasoning_effort=none`。豆包默认开启 reasoning 时单句可达约 12 秒、602 completion tokens；关闭后 reasoning token 为 0，实测 1–4 秒。
+  3. 响应正文取 `choices[0].message.content`，不取 `reasoning_content`；token 取 `usage.prompt_tokens` / `completion_tokens`，缓存命中取 `prompt_tokens_details.cached_tokens`。
+  4. 费用公式：`非缓存输入 × 0.48 + 缓存输入 × 0.12 + 输出 × 2.88`，单位元/百万 token；阈值按单次请求判断，单次输入 518–845 token，全部按基础价。
+  5. Prompt 保留 `nlp-intent-v3`；二遍召回使用 `refine-v2`，缓存键带 `refine-v2:<model>`，避免旧 Prompt 结论复用。
+- **适用范围**：所有课程的问答与互动意图分析；ASR 链路、事件模型和人工标注不受影响。
+- **效果**：017 全课事件级 TP 29 / FP 2 / FN 5，P 93.55% / R 85.29%；分段 0–1200 s 96.0%/96.0%，1200–1800 s 66.7%/33.3%，1800–2032 s 100%/100%。两轮实验累计 130 次调用、94,178 输入 token、6,251 输出 token、0.06320832 元；最终配置冷启动账单独测。
+- **作废条件**：网关模型下线或价格调整；关闭 reasoning 后出现召回显著下降；豆包在新增课程上的 Precision 低于 90% 或 Recall 低于 85%；验收要求改用其他模型或要求平台账单口径时，重新审议。
+- **依据**：`docs/实验记录-豆包模型-017-2026-11-11.md`；`docs/模型切换影响清单-豆包-2026-11-11.md`；`data/replay/017_full_doubao_lite_final5/`；`data/replay/017_full_doubao_lite/`；`data/replay/017_full_doubao_lite_refine2/`；单测 `tests/test_nlp.py`、`tests/test_postfilter.py`、`tests/test_boundaries.py`。

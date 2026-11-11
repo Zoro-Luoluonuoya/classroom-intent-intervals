@@ -119,8 +119,12 @@ def starts_new_question_round(text: str) -> bool:
         return False
     if first.startswith(_CONTINUATION_PREFIXES):
         return False
+    if first[:1].isdigit():
+        return False
     if any(cue in first for cue in _SAME_TASK_REFERENCES):
         return False
+    if "有什么区别" in first:
+        return True
     head = first[:8]
     return any(word in head for word in _QUESTION_ROUND_WORDS)
 

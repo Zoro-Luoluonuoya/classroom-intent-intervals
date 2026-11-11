@@ -14,7 +14,7 @@ from .boundaries import (
     starts_new_question_round,
 )
 from .closings import closing_cue_position, is_course_closing
-from .postfilter import is_task_instruction
+from .postfilter import is_content_check_question, is_task_instruction
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
@@ -260,6 +260,12 @@ class EventStateMachine:
             starts_new_round = starts_new_interaction(
                 segment.text
             ) or starts_new_question_round(segment.text)
+            if (
+                not starts_new_round
+                and active.last_evidence_end_ms - active.start_ms >= 30_000
+                and is_content_check_question(segment.text)
+            ):
+                starts_new_round = True
             if (within_merge_window or relay) and not starts_new_round:
                 return self._merge_event(active, segment, decision)
             self.close_active(

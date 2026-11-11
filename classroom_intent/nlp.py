@@ -44,8 +44,13 @@ from .rules import (
 
 DEFAULT_AUTH_HOST = "https://openapi.seewo.com"
 TOKEN_PATH = "/api/v1/token/access"
+DEFAULT_PROVIDER = "platform"
 DEFAULT_MODEL = "OPENAI_GPT_35"
 DEFAULT_FALLBACK_MODEL = "OPENAI_GPT_4"
+DEFAULT_GATEWAY_MODEL = "doubao-seed-2-0-lite-260428"
+DEFAULT_INPUT_PRICE_PER_MTOK = 0.48
+DEFAULT_OUTPUT_PRICE_PER_MTOK = 2.88
+DEFAULT_CACHE_READ_PRICE_PER_MTOK = 0.12
 DEFAULT_PROMPT_VERSION = "nlp-intent-v3"
 DEFAULT_WINDOW_MS = 20_000
 DEFAULT_MAX_TOKENS = 300
@@ -111,24 +116,25 @@ PROMPT_BY_VERSION = {
     "nlp-intent-v4": SYSTEM_PROMPT_V4,
 }
 
-REFINE_PROMPT = """你是二遍判定器。输入仍是课堂 ASR 时间窗口，请只判断最后一个片段（target）中教师是否在等待学生回答。
+REFINE_PROMPT = """你是二遍判定器。输入仍是课堂 ASR 时间窗口，请判断最后一个片段（target）中教师是否发起并保留了面向学生的作答机会。ASR 会把教师和学生的话混在同一段里，不能只因为后文出现解释、答案、纪律或任务安排就否定前面的互动。
 
 判为 yes（任一即可）：
 1. 有点名、“你/大家/同学/谁来/请”等明确作答对象；
-2. 问题需要学生补全，如“什么/怎么/为什么/多少/哪/哪些/谁/对不对/有没有”；
+2. 有需要学生补全的问题，如“什么/怎么/为什么/多少/哪/哪些/谁/对不对/有没有/可以吗”；
 3. 教师明确要求学生说、读、写、算、回答、判断。
-4. 片段开头教师提问，后面出现学生回答或齐答，仍算 yes。
+4. 教师问题后出现学生短答、齐答或复述，如“对/是的/有/没有/300/可以”等；即使只是很短一句，也算学生已回应；
+5. 长片段中至少有一次“教师提问 + 学生回应”，后文即使转入纪律、作业或下一题，仍判 yes。
 
 判为 no：
-- 教师提问后立刻自己给出答案、继续演算或解释；
-- 齐读、齐说、复述定义、全班朗读；
-- 没有作答对象的仪式性确认，如“能口算出来了吗？可以了吧？”；
-- 纪律管理、设备/上厕所/问候/拿物品/调座位。
+- 教师提问后没有任何学生回应，紧接着由教师自己解释、演算或给出答案；
+- 整段只有齐读、齐说、复述定义、全班朗读；
+- 只有仪式性确认且没有作答对象或学生回应；
+- 整段只有纪律管理、设备/上厕所/问候/拿物品/调座位、任务布置。
 
 只输出 JSON，不要 Markdown：
 {"intent_types": ["invite_answer_unspecified"], "confidence": 0.8, "reason": "简短依据"}
 或
-{"intent_types": [], "confidence": 0.0, "reason": "自问自答/齐说/仪式性确认"}"""
+{"intent_types": [], "confidence": 0.0, "reason": "无学生回应/纯事务"}"""
 
 
 
@@ -169,6 +175,24 @@ class NlpUsage:
     input_tokens: int = 0
     output_tokens: int = 0
     total_tokens: int = 0
+    cached_input_tokens: int = 0
+    reasoning_tokens: int = 0
+
+
+def estimate_nlp_cost(
+    usage: NlpUsage,
+    input_price_per_mtok: float,
+    output_price_per_mtok: float,
+    cache_read_price_per_mtok: float,
+) -> float:
+    """按网关公开单价折算一次调用费用；缓存命中输入单独计价。"""
+    cached = max(0, min(usage.input_tokens, usage.cached_input_tokens))
+    uncached = max(0, usage.input_tokens - cached)
+    return (
+        uncached * input_price_per_mtok
+        + cached * cache_read_price_per_mtok
+        + usage.output_tokens * output_price_per_mtok
+    ) / 1_000_000.0
 
 
 @dataclass
@@ -269,6 +293,30 @@ def _http_post(url: str, headers: Mapping[str, str], body: bytes, timeout: float
         raise NlpError(f"HTTP {exc.code}: {detail[:300]}") from exc
 
 
+def _usage_from_raw(usage_raw: Mapping[str, object]) -> NlpUsage:
+    prompt_details = usage_raw.get("prompt_tokens_details") or {}
+    completion_details = usage_raw.get("completion_tokens_details") or {}
+    if not isinstance(prompt_details, Mapping):
+        prompt_details = {}
+    if not isinstance(completion_details, Mapping):
+        completion_details = {}
+    input_tokens = int(usage_raw.get("input") or usage_raw.get("prompt_tokens") or 0)
+    output_tokens = int(
+        usage_raw.get("output") or usage_raw.get("completion_tokens") or 0
+    )
+    return NlpUsage(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        total_tokens=int(usage_raw.get("total") or usage_raw.get("total_tokens") or 0),
+        cached_input_tokens=int(
+            prompt_details.get("cached_tokens")
+            or usage_raw.get("cached_input_tokens")
+            or 0
+        ),
+        reasoning_tokens=int(completion_details.get("reasoning_tokens") or 0),
+    )
+
+
 class PlatformNlpClient:
     """POST /api/v1/nlp/chat/completion，解析 choices[0].message.content。"""
 
@@ -329,14 +377,68 @@ class PlatformNlpClient:
         content = ((choices[0] or {}).get("message") or {}).get("content") or ""
         parsed = parse_decision_payload(content)
         usage_raw = data.get("usage") or {}
-        usage = NlpUsage(
-            input_tokens=int(usage_raw.get("input") or usage_raw.get("prompt_tokens") or 0),
-            output_tokens=int(
-                usage_raw.get("output") or usage_raw.get("completion_tokens") or 0
-            ),
-            total_tokens=int(usage_raw.get("total") or usage_raw.get("total_tokens") or 0),
-        )
+        usage = _usage_from_raw(usage_raw)
         return parsed, usage
+
+
+class OpenAICompatibleNlpClient:
+    """OpenAI 兼容网关客户端：Bearer API key + /v1/chat/completions。"""
+
+    def __init__(
+        self,
+        base_url: str,
+        api_key: str,
+        timeout: float = 30.0,
+        reasoning_effort: str = "",
+        post: Optional[Callable[[str, Mapping[str, str], bytes, float], bytes]] = None,
+    ) -> None:
+        if not api_key:
+            raise NlpAuthError("SEEWO_LLM_API_KEY 未配置")
+        self.base_url = base_url
+        self.api_key = api_key
+        self.timeout = timeout
+        self.reasoning_effort = reasoning_effort.strip()
+        self._post = post or _http_post
+
+    def complete(
+        self,
+        model: str,
+        messages: Sequence[Mapping[str, str]],
+        max_tokens: int = DEFAULT_MAX_TOKENS,
+        res_size: int = 1,
+    ) -> Tuple[dict, NlpUsage]:
+        body_obj: Dict[str, object] = {
+            "model": model,
+            "messages": list(messages),
+            "temperature": 0,
+            "max_tokens": max_tokens,
+        }
+        if self.reasoning_effort:
+            body_obj["reasoning_effort"] = self.reasoning_effort
+        body = json.dumps(body_obj, ensure_ascii=False).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        raw = self._post(self.base_url, headers, body, self.timeout)
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            raise NlpParseError(f"NLP 响应不是 JSON：{raw[:200]!r}") from exc
+        if not isinstance(payload, dict):
+            raise NlpParseError("NLP 响应必须是 JSON 对象")
+        if payload.get("error"):
+            error = payload.get("error")
+            raise NlpError(f"NLP 调用失败：{json.dumps(error, ensure_ascii=False)[:400]}")
+        choices = payload.get("choices") or []
+        if not choices:
+            raise NlpParseError("NLP 响应缺少 choices")
+        content = ((choices[0] or {}).get("message") or {}).get("content") or ""
+        parsed = parse_decision_payload(content)
+        usage_raw = payload.get("usage") or {}
+        if not isinstance(usage_raw, Mapping):
+            usage_raw = {}
+        return parsed, _usage_from_raw(usage_raw)
 
 
 def parse_decision_payload(content: str) -> dict:
@@ -468,13 +570,17 @@ class PlatformNlpAnalyzer:
 
     def __init__(
         self,
-        client: PlatformNlpClient,
+        client,
         cache: NlpCache,
         model: str = DEFAULT_MODEL,
         fallback_model: str = DEFAULT_FALLBACK_MODEL,
+        provider: str = DEFAULT_PROVIDER,
         prompt_version: str = DEFAULT_PROMPT_VERSION,
         window_ms: int = DEFAULT_WINDOW_MS,
         max_tokens: int = DEFAULT_MAX_TOKENS,
+        input_price_per_mtok: float = DEFAULT_INPUT_PRICE_PER_MTOK,
+        output_price_per_mtok: float = DEFAULT_OUTPUT_PRICE_PER_MTOK,
+        cache_read_price_per_mtok: float = DEFAULT_CACHE_READ_PRICE_PER_MTOK,
         gate_version: str = "v3",
         refine_empty: bool = True,
         clock: Callable[[], float] = time.time,
@@ -483,10 +589,14 @@ class PlatformNlpAnalyzer:
         self.cache = cache
         self.model = model
         self.fallback_model = fallback_model
+        self.provider = provider
         self.prompt_version = prompt_version
         self.system_prompt = PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)
         self.window_ms = window_ms
         self.max_tokens = max_tokens
+        self.input_price_per_mtok = input_price_per_mtok
+        self.output_price_per_mtok = output_price_per_mtok
+        self.cache_read_price_per_mtok = cache_read_price_per_mtok
         if gate_version not in ("v1", "v2", "v3"):
             raise ValueError("gate_version 只支持 v1、v2 或 v3")
         self.gate_version = gate_version
@@ -510,6 +620,9 @@ class PlatformNlpAnalyzer:
             "degraded": 0,
             "input_tokens": 0,
             "output_tokens": 0,
+            "cached_input_tokens": 0,
+            "reasoning_tokens": 0,
+            "cost_cny": 0.0,
             "total_latency_ms": 0,
             "max_latency_ms": 0,
         }
@@ -522,33 +635,64 @@ class PlatformNlpAnalyzer:
         base_url = str(env.get("SEEWO_LLM_BASE_URL", "")).strip()
         if not base_url:
             raise NlpError("SEEWO_LLM_BASE_URL 未配置")
-        auth = PlatformAuth(
-            app_id=app_id,
-            app_secret=app_secret,
-            auth_host=str(env.get("SEEWO_AUTH_HOST", "")).strip() or DEFAULT_AUTH_HOST,
-            user_id=user_id,
-            timeout=float(env.get("SEEWO_LLM_AUTH_TIMEOUT_S", "15") or 15),
-        )
-        client = PlatformNlpClient(
-            base_url=base_url,
-            auth=auth,
-            app_id=app_id,
-            user_id=user_id,
-            timeout=float(env.get("SEEWO_LLM_TIMEOUT_S", "30") or 30),
-        )
+        provider = str(env.get("SEEWO_LLM_PROVIDER", "")).strip().lower()
+        api_key = str(env.get("SEEWO_LLM_API_KEY", "")).strip()
+        if not provider:
+            provider = "openai_compatible" if api_key else DEFAULT_PROVIDER
+        timeout = float(env.get("SEEWO_LLM_TIMEOUT_S", "30") or 30)
+        if provider in ("gateway", "openai", "openai_compatible"):
+            provider = "openai_compatible"
+            client = OpenAICompatibleNlpClient(
+                base_url=base_url,
+                api_key=api_key,
+                timeout=timeout,
+                reasoning_effort=str(
+                    env.get("SEEWO_LLM_REASONING_EFFORT", "none") or ""
+                ).strip(),
+            )
+        elif provider == "platform":
+            auth = PlatformAuth(
+                app_id=app_id,
+                app_secret=app_secret,
+                auth_host=str(env.get("SEEWO_AUTH_HOST", "")).strip()
+                or DEFAULT_AUTH_HOST,
+                user_id=user_id,
+                timeout=float(env.get("SEEWO_LLM_AUTH_TIMEOUT_S", "15") or 15),
+            )
+            client = PlatformNlpClient(
+                base_url=base_url,
+                auth=auth,
+                app_id=app_id,
+                user_id=user_id,
+                timeout=timeout,
+            )
+        else:
+            raise NlpError(f"不支持的 SEEWO_LLM_PROVIDER：{provider}")
         cache_path = Path(
             str(env.get("SEEWO_LLM_CACHE_PATH", "")).strip()
             or Path(__file__).resolve().parent.parent / "data/cache/nlp_cache.sqlite3"
         )
         cache = NlpCache(cache_path)
+        model = (
+            str(env.get("SEEWO_LLM_MODEL", "")).strip()
+            or (
+                DEFAULT_GATEWAY_MODEL
+                if provider == "openai_compatible"
+                else DEFAULT_MODEL
+            )
+        )
+        if "SEEWO_LLM_FALLBACK_MODEL" in env:
+            fallback_model = str(env.get("SEEWO_LLM_FALLBACK_MODEL", "")).strip()
+        else:
+            fallback_model = (
+                "" if provider == "openai_compatible" else DEFAULT_FALLBACK_MODEL
+            )
         return cls(
             client=client,
             cache=cache,
-            model=str(env.get("SEEWO_LLM_MODEL", "")).strip() or DEFAULT_MODEL,
-            fallback_model=(
-                str(env.get("SEEWO_LLM_FALLBACK_MODEL", "")).strip()
-                or DEFAULT_FALLBACK_MODEL
-            ),
+            model=model,
+            fallback_model=fallback_model,
+            provider=provider,
             prompt_version=(
                 str(env.get("SEEWO_LLM_PROMPT_VERSION", "")).strip()
                 or DEFAULT_PROMPT_VERSION
@@ -556,6 +700,18 @@ class PlatformNlpAnalyzer:
             window_ms=int(env.get("SEEWO_LLM_WINDOW_MS", "") or DEFAULT_WINDOW_MS),
             max_tokens=int(
                 env.get("SEEWO_LLM_MAX_TOKENS", "") or DEFAULT_MAX_TOKENS
+            ),
+            input_price_per_mtok=float(
+                env.get("SEEWO_LLM_INPUT_PRICE_PER_MTOK", "")
+                or DEFAULT_INPUT_PRICE_PER_MTOK
+            ),
+            output_price_per_mtok=float(
+                env.get("SEEWO_LLM_OUTPUT_PRICE_PER_MTOK", "")
+                or DEFAULT_OUTPUT_PRICE_PER_MTOK
+            ),
+            cache_read_price_per_mtok=float(
+                env.get("SEEWO_LLM_CACHE_READ_PRICE_PER_MTOK", "")
+                or DEFAULT_CACHE_READ_PRICE_PER_MTOK
             ),
             gate_version=(
                 str(env.get("SEEWO_LLM_GATE_VERSION", "")).strip() or "v3"
@@ -576,7 +732,7 @@ class PlatformNlpAnalyzer:
 
     def _refine(self, segment: TranscriptSegment, window: List[dict]):
         self.stats["refine_calls"] += 1
-        key = self._cache_key(f"refine-v1:{self.model}", window)
+        key = self._cache_key(f"refine-v2:{self.model}", window)
         cached = self.cache.get(key)
         if cached is not None:
             self.stats["cache_hits"] += 1
@@ -637,6 +793,14 @@ class PlatformNlpAnalyzer:
                 )
                 self.stats["input_tokens"] += usage.input_tokens
                 self.stats["output_tokens"] += usage.output_tokens
+                self.stats["cached_input_tokens"] += usage.cached_input_tokens
+                self.stats["reasoning_tokens"] += usage.reasoning_tokens
+                self.stats["cost_cny"] += estimate_nlp_cost(
+                    usage,
+                    self.input_price_per_mtok,
+                    self.output_price_per_mtok,
+                    self.cache_read_price_per_mtok,
+                )
                 return payload, usage, model
             except Exception as exc:  # 主模型失败才试 fallback
                 last_error = exc

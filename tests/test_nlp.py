@@ -13,12 +13,15 @@ from classroom_intent.models import (
 )
 from classroom_intent.nlp import (
     NlpCache,
+    NlpAuthError,
     NlpParseError,
     NlpUsage,
+    OpenAICompatibleNlpClient,
     PlatformAuth,
     PlatformNlpAnalyzer,
     PlatformNlpClient,
     decision_from_payload,
+    estimate_nlp_cost,
     parse_decision_payload,
     strip_json_fence,
 )
@@ -114,6 +117,86 @@ class ClientTests(unittest.TestCase):
     def test_invalid_json_raises(self) -> None:
         with self.assertRaises(NlpParseError):
             parse_decision_payload("not json")
+
+
+class OpenAICompatibleClientTests(unittest.TestCase):
+    def test_sends_bearer_key_and_parses_gateway_usage(self) -> None:
+        captured = {}
+
+        def post(url, headers, body, timeout):
+            captured.update({"url": url, "headers": headers, "body": json.loads(body)})
+            return json.dumps(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": '{"intent_types":[],"confidence":0,"reason":"讲解"}'
+                            }
+                        }
+                    ],
+                    "usage": {
+                        "prompt_tokens": 120,
+                        "completion_tokens": 20,
+                        "total_tokens": 140,
+                        "prompt_tokens_details": {"cached_tokens": 40},
+                        "completion_tokens_details": {"reasoning_tokens": 0},
+                    },
+                },
+                ensure_ascii=False,
+            ).encode()
+
+        client = OpenAICompatibleNlpClient(
+            base_url="https://gateway/v1/chat/completions",
+            api_key="secret",
+            reasoning_effort="none",
+            post=post,
+        )
+        payload, usage = client.complete(
+            "doubao-seed-2-0-lite-260428", [{"role": "user", "content": "x"}]
+        )
+        self.assertEqual(payload["intent_types"], [])
+        self.assertEqual(captured["headers"]["Authorization"], "Bearer secret")
+        self.assertEqual(captured["body"]["reasoning_effort"], "none")
+        self.assertNotIn("x-open-accessToken", captured["headers"])
+        self.assertEqual(usage.input_tokens, 120)
+        self.assertEqual(usage.output_tokens, 20)
+        self.assertEqual(usage.cached_input_tokens, 40)
+        self.assertEqual(usage.reasoning_tokens, 0)
+
+    def test_missing_api_key_is_rejected(self) -> None:
+        with self.assertRaises(NlpAuthError):
+            OpenAICompatibleNlpClient("https://gateway", "")
+
+    def test_cost_uses_cached_input_price(self) -> None:
+        usage = NlpUsage(
+            input_tokens=1_000_000,
+            output_tokens=1_000_000,
+            cached_input_tokens=250_000,
+        )
+        self.assertAlmostEqual(
+            estimate_nlp_cost(usage, 0.48, 2.88, 0.12), 3.27, places=8
+        )
+
+    def test_from_env_builds_gateway_client_without_platform_credentials(self) -> None:
+        root = tempfile.mkdtemp()
+        analyzer = PlatformNlpAnalyzer.from_env(
+            {
+                "SEEWO_LLM_PROVIDER": "openai_compatible",
+                "SEEWO_LLM_BASE_URL": "https://gateway/v1/chat/completions",
+                "SEEWO_LLM_API_KEY": "secret",
+                "SEEWO_LLM_MODEL": "doubao-seed-2-0-lite-260428",
+                "SEEWO_LLM_FALLBACK_MODEL": "",
+                "SEEWO_LLM_CACHE_PATH": str(Path(root) / "cache.sqlite3"),
+            }
+        )
+        try:
+            self.assertIsInstance(analyzer.client, OpenAICompatibleNlpClient)
+            self.assertEqual(analyzer.provider, "openai_compatible")
+            self.assertEqual(analyzer.model, "doubao-seed-2-0-lite-260428")
+            self.assertEqual(analyzer.fallback_model, "")
+            self.assertEqual(analyzer.client.reasoning_effort, "none")
+        finally:
+            analyzer.close()
 
 
 class AnalyzerTests(unittest.TestCase):
@@ -261,6 +344,33 @@ class AnalyzerTests(unittest.TestCase):
             analyzer.close()
         self.assertEqual(client.models, ["PRIMARY", "FALLBACK"])
         self.assertEqual(decision.intent_types, ("invite_answer_unspecified",))
+
+    def test_accumulates_cost_and_usage_details(self) -> None:
+        class Client:
+            def complete(self, **kwargs):
+                return (
+                    {"intent_types": ["invite_answer_unspecified"], "confidence": 0.8},
+                    NlpUsage(
+                        input_tokens=1_000,
+                        output_tokens=100,
+                        cached_input_tokens=200,
+                        reasoning_tokens=0,
+                    ),
+                )
+
+        analyzer = PlatformNlpAnalyzer(
+            client=Client(),
+            cache=self._cache(),
+            input_price_per_mtok=0.48,
+            output_price_per_mtok=2.88,
+            cache_read_price_per_mtok=0.12,
+        )
+        try:
+            analyzer.analyze(seg("谁来回答这个问题"), [])
+        finally:
+            analyzer.close()
+        self.assertEqual(analyzer.stats["cached_input_tokens"], 200)
+        self.assertAlmostEqual(analyzer.stats["cost_cny"], 0.000696, places=8)
 
     def test_empty_intent_list_is_none(self) -> None:
         self.assertEqual(decision_from_payload({"intent_types": []}).to_analysis().action, ACTION_NONE)

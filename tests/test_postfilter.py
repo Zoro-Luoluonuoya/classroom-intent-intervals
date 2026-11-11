@@ -14,6 +14,7 @@ from classroom_intent.models import (
 from classroom_intent.postfilter import (
     is_content_check_question,
     is_feedback_lead,
+    is_task_instruction,
     is_teacher_talk_only,
     refine_decision,
 )
@@ -97,6 +98,14 @@ class ClassroomAffairPostfilterTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(is_teacher_talk_only(text))
 
+    def test_late_task_instruction_does_not_swallow_earlier_interaction(self) -> None:
+        text = (
+            "这个相不相等相等相等吗？是不是105个减5个再乘265？"
+            "没有没有，运用了什么？接下来请你拿出单行本，我再提醒你们一次。"
+        )
+        self.assertFalse(is_task_instruction(text))
+        self.assertFalse(is_teacher_talk_only(text))
+
 
 class ContentCheckTests(unittest.TestCase):
     def test_content_check_question(self) -> None:
@@ -105,6 +114,7 @@ class ContentCheckTests(unittest.TestCase):
                 "记得下面哪些算式运用了乘法的确律，第一个有没有用？有没有有。"
             )
         )
+        self.assertTrue(is_content_check_question("我觉得这一题有没有运用？"))
 
     def test_ritual_question_is_not_content_check(self) -> None:
         self.assertFalse(is_content_check_question("他说的对不对？我们一起来说一下。"))

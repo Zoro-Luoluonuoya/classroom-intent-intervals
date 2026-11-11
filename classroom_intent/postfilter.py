@@ -132,23 +132,36 @@ def _is_task_instruction(normalized: str) -> bool:
     """任务布置/题目过渡，而不是作答邀请。
 
     只覆盖确定性较高的句式；出现“回答/说一说/读一读”等真实邀请动作时放行，
-    避免把“接下来请你来回答第四题”整段误删。
+    避免把“接下来请你来回答第四题”整段误删。任务指令只有在片段开头附近
+    才作为整段边界；长混合片段中后置的“拿本子/翻开书”不能吞掉前置互动。
     """
-    for sentence in _SENTENCE_SPLIT.split(normalized):
-        if (
-            any(cue in sentence for cue in _TASK_INSTRUCTION_CUES)
-            and "？" not in sentence
-            and "?" not in sentence
-        ):
+    cue_positions = [
+        normalized.find(cue) for cue in _TASK_INSTRUCTION_CUES if cue in normalized
+    ]
+    if cue_positions and min(cue_positions) <= 30:
+        cue_sentence = next(
+            sentence
+            for sentence in _SENTENCE_SPLIT.split(normalized)
+            if any(cue in sentence for cue in _TASK_INSTRUCTION_CUES)
+        )
+        if "？" not in cue_sentence and "?" not in cue_sentence:
             return True
-    if "根据" in normalized and "写出" in normalized and (
-        "第一个" in normalized or "右边" in normalized
+    if (
+        normalized.find("根据") != -1
+        and normalized.find("根据") <= 30
+        and "写出" in normalized
+        and ("第一个" in normalized or "右边" in normalized)
     ):
         return True
     if any(cue in normalized for cue in _TASK_ACTION_EXCEPTIONS):
         return False
     if (
         ("接下来" in normalized or "现在" in normalized)
+        and min(
+            [normalized.find(cue) for cue in ("接下来", "现在") if cue in normalized]
+            or [10_000]
+        )
+        <= 30
         and "第" in normalized
         and "题" in normalized
         and "？" not in normalized
@@ -248,7 +261,9 @@ def is_content_check_question(text: str) -> bool:
         return False
     if "哪些算式" in normalized and ("有没有" in normalized or "运用" in normalized):
         return True
-    if "有没有用" in normalized and ("？" in normalized or "?" in normalized):
+    if any(
+        cue in normalized for cue in ("有没有用", "有没有运用", "运用了没有")
+    ) and ("？" in normalized or "?" in normalized):
         return True
     return False
 

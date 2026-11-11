@@ -225,12 +225,12 @@ python -m classroom_intent lookup --course course_01 --range 120000-150000
 
 ## 五、技术方案
 
-### 5.1 默认技术栈（Q1 待确认；Q2 已落地为平台 NLP）
+### 5.1 默认技术栈（Q1 待确认；Q2 已落地为豆包网关）
 
 - 语言：Python 3.9+（本机当前为 3.9.6），命令行单包交付。
 - 音频：源 AAC/MP4 只读。默认路径是 `transcode`：用 `afconvert` 解码为 16 kHz、单声道、16-bit little-endian 裸 PCM，`voice_format=PCM`——2026-11-10 已用 14 秒真实课堂音频实机验证通过。`aac_direct` 保留为可选优化（省解码和一次有损转换），但不作为默认，也不占工期。两条路径由 `SEEWO_ASR_SEND_MODE` 切换。按固定窗口持续发送，回放倍率可配置。
 - ASR：WebSocket 客户端，握手前获取 5 秒有效 ticket；断线重连后用检查点续传。
-- 意图分析：规则先筛 + 最近 20 秒滑动窗口 + 结构化 JSON 输出；模型走希沃开放平台 `POST /api/v1/nlp/chat/completion`（D-007），`appId + accessToken` 鉴权，不引入外部 key。单句 5–7 秒，禁止逐片段调用；正向结论锁存、负结论 4 秒重试、终稿必调，结果按模型/Prompt/窗口文本缓存（D-010）。
+- 意图分析：规则先筛 + 最近 20 秒滑动窗口 + 结构化 JSON 输出；模型主通道走豆包网关 `POST /v1/chat/completions`（D-024），模型 `doubao-seed-2-0-lite-260428`，Bearer key 鉴权，关闭 reasoning；单句实测 1–4 秒。平台 NLP 保留为可切换兜底（D-007）。禁止逐片段调用；正向结论锁存、负结论 4 秒重试、终稿必调，结果按模型/Prompt/窗口文本缓存（D-010）。
 - 存储：Python 标准库 SQLite 保存课程状态、事件和修订；JSONL 作为可读导出，不另建数据库服务。
 - 测试：Python 标准库 `unittest`（可由 pytest 直接发现）；ASR 和 LLM 均有 fake adapter，真实接口测试在无凭据时 SKIP，且 SKIP 不计为 PASS。
 
@@ -321,7 +321,7 @@ S3 全量批处理必须支持多路并发，否则无法在一天内完成。�
 | # | 问题 | 选项与代价 | 默认 | 结论 |
 | --- | --- | --- | --- | --- |
 | Q1 | 交付形态是否定为 Python CLI | A. CLI + JSONL/SQLite，最快完成验收；B. 增加本地 Web 页面，需额外开发和界面验证 | A | 待定 |
-| Q2 | 意图分析使用哪个模型接口 | A. 用户提供兼容 OpenAI 的 endpoint/model/key；B. 使用本机 Ollama，速度取决于硬件；C. 先只用规则，无法满足 Prompt 优化要求 | A：改走希沃平台 NLP（`OPENAI_GPT_35`，`OPENAI_GPT_4` 兜底），不需要外部 key | 已确认（2026-11-10，D-007） |
+| Q2 | 意图分析使用哪个模型接口 | A. 用户提供兼容 OpenAI 的 endpoint/model/key；B. 使用本机 Ollama，速度取决于硬件；C. 先只用规则，无法满足 Prompt 优化要求 | A：主通道走豆包网关 `doubao-seed-2-0-lite-260428`（OpenAI 兼容，Bearer key）；平台 NLP 保留兜底 | 已确认（2026-11-11，D-024；取代 D-007） |
 | Q3 | 主区间如何定义 | A. 只到教师发起语句结束，最稳定；B. 延伸到学生应答结束，语义完整但依赖停顿判定；C. 教师证据区间 + 互动主区间，满足两者但实现稍复杂 | B：完整区间，证据区间继续单独保留 | 已确认（2026-11-10） |
 | Q4 | 人工标注如何产生 | A. 用户提供已标注文件；B. 我生成候选标注表，用户逐条确认后冻结；C. 不标注，无法计算验收指标 | B | 待定 |
 | Q5 | ASR 使用哪个环境 | A. 测试环境，使用文档中的 dev 域名和测试凭据；B. 生产环境，使用正式域名和正式凭据 | A | 待定 |
