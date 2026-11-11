@@ -25,6 +25,77 @@ def _decision() -> AnalysisDecision:
 
 
 class BoundaryStateMachineTests(unittest.TestCase):
+    def test_name_only_after_large_gap_closes_previous_and_starts_new(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 1, 0, 27500,
+                        "蛋糕好，谁会读这个词？先来读一读。",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.95,
+                    ),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment("course", "v", 2, 33740, 34740, "来王迪"),
+                    AnalysisDecision(),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 3, 37020, 50100,
+                        "为什么糕是用米字旁呢？你们知道吗？",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.95,
+                    ),
+                )
+                fsm.end_course(50100)
+                events = store.list_events()
+                self.assertEqual(len(events), 2)
+                self.assertEqual(events[0].end_ms, 32500)
+                self.assertEqual(events[1].start_ms, 33740)
+                self.assertEqual(events[1].intent_types, [INTENT_STAND_ANSWER])
+            finally:
+                store.close()
+
+    def test_name_only_within_merge_gap_still_merges(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 1, 0, 27500,
+                        "蛋糕好，谁会读这个词？先来读一读。",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.95,
+                    ),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment("course", "v", 2, 29700, 30700, "来王迪"),
+                    AnalysisDecision(),
+                )
+                fsm.end_course(30700)
+                events = store.list_events()
+                self.assertEqual(len(events), 1)
+                self.assertEqual(events[0].intent_types, [INTENT_STAND_ANSWER])
+                self.assertEqual(
+                    [item.segment_id for item in events[0].evidence],
+                    ["course:v:1", "course:v:2"],
+                )
+            finally:
+                store.close()
+
     def test_previous_event_keeps_response_tail_when_next_question_starts_late(self) -> None:
         with tempfile.TemporaryDirectory() as root:
             store = CourseStore(Path(root), "course")

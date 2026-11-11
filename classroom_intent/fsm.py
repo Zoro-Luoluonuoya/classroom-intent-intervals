@@ -230,7 +230,16 @@ class EventStateMachine:
         if decision.action != ACTION_CANDIDATE:
             if is_individual_name_only(segment.text):
                 if active is not None:
-                    return self._apply_addressee_policy(active, segment)
+                    if (
+                        segment.start_ms - active.last_evidence_end_ms
+                        <= self.config.merge_gap_ms
+                    ):
+                        return self._apply_addressee_policy(active, segment)
+                    self.close_active(
+                        "superseded",
+                        self._superseded_end_ms(active, segment.start_ms),
+                    )
+                    active = None
                 self._pending_addressee = segment
             return feedback_closed if feedback_closed is not None else active
 
