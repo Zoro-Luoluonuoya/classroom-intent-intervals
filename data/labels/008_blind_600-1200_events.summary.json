@@ -1,0 +1,40 @@
+{
+  "course": "008",
+  "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+  "interval_ms": [
+    600000,
+    1200000
+  ],
+  "event_count": 3,
+  "by_intent_type": {
+    "invite_answer_unspecified": 2,
+    "invite_stand_answer": 1,
+    "invite_hand_raise": 0
+  },
+  "events": [
+    {
+      "event_id": "label:39ffa92af35b43a883813b83aa4c11ff:blind01",
+      "intent_types": "invite_answer_unspecified",
+      "start_ms": 672800,
+      "end_ms": 684000,
+      "end_status": "closed_completed"
+    },
+    {
+      "event_id": "label:39ffa92af35b43a883813b83aa4c11ff:blind02",
+      "intent_types": "invite_stand_answer",
+      "start_ms": 906500,
+      "end_ms": 1108000,
+      "end_status": "closed_completed"
+    },
+    {
+      "event_id": "label:39ffa92af35b43a883813b83aa4c11ff:blind03",
+      "intent_types": "invite_answer_unspecified",
+      "start_ms": 1123700,
+      "end_ms": 1143600,
+      "end_status": "closed_completed"
+    }
+  ],
+  "frozen_at": "2026-11-11",
+  "frozen_by": "user",
+  "source": "docs/S12-008无偏验证预注册.md"
+}

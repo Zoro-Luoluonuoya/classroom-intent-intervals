@@ -1,0 +1,149 @@
+{
+  "iou_threshold": 0.5,
+  "label_windows": 3,
+  "prediction_windows": 8,
+  "courses": 1,
+  "overall": {
+    "tp": 0,
+    "fp": 8,
+    "fn": 3,
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "by_intent_type": {
+    "invite_answer_unspecified": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    "invite_stand_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0
+    }
+  },
+  "boundary_error_ms": {
+    "matched": 0,
+    "start_error_ms": {
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "end_error_ms": {
+      "median": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "fp": [
+    {
+      "event_id": "evt_97cd009215f6be0e",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 788200,
+      "end_ms": 834020,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_fa1c99aad85056f9",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 906040,
+      "end_ms": 919060,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_de98f53ff27558e9",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 956242,
+      "end_ms": 984740,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_54da0addbeb3411d",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 986560,
+      "end_ms": 1034100,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_30fcfb59c41f37b5",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1053800,
+      "end_ms": 1105240,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_8aa4be2497b90fb7",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1107940,
+      "end_ms": 1129840,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_155033294bdc9ca6",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1132600,
+      "end_ms": 1200000,
+      "status": "closed_superseded",
+      "text": ""
+    },
+    {
+      "event_id": "evt_4caa2c3da4726e7c",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 919060,
+      "end_ms": 943180,
+      "status": "closed_superseded",
+      "text": ""
+    }
+  ],
+  "fn": [
+    {
+      "event_id": "label:39ffa92af35b43a883813b83aa4c11ff:blind01",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 672800,
+      "end_ms": 684000,
+      "status": "closed_completed",
+      "text": "氢氧组成的原子个数比为1:1的对一个和一个不好哦，很难举很难写的出来。但是我1:1是最简整数比啊，我可以是2:2吧。2:2是不是我们就熟悉的初中认识的一个物质双氧水，或者叫过氧化氢吗？啊，可以把这个过氧化氢写在到旁边。好，这是第10题这一页啊，跟大家讲一下13题，严格来说没有正确选项，Dog也有问题，问题在哪里？ || 是会自然，什么有差有点不要紧啊。有叉有点dog，呃，11题dog选项也是，又有叉又有点，但11题是对的。"
+    },
+    {
+      "event_id": "label:39ffa92af35b43a883813b83aa4c11ff:blind03",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_answer_unspecified",
+      "start_ms": 1123700,
+      "end_ms": 1143600,
+      "status": "closed_completed",
+      "text": "3份氢氧化钠，很好，坐下吧。那现在我们知道了，它和水的反应其实可以生成两种物质，分别是氨和氢氧化钠。那第二小问告诉大家的，问大家的是它和盐酸反应。 || 生成几种盐啊，很多同学在之前的作业中只写了一种，现在我们看到这个反应，其实知道它有几种。 || 嗯，两种分别是哪两种？一个生成氢氧化钠和盐酸结合生成氯化钠，还有一个是。 || 谁呀？ || 氨气和氯化氢结合变成氯化铵，那这两个物质的电子式现在也就都会写了。氯化钠的电子式，钠离子氯离子，而氯化铵呢？"
+    },
+    {
+      "event_id": "label:39ffa92af35b43a883813b83aa4c11ff:blind02",
+      "course_id": "39ffa92af35b43a883813b83aa4c11ff",
+      "intent_type": "invite_stand_answer",
+      "start_ms": 906500,
+      "end_ms": 1108000,
+      "status": "closed_completed",
+      "text": "读这道题的题干，有同学能把这个氮化钠和水的反应化学方程式写出来吗？ || 张远，先把题干给我读一下，先读一下题干。 || 不就把题干读出来，不用那是。 || 呃。 || 就16题题干嘛就制备的一种重要的化合物，它与水作用壳产生呃氨气。好，那所以说你能在这里找到这个题干告诉我们的化学反应吗？反应呃水反水水它与水族谁和谁啊？那我们来既然能抽取出这个信息，那告诉我这个反应的方程式该怎么写？反应物是。 || 氮化钠，还有。 || 是对呀，它和水作用，那是不是和水反应？它的产物是氨气，那我的钠元素好像还没有出现，它会变成什么物质呢？ || 这个反应我们好像不是很熟悉啊，那我举一个熟悉的例子给大家，氯气和水的反应大家还记得吗？他是怎么反应的？是不是氯气和水？ || 反应变成盐酸次氯酸，它的过程其实是是不是我们氢和水，其实我把它看成了氢和氢氧根的结合啊。 || 一部分去结合它的氢，一部分去结合它的氢氧根。那迁移到我们氮化钠和水的反应上，其实也是一样的。我本来是钠和氮在一起，然后我的水作用下，其实我可以把它看成氢和氢氧根，分别去找对象结合吧。我去找了谁啊。 || 氮原子。 || 那我的氢氧根找谁啊？剩下的钠原子，那这个反应我们其实也要配平的吧？是不是我氮化钠需要消耗1个蛋，需要消耗3个水中的氢啊？ || 那剩下3份，那盒3份氢氧根结合产生。 || 3份氢氧化钠，很好，坐下吧。那现在我们知道了，它和水的反应其实可以生成两种物质，分别是氨和氢氧化钠。那第二小问告诉大家的，问大家的是它和盐酸反应。"
+    }
+  ],
+  "matches": [],
+  "labels": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/labels/008_blind_600-1200_events.csv",
+  "events": "/Users/chenci/projects/课题：基于实时语音的课堂互动意图区间识别/data/labels/008_blind_600-1200_v14_predictions.jsonl",
+  "warnings": []
+}
