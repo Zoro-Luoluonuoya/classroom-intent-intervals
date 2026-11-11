@@ -42,6 +42,28 @@ python3 -m classroom_intent lookup \
 
 无匹配结果时退出码为 `3`，输入错误为 `2`。
 
+课程 017 的可复现示例（v10 确定性重放，不调用 ASR）：
+
+```bash
+python3 scripts/replay_decisions.py \
+  --decisions data/labels/017_decisions_v8.jsonl \
+  --out data/replay/017_split_v10 \
+  --postfilter
+
+python3 -m classroom_intent lookup \
+  --course e09248d0663b4773a3c2c24a599dfe7c \
+  --run-root data/replay/017_split_v10/fsm \
+  --at-ms 260000
+```
+
+输出核心字段：
+
+```json
+{"intent_types": ["invite_stand_answer"], "start_ms": 254840, "end_ms": 271820, "status": "closed_superseded"}
+```
+
+含义：输入 260.0s 这个“学生起立/被点名”的时间点，返回覆盖它的站立作答互动区间 254.84–271.82s。
+
 ## 数据质检与批处理
 
 ```bash
