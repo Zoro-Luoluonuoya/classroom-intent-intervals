@@ -12,6 +12,7 @@ from classroom_intent.batch import CourseJob
 from classroom_intent.course_runner import (
     CourseRunResult,
     TimedPackets,
+    TimingAsr,
     _write_terminal_manifest,
     run_course_job,
 )
@@ -41,6 +42,68 @@ class TimedPacketsTests(unittest.TestCase):
     def test_empty_timeline_returns_none(self) -> None:
         timed = TimedPackets(type("Inner", (), {"iter_packets": lambda self, start_ms=0: iter(())})(), started_at=0.0)
         self.assertIsNone(timed.wall_ms_for(100))
+
+
+class TimingAsrTests(unittest.TestCase):
+    def test_arrival_is_keyed_by_segment_and_revision_end(self) -> None:
+        first = TranscriptSegment(
+            course_id="timed-course",
+            voice_id="v1",
+            index=4,
+            start_ms=34120,
+            end_ms=34620,
+            text="那我们",
+            stable=False,
+        )
+        second = TranscriptSegment(
+            course_id="timed-course",
+            voice_id="v1",
+            index=4,
+            start_ms=34120,
+            end_ms=39420,
+            text="那我们前面学的这四条运算定义当中你发现有什么",
+            stable=False,
+        )
+
+        class Inner:
+            def iter_segments(self):
+                yield first
+                yield second
+
+        with mock.patch(
+            "classroom_intent.course_runner.time.monotonic",
+            side_effect=(35.72, 40.40),
+        ):
+            timed = TimingAsr(Inner(), started_at=0.0)
+            list(timed.iter_segments())
+
+        self.assertEqual(timed.arrival_for(first.segment_id, 34620), 35720)
+        self.assertEqual(timed.arrival_for(second.segment_id, 39420), 40400)
+
+    def test_single_revision_keeps_previous_behavior(self) -> None:
+        segment = TranscriptSegment(
+            course_id="timed-course",
+            voice_id="v1",
+            index=0,
+            start_ms=0,
+            end_ms=1000,
+            text="谁来回答？",
+            stable=True,
+        )
+
+        class Inner:
+            def iter_segments(self):
+                yield segment
+
+        with mock.patch(
+            "classroom_intent.course_runner.time.monotonic",
+            return_value=1.234,
+        ):
+            timed = TimingAsr(Inner(), started_at=0.0)
+            list(timed.iter_segments())
+
+        self.assertEqual(timed.arrival_for(segment.segment_id, 1000), 1234)
+        self.assertIsNone(timed.arrival_for(segment.segment_id, 2000))
 
 
 class CourseRunnerTests(unittest.TestCase):

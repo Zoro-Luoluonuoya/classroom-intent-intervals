@@ -213,9 +213,9 @@
 
 - **结论**：`manifest.event_timings` 新增 `audio_end_wall_ms`、`nominal_audio_end_wall_ms`、`send_ahead_ms`、`asr_latency_from_send_ms`、`total_latency_from_send_ms`。ASR 分项从“覆盖证据片段结束位置的音频包实际发出时间”起算；`total_latency_ms` / `latency_ms` 保留旧的名义播放口径，避免历史 P95 不可比。
 - **适用范围**：`classroom_intent/course_runner.py` 的 `TimedPackets` 与事件 timing 行；后续所有真实 ASR 运行。离线重放不受影响。
-- **依据**：旧 `asr_latency_ms = asr_ready_wall_ms - evidence_end_ms` 把墙钟和音频时间轴混用；发送器允许短时提前最多约 3 秒，导致 28 个事件中 24 个 ASR 分项被截断为 0。单元测试见 `tests/test_course_runner.py`。
+- **依据**：旧 `asr_latency_ms = asr_ready_wall_ms - evidence_end_ms` 把墙钟和音频时间轴混用；根因是 revision 配对错误，`asr_ready_wall_ms` 记录同一 `segment_id` 的首版候选到达时间，却与后续 revision 的 `evidence_end_ms` 相减。s4 的 30 个最终事件中 25 个为负并截断为 0；该 run 的 `send_ahead_ms` 全为 0，实际发包比名义位置晚 518–702ms，“发送器提前导致截断”不成立。修复后按 `(segment_id, end_ms)` 记录每一版 revision 到达，并在取用点按 evidence 的 `end_ms` 匹配。单元测试见 `tests/test_course_runner.py`。
 - **作废条件**：若后续改为严格不提前发包，或验收方明确要求以音频时间轴而非实际发包时间为 ASR 起点；或新字段与总延迟出现系统性不闭合时，重新审议。
-- **状态**：代码完成、166 项单测通过；正式分项数值需在批次结束后用新代码重跑一节完整 1 倍速课程。
+- **状态**：revision 配对已修复、单测通过；s4 数据未重跑，ASR 分项仍只能给上界。
 
 ---
 

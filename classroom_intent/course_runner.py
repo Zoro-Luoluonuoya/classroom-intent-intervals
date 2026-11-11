@@ -94,7 +94,7 @@ class TimingAsr:
         self.first_stable_wall_ms: Optional[int] = None
         self.partial_count = 0
         self.stable_count = 0
-        self.segment_arrival_wall_ms: dict[str, int] = {}
+        self.segment_arrival_wall_ms: dict[tuple[str, int], int] = {}
 
     @property
     def connection_count(self) -> int:
@@ -103,7 +103,8 @@ class TimingAsr:
     def iter_segments(self):
         for segment in self.inner.iter_segments():
             wall_ms = int((time.monotonic() - self.started_at) * 1000)
-            self.segment_arrival_wall_ms.setdefault(segment.segment_id, wall_ms)
+            key = (segment.segment_id, int(segment.end_ms))
+            self.segment_arrival_wall_ms.setdefault(key, wall_ms)
             if segment.stable:
                 self.stable_count += 1
                 if self.first_stable_audio_ms is None:
@@ -115,6 +116,11 @@ class TimingAsr:
                     self.first_partial_audio_ms = segment.end_ms
                     self.first_partial_wall_ms = wall_ms
             yield segment
+
+    def arrival_for(
+        self, segment_id: str, end_ms: int, default: Optional[int] = None
+    ) -> Optional[int]:
+        return self.segment_arrival_wall_ms.get((segment_id, int(end_ms)), default)
 
 
 @dataclass
@@ -250,10 +256,13 @@ def run_course_job(
         def emit_event(event_type: str, event: Event) -> None:
             if event_type == "event_open":
                 wall_ms = elapsed_ms()
-                evidence_end_ms = max(item.end_ms for item in event.evidence)
-                evidence_segment_id = event.evidence[-1].segment_id
-                asr_ready_wall_ms = timed.segment_arrival_wall_ms.get(
-                    evidence_segment_id, wall_ms
+                evidence_item = max(
+                    event.evidence, key=lambda item: int(item.end_ms)
+                )
+                evidence_end_ms = int(evidence_item.end_ms)
+                evidence_segment_id = evidence_item.segment_id
+                asr_ready_wall_ms = timed.arrival_for(
+                    evidence_segment_id, evidence_end_ms, wall_ms
                 )
                 nominal_audio_end_wall_ms = int(
                     evidence_end_ms / max(speed, 1e-9)
