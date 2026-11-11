@@ -11,3 +11,13 @@ data/replay/
 # 本地运行状态与文档备份
 data/demo/**/state.sqlite3*
 docs/*.bak*
+
+# 演示、审计生成的本地运行目录（证据入口文件仍在上层跟踪）
+data/demo/demo_001_3min/live/*/
+data/demo/demo_001_3min/live_asr/*/
+data/demo/demo_001_3min/live_before_stable_split/*/
+data/demo/demo_001_3min/live_capture_replay/fsm/
+data/demo/demo_001_3min/replay/run/
+data/demo/demo_001_3min/replay_run/
+data/parallel/s3_full_017_pacer_review/
+docs/feishu-paste/
