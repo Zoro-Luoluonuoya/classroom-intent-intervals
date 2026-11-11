@@ -2,15 +2,15 @@
   "schema": "event-label-frozen/v1",
   "source": "data/parallel/event_label_review_017/review.csv",
   "reviewed_rows": 34,
-  "positive_events": 24,
+  "positive_events": 25,
   "negative_candidates": 13,
   "split_candidates": 3,
-  "events_from_split_candidates": 6,
+  "events_from_split_candidates": 7,
   "by_intent_type": {
     "invite_answer_unspecified": 12,
-    "invite_stand_answer": 12
+    "invite_stand_answer": 13
   },
   "by_course": {
-    "e09248d0663b4773a3c2c24a599dfe7c": 24
+    "e09248d0663b4773a3c2c24a599dfe7c": 25
   }
 }

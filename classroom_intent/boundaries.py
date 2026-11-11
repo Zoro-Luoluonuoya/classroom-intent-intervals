@@ -37,8 +37,16 @@ _RELAY_CUES = (
 )
 
 
+_NEW_TASK_PREFIXES = (
+    "每一组",
+    "每组",
+)
+
+
 def starts_new_interaction(text: str) -> bool:
     normalized = "".join((text or "").split())
+    if normalized.startswith(_NEW_TASK_PREFIXES):
+        return True
     return any(cue in normalized for cue in _NEW_INTERACTION_CUES)
 
 
