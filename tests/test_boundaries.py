@@ -6,6 +6,7 @@ from classroom_intent.boundaries import (
     continues_same_interaction,
     event_start_offset,
     starts_new_interaction,
+    starts_new_question_round,
 )
 
 
@@ -30,6 +31,28 @@ class NewInteractionCueTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertFalse(starts_new_interaction(text))
+
+
+class NewQuestionRoundTests(unittest.TestCase):
+    def test_content_question_at_segment_start_starts_new_round(self) -> None:
+        for text in (
+            "一共有多少个人去抬水浇树？25个组嘛。",
+            "什么是乘法分配律？",
+            "哪些算式是正确的？",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(starts_new_question_round(text))
+
+    def test_continuation_or_same_task_reference_does_not_split(self) -> None:
+        for text in (
+            "还有多少个人？",
+            "那我们再算一遍，可以吗？",
+            "他这个题怎么做？",
+            "对不对？",
+            "25×4算的是什么？",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(starts_new_question_round(text))
 
 
 class EventStartOffsetTests(unittest.TestCase):

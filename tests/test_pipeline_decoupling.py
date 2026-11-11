@@ -57,7 +57,7 @@ class PipelineDecouplingTests(unittest.TestCase):
                 index=index,
                 start_ms=index * 60_000,
                 end_ms=(index + 1) * 60_000,
-                text=f"第{index}个问题，谁来回答？",
+                text="再来一遍，谁来回答？",
                 stable=True,
             )
             for index in range(4)

@@ -77,5 +77,76 @@ class BoundaryStateMachineTests(unittest.TestCase):
                 store.close()
 
 
+class SplitAndCloseBoundaryTests(unittest.TestCase):
+    def _candidate(self, text: str, start: int, end: int):
+        return AnalysisDecision(
+            action=ACTION_CANDIDATE,
+            intent_types=(INTENT_STAND_ANSWER,),
+            confidence=0.9,
+        )
+
+    def test_new_content_question_at_next_segment_starts_new_event(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                first = fsm.handle_segment(
+                    TranscriptSegment(
+                        "course",
+                        "v",
+                        1,
+                        254840,
+                        268140,
+                        "25×2+25×4，好，朱雨辰，请问你25×2算的是什么？",
+                    ),
+                    self._candidate("", 254840, 268140),
+                )
+                second = fsm.handle_segment(
+                    TranscriptSegment(
+                        "course",
+                        "v",
+                        2,
+                        271820,
+                        284860,
+                        "一共有多少个人去抬水浇树？25个组嘛。25×4算的是什么？",
+                    ),
+                    self._candidate("", 271820, 284860),
+                )
+                self.assertNotEqual(first.event_id, second.event_id)
+                self.assertEqual(store.count_events(), 2)
+                closed = store.get_event(first.event_id)
+                self.assertEqual(closed.end_ms, 271820)
+            finally:
+                store.close()
+
+    def test_feedback_lead_closes_active_event_at_segment_start(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                event = fsm.handle_segment(
+                    TranscriptSegment(
+                        "course",
+                        "v",
+                        1,
+                        271820,
+                        284860,
+                        "一共有多少个人去抬水浇树？25×4算的是什么？",
+                    ),
+                    self._candidate("", 271820, 284860),
+                )
+                closed = fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 2, 287980, 292460, "对了，好，那我们把它算出来。"
+                    ),
+                    AnalysisDecision(),
+                )
+                self.assertEqual(closed.event_id, event.event_id)
+                self.assertEqual(closed.end_ms, 287980)
+                self.assertEqual(closed.status, "closed_completed")
+            finally:
+                store.close()
+
+
 if __name__ == "__main__":
     unittest.main()

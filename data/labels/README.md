@@ -62,5 +62,5 @@
 - 原 #3（153.6–194.8s）按用户补充口径拆成两段：153.6–168.34s 全体回答（未指定），168.34–194.8s 点名“王一翔”后站立。
 - 为保持既有评估与文档引用稳定，第二段使用固定 ID `label:...:0003b`，后续事件 ID 不重排；`017_events_frozen.summary.json` 同步为 25 条。
 - `017_decisions_v8.jsonl`：152 个稳定片段及其已保存的逐片段决策，用于确定性离线重放；不含 ASR 音频。
-- `017_events_pred_0-1200_v9.jsonl`：v9 事件级预测（27 条，0–1200 秒），由 `scripts/replay_decisions.py` 生成。
-- 当前事件级评估见 `017_events_eval_0-1200_v3.json`：v9 为 TP 23 / FP 4 / FN 2，P 85.2% / R 92.0%。历史 v8 评估保留在 `017_events_eval_0-1200_v2.json`。
+- `017_events_pred_0-1200_v10.jsonl`：v10 事件级预测（27 条，0–1200 秒），由 `scripts/replay_decisions.py` 生成。
+- 当前事件级评估见 `017_events_eval_0-1200_v4.json`：v10 为 TP 25 / FP 2 / FN 0，P 92.6% / R 100.0%。v9 评估保留在 `017_events_eval_0-1200_v3.json`，v8 评估保留在 `017_events_eval_0-1200_v2.json`。

@@ -7,6 +7,7 @@ from .boundaries import (
     continues_same_interaction,
     event_start_ms,
     starts_new_interaction,
+    starts_new_question_round,
 )
 from .closings import closing_cue_position
 from .models import (
@@ -23,6 +24,7 @@ from .models import (
     make_event_id,
     utc_now,
 )
+from .postfilter import is_feedback_lead
 from .store import CourseStore
 
 
@@ -172,12 +174,21 @@ class EventStateMachine:
         if active is not None and closing_cue_position(segment.text) is not None:
             return self._handle_closing_segment(active, segment, decision)
 
+        feedback_closed = None
+        if (
+            active is not None
+            and is_feedback_lead(segment.text)
+            and segment.start_ms > active.last_evidence_end_ms
+        ):
+            feedback_closed = self.close_active("response_completed", segment.start_ms)
+            active = None
+
         if decision.action != ACTION_CANDIDATE:
             if is_individual_name_only(segment.text):
                 if active is not None:
                     return self._apply_addressee_policy(active, segment)
                 self._pending_addressee = segment
-            return active
+            return feedback_closed if feedback_closed is not None else active
 
         assert decision.intent_types
         shares_intent = active is not None and bool(
@@ -193,9 +204,10 @@ class EventStateMachine:
                 and segment.start_ms - active.last_evidence_end_ms
                 <= self.config.relay_window_ms
             )
-            if (within_merge_window or relay) and not starts_new_interaction(
+            starts_new_round = starts_new_interaction(
                 segment.text
-            ):
+            ) or starts_new_question_round(segment.text)
+            if (within_merge_window or relay) and not starts_new_round:
                 return self._merge_event(active, segment, decision)
             self.close_active(
                 "superseded", self._superseded_end_ms(active, segment.start_ms)

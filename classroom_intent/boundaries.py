@@ -49,11 +49,76 @@ _NEW_TASK_PREFIXES = (
 )
 
 
+_QUESTION_ROUND_WORDS = (
+    "多少",
+    "什么",
+    "怎么",
+    "为什么",
+    "哪",
+    "谁",
+    "几",
+)
+
+
+_SAME_TASK_REFERENCES = (
+    "这个题",
+    "这道题",
+    "这题",
+    "这道",
+    "本题",
+    "他这个题",
+    "它这个题",
+)
+
+
+_CONTINUATION_PREFIXES = (
+    "还有",
+    "再",
+    "接着",
+    "然后",
+    "那",
+    "好",
+    "那么",
+    "接下来",
+    "再看",
+    "我们来看",
+    "请你",
+    "你说",
+    "请",
+    "对不对",
+    "是不是",
+    "可以吗",
+    "会吗",
+    "对吗",
+)
+
+
 def starts_new_interaction(text: str) -> bool:
     normalized = "".join((text or "").split())
     if normalized.startswith(_NEW_TASK_PREFIXES):
         return True
     return any(cue in normalized for cue in _NEW_INTERACTION_CUES)
+
+
+def starts_new_question_round(text: str) -> bool:
+    """片段句首是否开启了另一道内容型问题。
+
+    只覆盖确定性较高的情况：新片段的第一句带问号，且句首很早就出现
+    “多少/什么/怎么/哪/谁”等疑问词。句首是“还有/再/那/好”等承接语时
+    视为同一回合的追问，不拆。
+    """
+    normalized = "".join((text or "").split())
+    if not normalized:
+        return False
+    first = _SENTENCE_SPLIT.split(normalized, 1)[0]
+    if "？" not in first and "?" not in first:
+        return False
+    if first.startswith(_CONTINUATION_PREFIXES):
+        return False
+    if any(cue in first for cue in _SAME_TASK_REFERENCES):
+        return False
+    head = first[:8]
+    return any(word in head for word in _QUESTION_ROUND_WORDS)
 
 
 def continues_same_interaction(text: str) -> bool:

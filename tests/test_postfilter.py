@@ -11,6 +11,7 @@ from classroom_intent.models import (
 )
 from classroom_intent.postfilter import (
     is_content_check_question,
+    is_feedback_lead,
     is_teacher_talk_only,
     refine_decision,
 )
@@ -27,6 +28,7 @@ class TeacherTalkOnlyTests(unittest.TestCase):
             "理解了吗？",
             "他说的对不对？我们一起来把他的话说一下。一个数乘两个数的和等于这个数分别乘这两个数再相加。",
             "对了，好，那我们把它算出来，25×2。",
+            "不太确定，我们来看一下，比如说有在哪里，右手啊25×12。",
         ):
             with self.subTest(text=text):
                 self.assertTrue(is_teacher_talk_only(text))
@@ -39,6 +41,18 @@ class TeacherTalkOnlyTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertFalse(is_teacher_talk_only(text))
+
+
+class FeedbackLeadTests(unittest.TestCase):
+    def test_strong_acknowledgement_is_feedback(self) -> None:
+        for text in ("对了，好，那我们把它算出来。", "是的，请坐。", "对啊，就是这样。"):
+            with self.subTest(text=text):
+                self.assertTrue(is_feedback_lead(text))
+
+    def test_generic_transition_is_not_feedback(self) -> None:
+        for text in ("好，那我们来算一下。", "好的，下一题。", "嗯，我们来看。"):
+            with self.subTest(text=text):
+                self.assertFalse(is_feedback_lead(text))
 
 
 class ContentCheckTests(unittest.TestCase):

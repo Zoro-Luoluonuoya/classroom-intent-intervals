@@ -40,6 +40,7 @@ _INVITE_STRONG = (
 )
 
 _FEEDBACK_PREFIXES = ("啊对", "对啊", "对了", "嗯", "好的", "好，那", "好那", "是的")
+_FEEDBACK_LEADS = ("对了", "对啊", "啊对", "是的", "没错", "对，")
 _CONFIRMATION = ("理解了吗", "明白了吗", "听清楚了吗", "清楚了吗", "懂了吗", "听懂了吗")
 _CHORAL = (
     "我们一起来把",
@@ -52,6 +53,7 @@ _CHORAL = (
     "大家一起读",
 )
 _QUESTION_WORDS = ("多少", "什么", "怎么", "为什么", "哪", "谁", "几个", "几")
+_TRANSITION_LEADS = ("不太确定",)
 
 
 def _normalize(text: str) -> str:
@@ -62,12 +64,24 @@ def _has_invite(text: str) -> bool:
     return any(cue in text for cue in _INVITE_STRONG)
 
 
+def is_feedback_lead(text: str) -> bool:
+    """片段是否以教师对学生回答的反馈开场。
+
+    这类片段通常接在学生说完之后，可作为上一事件的结束边界；但片段本身
+    仍可能是新问题，调用方应在收尾后继续处理其候选语义。
+    """
+    normalized = _normalize(text)
+    return bool(normalized) and normalized.startswith(_FEEDBACK_LEADS)
+
+
 def is_teacher_talk_only(text: str) -> bool:
     """教师反馈、课堂齐说或确认性追问，而不是面向学生的作答邀请。"""
     normalized = _normalize(text)
     if not normalized or _has_invite(normalized):
         return False
 
+    if normalized.startswith(_TRANSITION_LEADS):
+        return True
     if any(cue in normalized for cue in _CONFIRMATION):
         return True
     if any(cue in normalized for cue in _CHORAL):
