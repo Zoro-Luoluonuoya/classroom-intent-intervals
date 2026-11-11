@@ -1,0 +1,4 @@
+source=data/raw/001_0aa4115f.mp4
+trimmed_pcm_bytes=5760000
+trimmed_duration_s=180.000
+format=s16le, 16000 Hz, mono
