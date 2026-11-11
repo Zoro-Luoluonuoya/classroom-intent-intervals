@@ -73,6 +73,15 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--fsm", action="store_true", help="把回放结论送入事件状态机，输出事件区间"
     )
+    parser.add_argument(
+        "--merge-gap-ms", type=int, default=5000, help="同类型候选合并窗口，默认 5000ms"
+    )
+    parser.add_argument(
+        "--response-tail-ms",
+        type=int,
+        default=5000,
+        help="事件终点在最后证据后的应答尾窗，默认 5000ms",
+    )
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
 
@@ -98,6 +107,8 @@ def main(argv=None) -> int:
         fsm = EventStateMachine(
             store=store,
             config=RunConfig(
+                merge_gap_ms=args.merge_gap_ms,
+                response_tail_ms=args.response_tail_ms,
                 model_version=f"replay-{args.gate}",
                 prompt_version="nlp-intent-v2",
             ),

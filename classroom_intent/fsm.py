@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from .addressing import is_individual_name_only, replace_unspecified_with_stand
+from .boundaries import starts_new_interaction
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
@@ -36,6 +37,13 @@ class EventStateMachine:
 
     def _notify(self, event_type: str, event: Event) -> None:
         self.emit(event_type, event)
+
+    def _superseded_end_ms(self, active: Event, next_start_ms: int) -> int:
+        """下一问开始时，把上一事件收在应答尾窗内，而不是下一问起点。"""
+        return min(
+            int(next_start_ms),
+            active.last_evidence_end_ms + self.config.response_tail_ms,
+        )
 
     def _new_event(self, segment: TranscriptSegment, decision: AnalysisDecision) -> Event:
         assert decision.intent_types
@@ -130,7 +138,7 @@ class EventStateMachine:
         ):
             self.close_active(
                 "no_response",
-                active.last_evidence_end_ms + self.config.no_response_timeout_ms,
+                active.last_evidence_end_ms + self.config.response_tail_ms,
             )
             active = None
 
@@ -157,13 +165,17 @@ class EventStateMachine:
                 segment.start_ms - active.last_evidence_end_ms
                 <= self.config.merge_gap_ms
             )
-            if within_merge_window:
+            if within_merge_window and not starts_new_interaction(segment.text):
                 return self._merge_event(active, segment, decision)
-            self.close_active("superseded", segment.start_ms)
+            self.close_active(
+                "superseded", self._superseded_end_ms(active, segment.start_ms)
+            )
             active = None
 
         if active is not None:
-            self.close_active("superseded", segment.start_ms)
+            self.close_active(
+                "superseded", self._superseded_end_ms(active, segment.start_ms)
+            )
             active = None
 
         deterministic_id = make_event_id(

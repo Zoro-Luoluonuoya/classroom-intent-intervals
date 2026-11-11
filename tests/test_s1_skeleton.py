@@ -346,6 +346,103 @@ class StateMachineTests(unittest.TestCase):
             self.assertEqual(event.status, "closed_course_end")
             self.assertIn("intent_types", event.to_dict())
 
+    def test_superseded_event_uses_response_tail_not_next_question_start(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = make_store(root)
+            fsm = EventStateMachine(
+                store=store,
+                config=RunConfig(
+                    merge_gap_ms=5000,
+                    no_response_timeout_ms=30000,
+                    response_tail_ms=5000,
+                ),
+            )
+            try:
+                first = TranscriptSegment(
+                    course_id="course_demo",
+                    voice_id="voice",
+                    index=0,
+                    start_ms=1000,
+                    end_ms=2000,
+                    text="谁来回答？",
+                )
+                fsm.handle_segment(
+                    first,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_type="invite_answer_unspecified",
+                        confidence=0.8,
+                    ),
+                )
+                second = TranscriptSegment(
+                    course_id="course_demo",
+                    voice_id="voice",
+                    index=1,
+                    start_ms=20000,
+                    end_ms=21000,
+                    text="下一题谁来回答？",
+                )
+                fsm.handle_segment(
+                    second,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_type="invite_answer_unspecified",
+                        confidence=0.8,
+                    ),
+                )
+                events = store.list_events()
+            finally:
+                store.close()
+
+            self.assertEqual(len(events), 2)
+            self.assertEqual(events[0].end_ms, 7000)
+            self.assertEqual(events[1].start_ms, 20000)
+
+    def test_explicit_new_question_splits_even_within_merge_gap(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = make_store(root)
+            fsm = EventStateMachine(store=store, config=RunConfig(merge_gap_ms=5000))
+            try:
+                first = TranscriptSegment(
+                    course_id="course_demo",
+                    voice_id="voice",
+                    index=0,
+                    start_ms=1000,
+                    end_ms=2000,
+                    text="谁来回答？",
+                )
+                fsm.handle_segment(
+                    first,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_type="invite_answer_unspecified",
+                        confidence=0.8,
+                    ),
+                )
+                second = TranscriptSegment(
+                    course_id="course_demo",
+                    voice_id="voice",
+                    index=1,
+                    start_ms=3000,
+                    end_ms=4000,
+                    text="下一题谁来回答？",
+                )
+                fsm.handle_segment(
+                    second,
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_type="invite_answer_unspecified",
+                        confidence=0.8,
+                    ),
+                )
+                events = store.list_events()
+            finally:
+                store.close()
+
+            self.assertEqual(len(events), 2)
+            self.assertEqual(events[0].end_ms, 3000)
+            self.assertEqual(events[1].start_ms, 3000)
+
 
 class LookupCliTests(unittest.TestCase):
     def test_lookup_by_point_and_range(self) -> None:
