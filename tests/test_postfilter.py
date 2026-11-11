@@ -80,9 +80,22 @@ class ClassroomAffairPostfilterTests(unittest.TestCase):
             "你来说说看，这个答案是怎么来的？",
             "谁来回答这个问题？",
             "我们一起来读一读，谁来说说这句话是什么意思？",
+            "接下来请你来回答第四题。",
+            "接下来第四题，谁来回答？",
         ):
             with self.subTest(text=text):
                 self.assertFalse(is_teacher_talk_only(text))
+
+    def test_task_instruction_and_confirmation_are_suppressed(self) -> None:
+        for text in (
+            "你呢，根据左边的算式写出右边的算式吗？第一个。",
+            "是不是就等于这个数去乘它的和的等于多少吗？",
+            "现在开始写三行本上我给你写了定真的，你要听啊。",
+            "大概的写的对吗？",
+            "好，接下来请你来继续啊第四题。",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(is_teacher_talk_only(text))
 
 
 class ContentCheckTests(unittest.TestCase):

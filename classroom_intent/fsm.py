@@ -14,6 +14,7 @@ from .boundaries import (
     starts_new_question_round,
 )
 from .closings import closing_cue_position, is_course_closing
+from .postfilter import is_task_instruction
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
@@ -200,6 +201,18 @@ class EventStateMachine:
             return self.close_active(
                 "response_completed",
                 max(segment.start_ms, active.last_evidence_end_ms),
+            )
+
+        if active is not None and is_task_instruction(segment.text):
+            return self.close_active(
+                "response_completed",
+                max(
+                    active.start_ms,
+                    min(
+                        segment.start_ms,
+                        active.last_evidence_end_ms + self.config.response_tail_ms,
+                    ),
+                ),
             )
 
         if active is not None and closing_cue_position(segment.text) is not None:

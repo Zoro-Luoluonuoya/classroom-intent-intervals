@@ -97,6 +97,35 @@ class BoundaryStateMachineTests(unittest.TestCase):
             finally:
                 store.close()
 
+    def test_task_transition_closes_active_at_segment_start(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 1, 0, 5000, "最后等于多少？"
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.9,
+                    ),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 2, 8000, 12000,
+                        "好，接下来请你来继续啊第四题。",
+                    ),
+                    AnalysisDecision(),
+                )
+                fsm.end_course(60000)
+                events = store.list_events()
+                self.assertEqual(len(events), 1)
+                self.assertEqual(events[0].end_ms, 8000)
+            finally:
+                store.close()
+
     def test_event_start_moves_to_question_inside_explanation(self) -> None:
         with tempfile.TemporaryDirectory() as root:
             store = CourseStore(Path(root), "course")

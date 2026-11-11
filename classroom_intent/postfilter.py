@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import re
+
 from .addressing import mentions_named_response
 from .models import (
     ACTION_CANDIDATE,
@@ -93,6 +95,29 @@ _MANAGEMENT_PHRASES = (
 )
 _PAIR_TASK_CUES = ("同桌", "两个人互相", "小组讨论", "小组交流", "小组内")
 _PAIR_TASK_VERBS = ("说", "交流", "讨论", "读")
+_TASK_INSTRUCTION_CUES = (
+    "现在开始写",
+    "拿出单行本",
+    "拿出三行本",
+    "拿出本子",
+    "翻开书",
+    "翻到第",
+    "写在本上",
+    "写在单行本上",
+    "写三行本",
+)
+_TASK_ACTION_EXCEPTIONS = (
+    "回答",
+    "说一说",
+    "说说",
+    "读一读",
+    "读一下",
+    "讲讲",
+    "讲一下",
+    "你来回答",
+    "请你来回答",
+)
+_SENTENCE_SPLIT = re.compile(r"(?<=[。！？!?])")
 
 
 def _normalize(text: str) -> str:
@@ -103,8 +128,58 @@ def _has_invite(text: str) -> bool:
     return any(cue in text for cue in _INVITE_STRONG)
 
 
+def _is_task_instruction(normalized: str) -> bool:
+    """任务布置/题目过渡，而不是作答邀请。
+
+    只覆盖确定性较高的句式；出现“回答/说一说/读一读”等真实邀请动作时放行，
+    避免把“接下来请你来回答第四题”整段误删。
+    """
+    for sentence in _SENTENCE_SPLIT.split(normalized):
+        if (
+            any(cue in sentence for cue in _TASK_INSTRUCTION_CUES)
+            and "？" not in sentence
+            and "?" not in sentence
+        ):
+            return True
+    if "根据" in normalized and "写出" in normalized and (
+        "第一个" in normalized or "右边" in normalized
+    ):
+        return True
+    if any(cue in normalized for cue in _TASK_ACTION_EXCEPTIONS):
+        return False
+    if (
+        ("接下来" in normalized or "现在" in normalized)
+        and "第" in normalized
+        and "题" in normalized
+        and "？" not in normalized
+        and "?" not in normalized
+    ):
+        return True
+    return False
+
+
+def is_task_instruction(text: str) -> bool:
+    """公开判据：任务布置/题目过渡，供后处理与 FSM 边界共用。"""
+    return _is_task_instruction(_normalize(text))
+
+
+def _is_confirmation_only(normalized: str) -> bool:
+    """短确认句：教师在核对任务/答案，没有面向学生的作答邀请。"""
+    if len(normalized) > 26:
+        return False
+    if not normalized.endswith(("吗？", "吗?", "吧？", "吧?")):
+        return False
+    if any(person in normalized for person in ("你", "谁", "大家", "同学", "请")):
+        return False
+    if "是不是" in normalized:
+        return True
+    return any(cue in normalized for cue in ("对吗", "是吗", "好吗", "行吗", "可以吗"))
+
+
 def _is_non_target_cue(normalized: str) -> bool:
-    """课堂事务片段：完成度、求助、纪律、同伴任务、教师复述。"""
+    """课堂事务片段：完成度、求助、纪律、同伴任务、教师复述、任务布置。"""
+    if _is_task_instruction(normalized) or _is_confirmation_only(normalized):
+        return True
     if any(cue in normalized for cue in _COMPLETION_PHRASES):
         return True
     if (
