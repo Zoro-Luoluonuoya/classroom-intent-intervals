@@ -377,6 +377,13 @@ class CourseStore:
         self.export_events()
         self.export_revisions()
 
+    def delete_event_evidence(self, event_id: str, segment_id: str) -> None:
+        with self._conn:
+            self._conn.execute(
+                "DELETE FROM event_evidence WHERE event_id = ? AND segment_id = ?",
+                (event_id, segment_id),
+            )
+
     def find_event_by_segment(self, segment_id: str) -> Optional[str]:
         row = self._conn.execute(
             "SELECT event_id FROM event_evidence WHERE segment_id = ? LIMIT 1",

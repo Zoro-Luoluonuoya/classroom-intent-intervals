@@ -99,7 +99,7 @@ PY
   local count
   count="$(tail -1 "$out/events_print.txt" | cut -d= -f2)"
   if [ "$count" -lt 3 ]; then
-    echo "[警告] live 仅 ${count} 条（<3）：本次 ASR 分段过长且片段间无 5 秒空隙；可运行 ./scripts/demo.sh replay 使用已存判定兜底。" >&2
+    echo "[警告] live 仅 ${count} 条（<3）：请检查本次 ASR 分段与模型判定；可运行 ./scripts/demo.sh replay 使用已存判定兜底。" >&2
   fi
   echo "[4/4] lookup 反查第一条事件中点" >&2
   lookup_first "$events" "$out" "$out/lookup.txt"

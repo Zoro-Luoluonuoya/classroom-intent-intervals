@@ -96,6 +96,94 @@ class BoundaryStateMachineTests(unittest.TestCase):
             finally:
                 store.close()
 
+    def test_stable_revision_detaches_new_question_and_keeps_start(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 1, 33740, 36280, "来，胡安迪，你来说。"
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_STAND_ANSWER,),
+                        confidence=1.0,
+                    ),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course",
+                        "v",
+                        2,
+                        37020,
+                        50100,
+                        "一个一个米字旁加一个小鱼糕的糕啊，米字旁加个阳羔的羔，"
+                        "它还是读作高为什么",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_STAND_ANSWER,),
+                        confidence=1.0,
+                    ),
+                )
+                fsm.revise_segment(
+                    TranscriptSegment(
+                        "course",
+                        "v",
+                        2,
+                        37020,
+                        78780,
+                        "一个一个米字旁加一个小鱼糕的糕啊，米字旁加个羊羔的羔，"
+                        "它还是读作高。为什么糕是用米字旁呢？你们知道吗？来王宏瑞"
+                        "高基本都是大米糖这些做的哦，所以它就跟大米有关系，所以他就"
+                        "用了米字旁。那除了蛋糕，你们在生活当中还吃过或者是见过哪些"
+                        "糕呢？谁来说说看来。",
+                        stable=True,
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.98,
+                    ),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 3, 79460, 84180,
+                        "以生年糕。是的，还有吗小乔",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.95,
+                    ),
+                )
+                fsm.revise_segment(
+                    TranscriptSegment(
+                        "course", "v", 3, 79460, 89200,
+                        "以生年糕，是的，还有吗？小乔，高点，对，还有吗？来，许新元。",
+                        stable=True,
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.95,
+                    ),
+                )
+                fsm.end_course(89200)
+                events = store.list_events()
+                self.assertEqual(len(events), 2)
+                self.assertEqual(events[0].intent_types, [INTENT_STAND_ANSWER])
+                self.assertEqual(events[0].end_ms, 41280)
+                self.assertEqual(events[1].start_ms, 67576)
+                self.assertEqual(events[1].intent_types, [INTENT_ANSWER_UNSPECIFIED])
+                self.assertEqual(
+                    [item.segment_id for item in events[1].evidence],
+                    ["course:v:2", "course:v:3"],
+                )
+            finally:
+                store.close()
+
     def test_previous_event_keeps_response_tail_when_next_question_starts_late(self) -> None:
         with tempfile.TemporaryDirectory() as root:
             store = CourseStore(Path(root), "course")

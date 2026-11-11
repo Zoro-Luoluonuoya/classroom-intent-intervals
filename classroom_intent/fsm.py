@@ -362,8 +362,12 @@ class EventStateMachine:
         if not merged_types:
             return self._retract_event(event)
 
+        if self._should_detach_stable_revision(event, segment, decision, evidence):
+            return self._detach_stable_revision(event, segment, decision, evidence)
+
         event.intent_types = merged_types
-        event.start_ms = min(item.start_ms for item in evidence)
+        first_evidence = min(evidence, key=lambda item: (item.start_ms, item.end_ms))
+        event.start_ms = event_start_ms(first_evidence)
         if decision.action == ACTION_CANDIDATE:
             event.confidence = decision.confidence
         elif decision.action == ACTION_NONE:
@@ -371,9 +375,70 @@ class EventStateMachine:
         event.revision += 1
         event.updated_at = utc_now()
         self.store.save_event(event)
+
         if event.intent_types != previous_types:
             self._notify("event_update", event)
         return event
+
+    def _should_detach_stable_revision(
+        self,
+        event: Event,
+        segment: TranscriptSegment,
+        decision: AnalysisDecision,
+        evidence: list[Evidence],
+    ) -> bool:
+        """终稿不再与已并入的旧证据共享意图时，允许拆回独立事件。
+
+        实时路径会先用候选（sliceType=1）片段建事件；候选文本不完整时，
+        模型可能把“新问题”误判成上一问的追问并并入。终稿到达后若意图与
+        旧证据完全不相交，且新问题起点晚于旧证据终点，就应重走“另起事件”
+        的边界判断，而不是让错误合并在终稿阶段固化。
+        """
+        if not segment.stable or decision.action != ACTION_CANDIDATE:
+            return False
+        if not decision.intent_types:
+            return False
+        others = [
+            item for item in evidence if item.segment_id != segment.segment_id
+        ]
+        if not others:
+            return False
+        active = self.store.get_active_event()
+        if active is None or active.event_id != event.event_id:
+            return False
+        own_types = set(decision.intent_types)
+        if any(own_types & set(item.intent_types) for item in others):
+            return False
+        return event_start_ms(segment) > max(item.end_ms for item in others)
+
+    def _detach_stable_revision(
+        self,
+        event: Event,
+        segment: TranscriptSegment,
+        decision: AnalysisDecision,
+        evidence: list[Evidence],
+    ) -> Optional[Event]:
+        others = [
+            item for item in evidence if item.segment_id != segment.segment_id
+        ]
+        self.store.delete_event_evidence(event.event_id, segment.segment_id)
+        event.evidence = sorted(others, key=lambda item: (item.start_ms, item.end_ms))
+        merged_types = []
+        for item in event.evidence:
+            for intent_type in item.intent_types:
+                if intent_type not in merged_types:
+                    merged_types.append(intent_type)
+        if not merged_types:
+            return self._retract_event(event)
+        event.intent_types = merged_types
+        event.start_ms = event_start_ms(event.evidence[0])
+        event.revision += 1
+        event.updated_at = utc_now()
+        self.store.save_event(event)
+        self.close_active(
+            "superseded", self._superseded_end_ms(event, event_start_ms(segment))
+        )
+        return self.handle_segment(segment, decision)
 
     def _retract_event(self, event: Event) -> None:
         payload = event.to_dict()
