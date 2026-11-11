@@ -11,6 +11,7 @@ from classroom_intent import cli
 from classroom_intent.batch import CourseJob
 from classroom_intent.course_runner import (
     CourseRunResult,
+    TimedPackets,
     _write_terminal_manifest,
     run_course_job,
 )
@@ -21,6 +22,25 @@ from classroom_intent.models import (
     TranscriptSegment,
 )
 from classroom_intent.store import CourseStore
+
+
+class TimedPacketsTests(unittest.TestCase):
+    def test_maps_audio_end_to_actual_send_wall_time(self) -> None:
+        class Inner:
+            def iter_packets(self, start_ms=0):
+                for end_ms in (200, 400, 600):
+                    yield type("Packet", (), {"end_ms": end_ms})()
+
+        clock_values = iter((0.1, 0.2, 0.3))
+        timed = TimedPackets(Inner(), started_at=0.0, clock=lambda: next(clock_values))
+        list(timed.iter_packets())
+        self.assertEqual(timed.wall_ms_for(150), 100)
+        self.assertEqual(timed.wall_ms_for(400), 200)
+        self.assertEqual(timed.wall_ms_for(999), 300)
+
+    def test_empty_timeline_returns_none(self) -> None:
+        timed = TimedPackets(type("Inner", (), {"iter_packets": lambda self, start_ms=0: iter(())})(), started_at=0.0)
+        self.assertIsNone(timed.wall_ms_for(100))
 
 
 class CourseRunnerTests(unittest.TestCase):

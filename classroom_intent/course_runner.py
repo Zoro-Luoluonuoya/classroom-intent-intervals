@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import bisect
 import json
 import threading
 import time
@@ -43,6 +44,37 @@ class LimitedPackets:
                 keep = max(1, (self.limit_ms - packet.start_ms) * 32)
                 packet = AudioPacket(packet.data[:keep], packet.start_ms, self.limit_ms)
             yield packet
+
+
+class TimedPackets:
+    """记录每个音频包实际发出的墙钟时间。
+
+    ASR 发送器允许 1 秒内最多 3 秒音频，因此音频时间轴可能领先于墙钟。
+    事件延迟必须用“包实际发出时间”作为 ASR 的起点，而不是直接用音频
+    ``end_ms``，否则会出现 ASR 在音频结束前返回的负延迟假象。
+    """
+
+    def __init__(self, inner, started_at: float, clock=time.monotonic) -> None:
+        self.inner = inner
+        self.started_at = started_at
+        self._clock = clock
+        self._ends: list[int] = []
+        self._walls: list[int] = []
+
+    def iter_packets(self, start_ms: int = 0):
+        for packet in self.inner.iter_packets(start_ms):
+            wall_ms = int((self._clock() - self.started_at) * 1000)
+            self._ends.append(int(packet.end_ms))
+            self._walls.append(wall_ms)
+            yield packet
+
+    def wall_ms_for(self, audio_ms: int) -> Optional[int]:
+        if not self._ends:
+            return None
+        index = bisect.bisect_left(self._ends, int(audio_ms))
+        if index >= len(self._ends):
+            index = len(self._ends) - 1
+        return self._walls[index]
 
 
 class NullAnalyzer:
@@ -196,15 +228,18 @@ def run_course_job(
         resolved_env = dict(env or load_env_file(ROOT / ".env"))
         resolved_env["SEEWO_ASR_SPEED"] = str(speed)
         config = AsrConfig.from_env(resolved_env)
-        packets = LimitedPackets(
-            FilePacketSource(
-                path=pcm_path,
-                audio_duration_ms=source_duration_ms,
-                packet_ms=config.packet_ms,
-                sample_rate=config.sample_rate,
-                pcm_s16le=True,
+        packets = TimedPackets(
+            LimitedPackets(
+                FilePacketSource(
+                    path=pcm_path,
+                    audio_duration_ms=source_duration_ms,
+                    packet_ms=config.packet_ms,
+                    sample_rate=config.sample_rate,
+                    pcm_s16le=True,
+                ),
+                run_limit_ms,
             ),
-            run_limit_ms,
+            started,
         )
         adapter = make_asr_adapter(job.course_id, packets, resolved_env)
         analyzer, model_version, prompt_version = _build_analyzer(
@@ -220,15 +255,34 @@ def run_course_job(
                 asr_ready_wall_ms = timed.segment_arrival_wall_ms.get(
                     evidence_segment_id, wall_ms
                 )
+                nominal_audio_end_wall_ms = int(
+                    evidence_end_ms / max(speed, 1e-9)
+                )
+                audio_end_wall_ms = packets.wall_ms_for(evidence_end_ms)
+                if audio_end_wall_ms is None:
+                    audio_end_wall_ms = nominal_audio_end_wall_ms
                 timing_row = {
                     "event_id": event.event_id,
                     "evidence_end_ms": evidence_end_ms,
                     "asr_ready_wall_ms": asr_ready_wall_ms,
                     "output_wall_ms": wall_ms,
-                    "asr_latency_ms": max(0, asr_ready_wall_ms - evidence_end_ms),
-                    "total_latency_ms": max(0, wall_ms - evidence_end_ms),
+                    # 旧口径：以 1 倍速名义播放位置为起点，保留用于与历史结果对比。
+                    "asr_latency_ms": max(0, asr_ready_wall_ms - nominal_audio_end_wall_ms),
+                    "total_latency_ms": max(0, wall_ms - nominal_audio_end_wall_ms),
                     # 兼容旧评估脚本；新脚本应优先读 total_latency_ms。
-                    "latency_ms": max(0, wall_ms - evidence_end_ms),
+                    "latency_ms": max(0, wall_ms - nominal_audio_end_wall_ms),
+                    # 新分项：以包实际发出时间为 ASR 起点，避免发送器提前导致 0 延迟。
+                    "nominal_audio_end_wall_ms": nominal_audio_end_wall_ms,
+                    "audio_end_wall_ms": audio_end_wall_ms,
+                    "send_ahead_ms": max(
+                        0, nominal_audio_end_wall_ms - audio_end_wall_ms
+                    ),
+                    "asr_latency_from_send_ms": max(
+                        0, asr_ready_wall_ms - audio_end_wall_ms
+                    ),
+                    "total_latency_from_send_ms": max(
+                        0, wall_ms - audio_end_wall_ms
+                    ),
                 }
                 analyzer_timing = getattr(analyzer, "last_timing", {}).get(
                     evidence_segment_id

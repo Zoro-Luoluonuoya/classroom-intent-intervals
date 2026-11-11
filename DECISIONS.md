@@ -209,6 +209,16 @@
 
 ---
 
+## D-021 延迟分项以音频包实际发出时间为 ASR 起点（2026-11-11 工程规则）
+
+- **结论**：`manifest.event_timings` 新增 `audio_end_wall_ms`、`nominal_audio_end_wall_ms`、`send_ahead_ms`、`asr_latency_from_send_ms`、`total_latency_from_send_ms`。ASR 分项从“覆盖证据片段结束位置的音频包实际发出时间”起算；`total_latency_ms` / `latency_ms` 保留旧的名义播放口径，避免历史 P95 不可比。
+- **适用范围**：`classroom_intent/course_runner.py` 的 `TimedPackets` 与事件 timing 行；后续所有真实 ASR 运行。离线重放不受影响。
+- **依据**：旧 `asr_latency_ms = asr_ready_wall_ms - evidence_end_ms` 把墙钟和音频时间轴混用；发送器允许短时提前最多约 3 秒，导致 28 个事件中 24 个 ASR 分项被截断为 0。单元测试见 `tests/test_course_runner.py`。
+- **作废条件**：若后续改为严格不提前发包，或验收方明确要求以音频时间轴而非实际发包时间为 ASR 起点；或新字段与总延迟出现系统性不闭合时，重新审议。
+- **状态**：代码完成、166 项单测通过；正式分项数值需在批次结束后用新代码重跑一节完整 1 倍速课程。
+
+---
+
 ## 什么才算"拍板了"
 
 | 算 | 不算 |
