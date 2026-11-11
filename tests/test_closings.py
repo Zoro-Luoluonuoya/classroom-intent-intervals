@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from classroom_intent.closings import closing_cue_position
+from classroom_intent.closings import closing_cue_position, is_course_closing
 from classroom_intent.fsm import EventStateMachine
 from classroom_intent.models import (
     ACTION_CANDIDATE,
@@ -20,6 +20,13 @@ from classroom_intent.store import CourseStore
 
 
 class ClosingCueTests(unittest.TestCase):
+    def test_course_closing_is_not_confused_with_after_class(self) -> None:
+        self.assertTrue(
+            is_course_closing("好的，来下课起立，同学们再见，老师再见。")
+        )
+        self.assertFalse(is_course_closing("那没关系，下课再找好吧。"))
+        self.assertFalse(is_course_closing("好，请坐。"))
+
     def test_explicit_sit_down_at_tail_is_closing(self) -> None:
         for text in (
             "50，25×4，100中间加起来等于150人。好，请坐。",
@@ -64,6 +71,36 @@ class ClosingStateMachineTests(unittest.TestCase):
                 )
                 self.assertIsNotNone(closed)
                 self.assertEqual(closed.end_ms, 12000)
+                self.assertEqual(closed.status, "closed_completed")
+                self.assertIsNone(store.get_active_event())
+            finally:
+                store.close()
+
+    def test_course_closing_closes_at_segment_start(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store, fsm = self._fsm(root)
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment("course_demo", "v", 0, 0, 5000, "谁来说说？"),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_type=INTENT_ANSWER_UNSPECIFIED,
+                        confidence=0.8,
+                    ),
+                )
+                closed = fsm.handle_segment(
+                    TranscriptSegment(
+                        "course_demo",
+                        "v",
+                        1,
+                        35000,
+                        36135,
+                        "好的，来下课起立，同学们再见，老师再见。",
+                    ),
+                    AnalysisDecision(action=ACTION_NONE),
+                )
+                self.assertIsNotNone(closed)
+                self.assertEqual(closed.end_ms, 35000)
                 self.assertEqual(closed.status, "closed_completed")
                 self.assertIsNone(store.get_active_event())
             finally:

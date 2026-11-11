@@ -2,14 +2,18 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from .addressing import is_individual_name_only, replace_unspecified_with_stand
+from .addressing import (
+    is_individual_name_only,
+    mentions_named_response,
+    replace_unspecified_with_stand,
+)
 from .boundaries import (
     continues_same_interaction,
     event_start_ms,
     starts_new_interaction,
     starts_new_question_round,
 )
-from .closings import closing_cue_position
+from .closings import closing_cue_position, is_course_closing
 from .models import (
     ACTION_CANDIDATE,
     ACTION_CLOSE,
@@ -17,6 +21,7 @@ from .models import (
     CLOSE_REASON_TO_STATUS,
     Event,
     Evidence,
+    INTENT_ANSWER_UNSPECIFIED,
     INTENT_STAND_ANSWER,
     RunConfig,
     TranscriptSegment,
@@ -145,6 +150,26 @@ class EventStateMachine:
         self._notify("event_update", event)
         return event
 
+    def _merge_named_response(
+        self, event: Event, segment: TranscriptSegment, decision: AnalysisDecision
+    ) -> Event:
+        """教师点名某个学生读/说时，把上一问并入并升级为站立作答。"""
+        event = self._merge_event(event, segment, decision)
+        if INTENT_ANSWER_UNSPECIFIED not in event.intent_types:
+            return event
+        event.intent_types = [
+            intent_type
+            for intent_type in event.intent_types
+            if intent_type != INTENT_ANSWER_UNSPECIFIED
+        ]
+        if INTENT_STAND_ANSWER not in event.intent_types:
+            event.intent_types.append(INTENT_STAND_ANSWER)
+        event.revision += 1
+        event.updated_at = utc_now()
+        self.store.save_event(event)
+        self._notify("event_update", event)
+        return event
+
     def handle_segment(
         self, segment: TranscriptSegment, decision: AnalysisDecision
     ) -> Optional[Event]:
@@ -171,6 +196,12 @@ class EventStateMachine:
             )
             return self.close_active(decision.close_reason, close_at)
 
+        if active is not None and is_course_closing(segment.text):
+            return self.close_active(
+                "response_completed",
+                max(segment.start_ms, active.last_evidence_end_ms),
+            )
+
         if active is not None and closing_cue_position(segment.text) is not None:
             return self._handle_closing_segment(active, segment, decision)
 
@@ -191,6 +222,15 @@ class EventStateMachine:
             return feedback_closed if feedback_closed is not None else active
 
         assert decision.intent_types
+        if (
+            active is not None
+            and INTENT_STAND_ANSWER in decision.intent_types
+            and INTENT_ANSWER_UNSPECIFIED in active.intent_types
+            and mentions_named_response(segment.text)
+            and segment.start_ms - active.last_evidence_end_ms
+            <= self.config.relay_window_ms
+        ):
+            return self._merge_named_response(active, segment, decision)
         shares_intent = active is not None and bool(
             set(active.intent_types) & set(decision.intent_types)
         )
@@ -210,13 +250,13 @@ class EventStateMachine:
             if (within_merge_window or relay) and not starts_new_round:
                 return self._merge_event(active, segment, decision)
             self.close_active(
-                "superseded", self._superseded_end_ms(active, segment.start_ms)
+                "superseded", self._superseded_end_ms(active, event_start_ms(segment))
             )
             active = None
 
         if active is not None:
             self.close_active(
-                "superseded", self._superseded_end_ms(active, segment.start_ms)
+                "superseded", self._superseded_end_ms(active, event_start_ms(segment))
             )
             active = None
 

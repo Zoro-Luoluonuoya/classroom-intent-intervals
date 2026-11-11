@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import time
 from collections import Counter
@@ -90,6 +91,7 @@ def main(argv=None) -> int:
         segments = segments[: args.limit]
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out_dir / "fsm", ignore_errors=True)
     cache_path = Path(args.cache) if args.cache else out_dir / "nlp_cache.sqlite3"
 
     env = dict(load_env_file(ROOT / ".env"))

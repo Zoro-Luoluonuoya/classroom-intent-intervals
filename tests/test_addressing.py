@@ -8,6 +8,7 @@ from classroom_intent.addressing import (
     apply_individual_address_policy,
     is_individual_name_only,
     mentions_individual_address,
+    mentions_named_response,
     mentions_trailing_individual,
     trim_history_at_group,
 )
@@ -28,6 +29,22 @@ from classroom_intent.store import CourseStore
 
 
 class AddressDetectionTests(unittest.TestCase):
+    def test_named_response_pattern(self) -> None:
+        self.assertTrue(
+            mentions_named_response("好，我请天亮你来把你的答案读一次。")
+        )
+        self.assertFalse(mentions_named_response("我请个人再来读一次。"))
+
+    def test_multiple_individual_cues_do_not_inherit_previous_name(self) -> None:
+        self.assertEqual(
+            apply_individual_address_policy(
+                (INTENT_ANSWER_UNSPECIFIED,),
+                "你来说，我喜欢吃牛瓜。嗯，你来说，我最喜欢吃的是那个草莓味的软糖。",
+                history_texts=("来乐怡，我喜欢吃棉花糖。",),
+            ),
+            (INTENT_ANSWER_UNSPECIFIED,),
+        )
+
     def test_individual_names_are_detected(self) -> None:
         for text in (
             "好，朱雨辰，请问你25×2算的是什么？",

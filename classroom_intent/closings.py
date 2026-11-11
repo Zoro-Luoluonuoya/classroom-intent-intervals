@@ -11,6 +11,16 @@ from __future__ import annotations
 
 _CLOSING_CUES = ("请坐", "坐下", "回座位")
 
+# 下课仪式是整节课的收尾，不是一次回答后的“请坐”。一旦出现，当前开放事件
+# 应在该片段起点闭合，避免把齐读、再见等仪式内容吞进上一个问答区间。
+_COURSE_CLOSING_CUES = (
+    "下课起立",
+    "下课，同学们再见",
+    "下课同学们再见",
+    "同学们再见",
+    "老师再见",
+)
+
 # 收尾词后仍允许跟随的少量语气词/称呼；超过这个长度视为教师又开了新话题。
 _MAX_TRAILING_CHARS = 12
 # 或者收尾词本身已落在片段最后 30% 的位置。
@@ -36,3 +46,9 @@ def closing_cue_position(text: str) -> float | None:
     if trailing <= _MAX_TRAILING_CHARS or position >= _MIN_NORMALIZED_POSITION:
         return position
     return None
+
+
+def is_course_closing(text: str) -> bool:
+    """是否出现明确的下课/再见仪式。"""
+    normalized = "".join((text or "").split())
+    return any(cue in normalized for cue in _COURSE_CLOSING_CUES)

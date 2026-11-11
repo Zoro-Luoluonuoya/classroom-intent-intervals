@@ -6,6 +6,8 @@ from classroom_intent.models import (
     ACTION_CANDIDATE,
     ACTION_NONE,
     INTENT_ANSWER_UNSPECIFIED,
+    INTENT_HAND_RAISE,
+    INTENT_STAND_ANSWER,
     AnalysisDecision,
     TranscriptSegment,
 )
@@ -55,6 +57,34 @@ class FeedbackLeadTests(unittest.TestCase):
                 self.assertFalse(is_feedback_lead(text))
 
 
+class ClassroomAffairPostfilterTests(unittest.TestCase):
+    def test_completion_restatement_management_and_help_are_suppressed(self) -> None:
+        for text in (
+            "是吧，诶米糕圈好了吗。",
+            "需要种子、农具、肥料、水，好大米怎么来的已经知道了啊。",
+            "怎么了看见？",
+            "我来举手的时候不要说话。",
+            "在哪你不会的举手问。",
+            "摘出那个相关的词语之后，从这两个人互相开始说一说。",
+            "谁？为什么嘴巴控制不住？好的人，请你举手示意一下我，嗯？",
+            "来嗯，节奏快一点，不拖音。预备读6前鼻音，再来一次预备读面粉很好。",
+            "今天走进第六课，一起来读一读题目6，预备读。",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(is_teacher_talk_only(text))
+
+    def test_real_invitation_still_passes_after_new_filters(self) -> None:
+        for text in (
+            "会的同学请举手回答",
+            "不会的同学请举手回答",
+            "你来说说看，这个答案是怎么来的？",
+            "谁来回答这个问题？",
+            "我们一起来读一读，谁来说说这句话是什么意思？",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(is_teacher_talk_only(text))
+
+
 class ContentCheckTests(unittest.TestCase):
     def test_content_check_question(self) -> None:
         self.assertTrue(
@@ -68,6 +98,18 @@ class ContentCheckTests(unittest.TestCase):
 
 
 class RefineDecisionTests(unittest.TestCase):
+    def test_named_response_drops_inherited_hand_label(self) -> None:
+        decision = AnalysisDecision(
+            action=ACTION_CANDIDATE,
+            intent_types=(INTENT_HAND_RAISE, INTENT_ANSWER_UNSPECIFIED),
+            confidence=0.9,
+        )
+        refined = refine_decision(
+            _segment("好，我请天亮你来把你的答案读一次。"), decision
+        )
+        self.assertEqual(refined.action, ACTION_CANDIDATE)
+        self.assertEqual(refined.intent_types, (INTENT_STAND_ANSWER,))
+
     def test_candidate_feedback_becomes_none(self) -> None:
         decision = AnalysisDecision(
             action=ACTION_CANDIDATE,

@@ -110,6 +110,24 @@ _GREETING = ("起立问好", "老师好", "同学们好", "上课", "下课", "�
 _RHETORICAL = ("是不是", "对不对", "好不好", "对吗", "行不行", "可以吗")
 _RHETORICAL_INVITE = ("谁", "请", "你", "大家", "同学", "会的", "不会的")
 
+# 课堂事务子句：完成度示意、求助、纪律、同伴任务。它们常带“举手/说一说”
+# 等作答词，但不是在邀请学生回答，必须在子句级排除，避免污染三类指标。
+_COMPLETION_CUES = (
+    "已经说完",
+    "说完的同学",
+    "画好了",
+    "写好了",
+    "做完了",
+    "做好了",
+    "完成的同学",
+    "完成的请",
+    "好了的同学",
+    "圈好了",
+)
+_HELP_CUES = ("不会的举手问", "不会的举手", "不懂的举手", "有问题举手", "不会就问")
+_PAIR_TASK_CUES = ("同桌", "两个人互相", "小组讨论", "小组交流", "小组内")
+_PAIR_TASK_VERBS = ("说", "交流", "讨论", "读")
+
 # 模型门控 v2：比规则判定更宽，只负责“值不值得问模型”，不直接产出结论。
 # 强疑问式通常不需要人称也会指向全班，例如“对不对”“可不可以”。
 _MODEL_STRONG_QUESTION = (
@@ -166,7 +184,24 @@ def _has_any(text: str, patterns: Sequence[str]) -> bool:
 
 
 def _is_excluded(clause: str) -> bool:
-    return _has_any(clause, _EXCLUDE)
+    if _has_any(clause, _EXCLUDE):
+        return True
+    if _has_any(clause, _HAND):
+        if _has_any(clause, _COMPLETION_CUES):
+            return True
+        if _has_any(clause, _HELP_CUES) and "回答" not in clause:
+            return True
+        if (
+            "不要说话" in clause
+            or "别说话" in clause
+            or ("不要" in clause and "说话" in clause)
+            or "安静" in clause
+            or "纪律" in clause
+        ):
+            return True
+    if _has_any(clause, _PAIR_TASK_CUES) and _has_any(clause, _PAIR_TASK_VERBS):
+        return True
+    return False
 
 
 def analyze_text(text: str, duration_ms: int | None = None) -> AnalysisDecision:

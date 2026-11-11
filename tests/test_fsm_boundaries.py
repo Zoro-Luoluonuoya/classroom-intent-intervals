@@ -7,6 +7,7 @@ from pathlib import Path
 from classroom_intent.fsm import EventStateMachine
 from classroom_intent.models import (
     ACTION_CANDIDATE,
+    INTENT_ANSWER_UNSPECIFIED,
     INTENT_STAND_ANSWER,
     AnalysisDecision,
     RunConfig,
@@ -24,6 +25,78 @@ def _decision() -> AnalysisDecision:
 
 
 class BoundaryStateMachineTests(unittest.TestCase):
+    def test_previous_event_keeps_response_tail_when_next_question_starts_late(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 1, 0, 5000, "来，胡安迪，你来说。"
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_STAND_ANSWER,),
+                        confidence=0.9,
+                    ),
+                )
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course",
+                        "v",
+                        2,
+                        5000,
+                        60000,
+                        "一个一个米字旁加一个小鱼糕的糕啊，米字旁加个羊羔的羔，它还是读作高。"
+                        "为什么糕是用米字旁呢？你们知道吗？",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.9,
+                    ),
+                )
+                first = store.list_events()[0]
+                self.assertEqual(first.end_ms, 10000)
+            finally:
+                store.close()
+
+    def test_named_response_merges_previous_question_and_promotes_to_stand(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            store = CourseStore(Path(root), "course")
+            fsm = EventStateMachine(store=store, config=RunConfig())
+            try:
+                fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 1, 523380, 530200,
+                        "什么是千人糕？爸爸怎么回答他的？",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_ANSWER_UNSPECIFIED,),
+                        confidence=0.9,
+                    ),
+                )
+                event = fsm.handle_segment(
+                    TranscriptSegment(
+                        "course", "v", 2, 541300, 551100,
+                        "好，我请天亮你来把你的答案读一次。",
+                    ),
+                    AnalysisDecision(
+                        action=ACTION_CANDIDATE,
+                        intent_types=(INTENT_STAND_ANSWER,),
+                        confidence=0.9,
+                    ),
+                )
+                fsm.end_course(551100)
+                self.assertEqual(len(store.list_events()), 1)
+                stored = store.list_events()[0]
+                self.assertEqual(stored.start_ms, 523380)
+                self.assertEqual(stored.intent_types, [INTENT_STAND_ANSWER])
+                self.assertEqual(stored.end_ms, 551100)
+            finally:
+                store.close()
+
     def test_event_start_moves_to_question_inside_explanation(self) -> None:
         with tempfile.TemporaryDirectory() as root:
             store = CourseStore(Path(root), "course")

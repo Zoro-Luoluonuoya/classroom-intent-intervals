@@ -233,9 +233,18 @@ def _name_clauses(text: str) -> List[str]:
     return names
 
 
+_NAMED_RESPONSE = re.compile(r"我请[^，。！？；、,.!?;：:\n]{1,6}你来")
+
+
+def mentions_named_response(text: str) -> bool:
+    """是否出现“我请某某你来读/说/回答”这种明确的单个学生应答。"""
+    normalized = "".join((text or "").split())
+    return bool(_NAMED_RESPONSE.search(normalized))
+
+
 def mentions_individual_address(text: str) -> bool:
     """文本中是否出现独立的人名子句；不判断它是否属于作答邀请。"""
-    return bool(_name_clauses(text))
+    return bool(_name_clauses(text)) or mentions_named_response(text)
 
 
 _TRAILING_NAME_PREFIX = ("好", "嗯", "啊", "哎", "来", "请", "个", "位")
@@ -267,6 +276,14 @@ def mentions_group_address(text: str) -> bool:
     """当前句是否明确面向全班；用于阻止把上一名学生的类型继承到全班问题。"""
     normalized = "".join((text or "").split())
     return any(marker in normalized for marker in _GROUP_MARKERS)
+
+
+_INDIVIDUAL_CUES = ("你来说", "你说", "请你来")
+
+
+def _individual_cue_count(text: str) -> int:
+    normalized = "".join((text or "").split())
+    return sum(normalized.count(cue) for cue in _INDIVIDUAL_CUES)
 
 
 def trim_history_at_group(texts: Sequence[str]) -> List[str]:
@@ -324,6 +341,10 @@ def apply_individual_address_policy(
     if INTENT_ANSWER_UNSPECIFIED not in intent_types:
         return tuple(intent_types)
     if current_duration_ms is not None and current_duration_ms > MAX_ADDRESS_SEGMENT_MS:
+        return tuple(intent_types)
+    # 同一片段里连续出现两次“你来说/你说”，说明教师在依次叫多名学生，
+    # 不能沿用上一名学生的点名继承，否则会把多人齐答误标为站立。
+    if _individual_cue_count(text) >= 2:
         return tuple(intent_types)
     current_addressed = mentions_individual_address(text)
     addressed = current_addressed or (

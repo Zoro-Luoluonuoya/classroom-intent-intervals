@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -132,6 +133,7 @@ def main(argv=None) -> int:
         decisions = load_decisions(Path(args.replay))
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out_dir / "fsm", ignore_errors=True)
     store = CourseStore(out_dir / "fsm", segments[0].course_id if segments else "empty")
     fsm = EventStateMachine(
         store=store,

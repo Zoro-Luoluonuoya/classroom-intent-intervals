@@ -100,3 +100,20 @@ class NonTargetShortTests(unittest.TestCase):
                 "他说的对不对？我们一起来把他的话说一下。一个数乘两个数的和等于这个数分别乘这两个数再相加。"
             )
         )
+
+
+class ClassroomAffairExclusionTests(unittest.TestCase):
+    def test_completion_help_discipline_and_pair_task_are_not_invites(self) -> None:
+        for text in (
+            "已经说完的同学可以举手示意一下黄老师了啊。",
+            "在哪你不会的举手问。",
+            "我来举手的时候不要说话。",
+            "摘出那个相关的词语之后，从这两个人互相开始说一说。",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(analyze_text(text).action, ACTION_NONE)
+
+    def test_real_hand_invitation_is_not_over_suppressed(self) -> None:
+        for text in ("会的同学请举手回答", "不会的同学请举手回答", "想到答案的把手举起来"):
+            with self.subTest(text=text):
+                self.assertEqual(analyze_text(text).action, ACTION_CANDIDATE)

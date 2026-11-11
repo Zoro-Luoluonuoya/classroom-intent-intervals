@@ -29,6 +29,10 @@ _NEW_INTERACTION_CUES = (
     "我们来看",
     "现在看",
     "再来一个",
+    "再来读一次",
+    "再读一次",
+    "再读一遍",
+    "再读一下",
 )
 
 
@@ -163,17 +167,29 @@ def event_start_offset(text: str) -> float | None:
     ):
         return None
     total = len(normalized)
+    positions = []
     position = 0
-    last_question = None
     for sentence in sentences:
-        if ("？" in sentence or "?" in sentence) and any(
-            cue in sentence for cue in _QUESTION_CUES
-        ):
-            last_question = position
+        positions.append(position)
         position += len(sentence)
-    if last_question is None:
+    question_indexes = [
+        index
+        for index, sentence in enumerate(sentences)
+        if ("？" in sentence or "?" in sentence)
+        and any(cue in sentence for cue in _QUESTION_CUES)
+    ]
+    if not question_indexes:
         return None
-    offset = last_question / total
+    # 连续问句视为同一提问回合（如“为什么……呢？你们知道吗？”），
+    # 取这一串问句的起点，避免把起点推到末尾的附加反问上。
+    first_question = question_indexes[-1]
+    while first_question > 0 and first_question - 1 in question_indexes:
+        first_question -= 1
+    offset = positions[first_question] / total
+    if 0.2 <= offset <= 0.8:
+        return offset
+    # 问句串起点过早时退回串内最后一个问句，保持原有“取末问句”的行为。
+    offset = positions[question_indexes[-1]] / total
     if offset < 0.2 or offset > 0.8:
         return None
     return offset

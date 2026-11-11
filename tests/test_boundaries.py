@@ -18,6 +18,7 @@ class NewInteractionCueTests(unittest.TestCase):
             "150人这样的题要很快口算出来，还有别的练算式方法吗？",
             "第二题有没有没没有有有",
             "每一组要种什棵树？每棵树浇两桶水。",
+            "你们找的是这句吗？是是吧，来，我请个人再来读一次。",
         ):
             with self.subTest(text=text):
                 self.assertTrue(starts_new_interaction(text))
