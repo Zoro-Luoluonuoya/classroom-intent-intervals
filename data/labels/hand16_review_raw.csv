@@ -1,0 +1,14 @@
+﻿no,course,event_id,system_start_s,system_end_s,system_types,verdict,human_types,human_end_s,note
+1,001,evt_13c870f0cf2ed805,1718.12,1779.22,"invite_hand_raise;invite_stand_answer",1,invite_hand_raise;invite_stand_answer,29:45.3s,
+2,003,evt_f6e319791768b183,873.94,900.74,"invite_hand_raise;invite_stand_answer",1,invite_hand_raise;invite_stand_answer,15:06.8s,
+3,005,evt_4dc969015aac2d97,1148.84,1174.74,"invite_hand_raise",1,invite_hand_raise,19:40.9s,
+4,006,evt_f4ed4da5f2bcb37a,166.86,209.48,"invite_hand_raise;invite_stand_answer",1,invite_hand_raise;invite_stand_answer,3:35.7s,
+5,006,evt_833881890e85fc80,1230.26,1252.38,"invite_answer_unspecified;invite_hand_raise",1,invite_hand_raise;invite_stand_answer,21:03.4s,
+6,006,evt_5536defc87f768f3,1532.82,1586.1,"invite_hand_raise;invite_stand_answer",1,invite_hand_raise;invite_stand_answer,26:00.0s,
+7,006,evt_d373672ba63a1a77,2294.54,2354.92,"invite_hand_raise",0,invite_hand_raise,39:s,提到了举手，但是实际上没有进行互动
+8,007,evt_ba3adce649d0a7ca,567.24,590.96,"invite_hand_raise",0,,,老师说的是同意的举手，没有明确要求作答
+9,007,evt_9d7b9122d2ce581a,1102.72,1138.98,"invite_answer_unspecified;invite_hand_raise",1,invite_stand_answer,19:05.0s,老师询问的是还有谁没举手，然后点名了一个学生回答，随后又重新点名了一个学生回答问题
+10,007,evt_6e8c7e7c4a0682ca,1410.34,1442.82,"invite_hand_raise",1,invite_hand_raise;invite_stand_answer,23:58.0s,
+11,007,evt_c9e505bf67376a06,2268.34,2306.14,"invite_hand_raise",0,invite_hand_raise;invite_stand_answer,38:s,老师问的是谁还没举手回答，然后点了一个学生，意思说这个学生还没回答过问题还不举手
+12,014,evt_d6c4de6d8d0894af,903.64,933.94,"invite_hand_raise",0,,,这个举手是表示自己是赞成，而不是举手回答问题
+13,016,evt_2284d35ec0d306cb,835.94,844.4,"invite_hand_raise",1,invite_hand_raise;invite_stand_answer,14:10.4s,
