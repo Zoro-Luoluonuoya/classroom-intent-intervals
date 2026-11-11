@@ -3,7 +3,11 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from .addressing import is_individual_name_only, replace_unspecified_with_stand
-from .boundaries import continues_same_interaction, starts_new_interaction
+from .boundaries import (
+    continues_same_interaction,
+    event_start_ms,
+    starts_new_interaction,
+)
 from .closings import closing_cue_position
 from .models import (
     ACTION_CANDIDATE,
@@ -49,7 +53,7 @@ class EventStateMachine:
 
     def _new_event(self, segment: TranscriptSegment, decision: AnalysisDecision) -> Event:
         assert decision.intent_types
-        start_ms = segment.start_ms
+        start_ms = event_start_ms(segment)
         intent_types = list(decision.intent_types)
         evidence = [self._evidence(segment, decision)]
         pending = self._pending_addressee
@@ -184,7 +188,14 @@ class EventStateMachine:
                 segment.start_ms - active.last_evidence_end_ms
                 <= self.config.merge_gap_ms
             )
-            if within_merge_window and not starts_new_interaction(segment.text):
+            relay = (
+                continues_same_interaction(segment.text)
+                and segment.start_ms - active.last_evidence_end_ms
+                <= self.config.relay_window_ms
+            )
+            if (within_merge_window or relay) and not starts_new_interaction(
+                segment.text
+            ):
                 return self._merge_event(active, segment, decision)
             self.close_active(
                 "superseded", self._superseded_end_ms(active, segment.start_ms)

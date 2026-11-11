@@ -25,6 +25,7 @@ from .models import (
     AnalysisDecision,
     TranscriptSegment,
 )
+from .postfilter import refine_decision
 
 
 _CLAUSE_SPLIT = re.compile(r"[，。！？；、,.!?;：:\n]+")
@@ -255,11 +256,14 @@ class RuleIntentAnalyzer:
             current_duration_ms=segment.end_ms - segment.start_ms,
         )
         if intent_types == decision.intent_types:
-            return decision
-        return AnalysisDecision(
-            action=decision.action,
-            intent_types=intent_types,
-            confidence=decision.confidence,
+            return refine_decision(segment, decision)
+        return refine_decision(
+            segment,
+            AnalysisDecision(
+                action=decision.action,
+                intent_types=intent_types,
+                confidence=decision.confidence,
+            ),
         )
 
 

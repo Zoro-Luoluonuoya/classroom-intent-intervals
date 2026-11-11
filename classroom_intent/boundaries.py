@@ -7,6 +7,11 @@ ASR 没有教师/学生说话人标签，无法直接知道“谁在什么时候
 
 from __future__ import annotations
 
+import re
+
+
+_SENTENCE_SPLIT = re.compile(r"(?<=[。！？!?])")
+
 
 _NEW_INTERACTION_CUES = (
     "下一题",
@@ -34,6 +39,7 @@ _RELAY_CUES = (
     "接着说",
     "继续说",
     "再接着说",
+    "再说一遍",
 )
 
 
@@ -54,4 +60,65 @@ def continues_same_interaction(text: str) -> bool:
     """教师把同一问题交给下一位学生继续回答，而不是开启新问题。"""
     normalized = "".join((text or "").split())
     return any(cue in normalized for cue in _RELAY_CUES)
+
+
+_QUESTION_CUES = (
+    "吗",
+    "呢",
+    "什么",
+    "怎么",
+    "为什么",
+    "哪",
+    "谁",
+    "多少",
+    "几",
+    "是不是",
+    "对不对",
+    "有没有",
+)
+
+
+def event_start_offset(text: str) -> float | None:
+    """长片段中最后一个提问句的归一化起点。
+
+    ASR 片段常把“教师讲解 + 提问 + 点名”粘在一起。事件起点应落在提问句，
+    而不是整段讲解的开头。只在最后一个问句位于片段 20%–80% 时生效，避免
+    把短片段或“提问后再补一句仪式性反问”的片段起点推到末尾。
+    """
+    normalized = "".join((text or "").split())
+    if len(normalized) < 12:
+        return None
+    sentences = [item for item in _SENTENCE_SPLIT.split(normalized) if item]
+    first = sentences[0]
+    if (
+        "？" in first
+        or "?" in first
+        or first.startswith(_NEW_TASK_PREFIXES)
+        or any(cue in first for cue in _NEW_INTERACTION_CUES)
+    ):
+        return None
+    total = len(normalized)
+    position = 0
+    last_question = None
+    for sentence in sentences:
+        if ("？" in sentence or "?" in sentence) and any(
+            cue in sentence for cue in _QUESTION_CUES
+        ):
+            last_question = position
+        position += len(sentence)
+    if last_question is None:
+        return None
+    offset = last_question / total
+    if offset < 0.2 or offset > 0.8:
+        return None
+    return offset
+
+
+def event_start_ms(segment) -> int:
+    """在片段内部定位提问起点；找不到时退回片段起点。"""
+    offset = event_start_offset(getattr(segment, "text", ""))
+    if offset is None:
+        return segment.start_ms
+    duration = max(0, segment.end_ms - segment.start_ms)
+    return segment.start_ms + int(duration * offset)
 

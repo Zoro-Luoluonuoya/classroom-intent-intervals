@@ -34,6 +34,7 @@ from .models import (
     AnalysisDecision,
     TranscriptSegment,
 )
+from .postfilter import refine_decision
 from .rules import (
     analyze_text,
     is_non_target_short,
@@ -650,14 +651,18 @@ class PlatformNlpAnalyzer:
     ) -> AnalysisDecision:
         if decision.intent_types and is_non_target_short(segment.text):
             self.stats["post_filtered"] += 1
-            return AnalysisDecision()
+            return refine_decision(segment, AnalysisDecision())
         if (
             not decision.intent_types
             and rule_decision.action == ACTION_CANDIDATE
             and is_strong_rule_invitation(segment.text)
         ):
-            return self._apply_address_policy(segment, rule_decision, history)
-        return self._apply_address_policy(segment, decision.to_analysis(), history)
+            return refine_decision(
+                segment, self._apply_address_policy(segment, rule_decision, history)
+            )
+        return refine_decision(
+            segment, self._apply_address_policy(segment, decision.to_analysis(), history)
+        )
 
     def _apply_address_policy(
         self,
@@ -716,7 +721,9 @@ class PlatformNlpAnalyzer:
             consult = should_consult_model(segment.text, self.gate_version)
         if not consult:
             self.stats["rule_passthrough"] += 1
-            return self._apply_address_policy(segment, rule_decision, history)
+            return refine_decision(
+                segment, self._apply_address_policy(segment, rule_decision, history)
+            )
         self.stats["gate_hits"] += 1
 
         segment_id = segment.segment_id
@@ -747,7 +754,7 @@ class PlatformNlpAnalyzer:
                 decision = decision_from_payload(payload)
             except Exception:
                 self.stats["degraded"] += 1
-                return rule_decision
+                return refine_decision(segment, rule_decision)
             self._last_attempt[segment_id] = segment.end_ms
             self.cache.put(key, used_model, payload, usage)
             if decision.intent_types:

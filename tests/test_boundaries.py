@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from classroom_intent.boundaries import starts_new_interaction
+from classroom_intent.boundaries import (
+    continues_same_interaction,
+    event_start_offset,
+    starts_new_interaction,
+)
 
 
 class NewInteractionCueTests(unittest.TestCase):
@@ -26,6 +30,32 @@ class NewInteractionCueTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertFalse(starts_new_interaction(text))
+
+
+class EventStartOffsetTests(unittest.TestCase):
+    def test_explanation_before_question_is_trimmed(self) -> None:
+        text = (
+            "一个是不能乘两个数的，和等于这个数分别乘这两个数再相加，"
+            "这叫做乘法分配率。好，那可以用字母表示吗？用字母表示啊，孙梦洁。"
+        )
+        offset = event_start_offset(text)
+        self.assertIsNotNone(offset)
+        self.assertGreater(offset, 0.5)
+        self.assertLess(offset, 0.9)
+
+    def test_segment_starting_with_question_is_not_trimmed(self) -> None:
+        for text in (
+            "那这样的两句话你还可以怎么说呢？比如说，第一句啊……",
+            "下一题下面哪些算式是正确的第一题。",
+            "12的十位1去分别乘25，对不对？所以这个50是怎么来的？",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(event_start_offset(text))
+
+
+class RelayCueTests(unittest.TestCase):
+    def test_restatement_is_same_interaction(self) -> None:
+        self.assertTrue(continues_same_interaction("再说一遍，A×B减的。"))
 
 
 if __name__ == "__main__":
