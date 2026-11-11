@@ -23,6 +23,7 @@ document.getElementById('stop').onclick=()=>{au.pause();au.currentTime=0;autoSto
 document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{au.currentTime=Math.max(0,au.currentTime+Number(b.dataset.nudge));});
 document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{au.playbackRate=Number(b.dataset.rate);});
 document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();au.paused?au.play():au.pause();}if(e.code==='ArrowLeft'){e.preventDefault();au.currentTime=Math.max(0,au.currentTime-1);}if(e.code==='ArrowRight'){e.preventDefault();au.currentTime+=1;}});
+au.dataset.course=DATA[0].course;au.src=DATA[0].audio;
 const host=document.getElementById('host');let html='<div class="card"><table><thead><tr><th>#</th><th>课程</th><th>时间 (m:ss.s)</th><th>原话</th><th>初筛意见</th><th>备注</th></tr></thead><tbody>';
 for(const r of DATA){html+='<tr data-no="'+r.no+'"><td class="num">'+r.no+'</td><td>'+r.course+'</td><td class="t"><button data-no="'+r.no+'">▶ '+fmt(r.start)+'</button><br><small>到 '+fmt(r.end)+'</small></td><td class="text">'+esc(r.text)+'</td><td class="suggest"><span class="tag '+(r.suggest.includes('疑似')||r.suggest.includes('待复核')?'hot':'')+'">'+esc(r.suggest)+'</span></td><td class="note">'+esc(r.note)+'</td></tr>';}
 html+='</tbody></table></div>';host.innerHTML=html;
