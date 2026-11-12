@@ -4,7 +4,7 @@
 
 当前已打通「原始音频 → PCM → 流式 ASR → 意图分析 → 事件区间 → 持久化/查询」全链路：PCM 解码、流式识别、候选/终稿双轨、事件状态机、SQLite 持久化、检查点恢复和查询 CLI。意图侧主通道为豆包网关 `doubao-seed-2-0-lite-260428`（OpenAI 兼容接口，关闭 reasoning），保留希沃平台 NLP 作为可切换兜底；同时保留规则基线用于预筛和降级。数据范围为 `data/raw/` 中全部 17 节课程。
 
-当前进度：001–016 16 门均有 completed manifest；本批次 12 completed + 4 续跑 skipped，0 失败，017 整课完成；190 项单测通过；001 前 3 分钟 live 演示可复现。017 全课开发口径（34 标注窗口）v14 为 P 96.9% / R 91.2%，豆包为 P 93.55% / R 85.29%；008 冻结后的无偏盲审为 P 0% / R 0%，失败点在事件切分粒度，**不能据此宣称跨课质量达标**。**另：010、013 两节为英语授课，中文门控与 Prompt 整类失效（人工抽听分别 13/22 条作答邀请未识别），已剔出识别质量分母；因此跨课质量结论仅对 15 门中文课成立。**&#8203; 完整现状见 `docs/进展汇报.md`。
+当前进度：001–016 16 门均有 completed manifest；本批次 12 completed + 4 续跑 skipped，0 失败，017 整课完成；190 项单测通过；001 前 3 分钟 live 演示可复现。017 全课开发口径（34 标注窗口）v14 为 P 96.9% / R 91.2%，豆包为 P 93.55% / R 85.29%；008 冻结后的无偏盲审为 P 0% / R 0%，失败点在事件切分粒度，**不能据此宣称跨课质量达标**。**另：010、013 两节为英语授课，中文门控与 Prompt 整类失效（人工抽听分别 13/22 条作答邀请未识别），已剔出识别质量分母；因此跨课质量结论仅对 15 门中文课成立。**&#8203; 完整现状见 `docs/05-验收与交付/进展汇报.md`。
 
 ## 快速验证
 
@@ -70,7 +70,7 @@ python3 -m classroom_intent lookup \
 
 ```bash
 # 核对 17 节课的 MD5、时长、采样率、声道和编码
-python3 scripts/check_audio.py --markdown docs/data-qc-2026-11-10.md
+python3 scripts/check_audio.py --markdown docs/06-审计/data-qc-2026-11-10.md
 
 # 只生成计划，不调用 ASR
 python3 -m classroom_intent batch --dry-run
@@ -106,8 +106,8 @@ python3 scripts/replay_segments.py   --segments data/runs/s3_full_017/<course>/s
 
 原始音频位于 `data/raw/`，处理过程只读，不覆盖源文件。
 
-ASR 凭据配置模板见 `.env.example`，说明见 `docs/配置说明.md`。`.env` 只保存在本机，不提交到仓库。
-ASR 联调过程与历史阻塞项汇总在 `docs/阻塞清单-ASR接入.md`（含 ticket 鉴权、音频格式、模型选择）。
+ASR 凭据配置模板见 `.env.example`，说明见 `docs/05-验收与交付/配置说明.md`。`.env` 只保存在本机，不提交到仓库。
+ASR 联调过程与历史阻塞项汇总在 `docs/90-归档/阻塞清单-ASR接入.md`（含 ticket 鉴权、音频格式、模型选择）。
 
 真实 ASR 需要 WebSocket 客户端依赖：`python3 -m pip install -r requirements.txt`。仅跑 fake/ mock 链路不需要安装，单测只用标准库。
 
@@ -118,4 +118,4 @@ ASR 联调过程与历史阻塞项汇总在 `docs/阻塞清单-ASR接入.md`（�
 - 不训练 ASR 或意图模型；
 - 三类事件之外的讲解、自问自答和纪律管理不作为目标输出。
 
-工程口径以 `docs/spec.md` 为准。
+工程口径以 `docs/01-方案/spec.md` 为准。

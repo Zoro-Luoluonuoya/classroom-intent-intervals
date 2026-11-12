@@ -56,12 +56,12 @@ echo "[verify] $ROOT"
 check "AGENTS.md 存在"              test -f "$ROOT/AGENTS.md"
 check "CLAUDE.md 存在"              test -f "$ROOT/CLAUDE.md"
 check "DECISIONS.md 存在"           test -f "$ROOT/DECISIONS.md"
-check "docs/spec.md 存在"           test -f "$ROOT/docs/spec.md"
-check "docs/MISTAKE-LOG.md 存在"    test -f "$ROOT/docs/MISTAKE-LOG.md"
+check "docs/01-方案/spec.md 存在"           test -f "$ROOT/docs/01-方案/spec.md"
+check "docs/90-归档/MISTAKE-LOG.md 存在"    test -f "$ROOT/docs/90-归档/MISTAKE-LOG.md"
 
 # --- 内容有效性（防"文件在但只有模板占位"）---
-if [ -f "$ROOT/docs/spec.md" ]; then
-    n=$(count_items "$ROOT/docs/spec.md" "明确不做")
+if [ -f "$ROOT/docs/01-方案/spec.md" ]; then
+    n=$(count_items "$ROOT/docs/01-方案/spec.md" "明确不做")
     if [ "$n" -ge 5 ]; then
         echo "  ok    spec「明确不做」有 $n 条真实条目（要求 ≥5）"
     else
@@ -138,7 +138,7 @@ fi
 echo ""
 if [ "$fail" -ne 0 ]; then
     echo "[verify] $fail 项失败。这是正常的——说明模板还没被填成你自己的项目。"
-    echo "[verify] 填完 docs/spec.md 的「明确不做」和 DECISIONS.md 的第一条决策再跑一次。"
+    echo "[verify] 填完 docs/01-方案/spec.md 的「明确不做」和 DECISIONS.md 的第一条决策再跑一次。"
     exit 1
 fi
 echo "[verify] 全部通过"

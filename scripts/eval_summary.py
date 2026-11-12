@@ -7,7 +7,7 @@
 
 用法：
     python3 scripts/eval_summary.py              # 打印到终端
-    python3 scripts/eval_summary.py --write      # 同时写 docs/实验记录-017.md
+    python3 scripts/eval_summary.py --write      # 同时写 docs/03-实验记录/实验记录-017.md
 """
 
 from __future__ import annotations
@@ -181,7 +181,7 @@ def combined_refine2_section(rows: List[Dict[str, object]]) -> List[str]:
 def to_markdown(rows: List[Dict[str, object]]) -> str:
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines: List[str] = []
-    lines.append("> 人工判定口径与依据见 [docs/标注口径-017-人工判定.md](标注口径-017-人工判定.md)。")
+    lines.append("> 人工判定口径与依据见 [docs/04-标注与复核/标注口径-017-人工判定.md](标注口径-017-人工判定.md)。")
     lines.append("")
     lines.append("# 017 课程实验记录（自动生成）")
     lines.append("")
@@ -291,7 +291,7 @@ def risk_section(rows: List[Dict[str, object]]) -> List[str]:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="汇总 017 实验指标")
-    parser.add_argument("--write", action="store_true", help="写入 docs/实验记录-017.md")
+    parser.add_argument("--write", action="store_true", help="写入 docs/03-实验记录/实验记录-017.md")
     args = parser.parse_args(argv)
 
     rows = load_rows()

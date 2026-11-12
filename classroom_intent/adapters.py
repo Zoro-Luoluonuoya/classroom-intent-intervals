@@ -158,7 +158,7 @@ class WebSocketTransport:
 def build_ws_url(config: AsrConfig, ticket: str, app_id: str, user_id: str) -> str:
     """把 ticket 与识别参数拼到 WS 地址上。
 
-    参数命名依据 `docs/需求原始材料/ASR接口摘要-2025-05-26.md`：握手 query 一律
+    参数命名依据 `docs/00-需求/ASR接口摘要-2025-05-26.md`：握手 query 一律
     snake_case（`app_id` / `user_id` / `ticket` / `engine_model_type` /
     `voice_format` / `model_type` / `sample_rate`）。注意响应 JSON 是 camelCase
     （`voiceText` / `startTime` / `finalFlag` / `sliceType`），不要与 query 混用。

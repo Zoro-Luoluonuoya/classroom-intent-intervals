@@ -1,6 +1,6 @@
 """WS 握手 query 的参数命名测试。
 
-依据 `docs/需求原始材料/ASR接口摘要-2025-05-26.md`：握手 query 一律 snake_case。
+依据 `docs/00-需求/ASR接口摘要-2025-05-26.md`：握手 query 一律 snake_case。
 这条测试的作用是防止有人“顺手改成 camelCase”——请求是 snake_case，响应才是 camelCase，
 两者混用会让握手失败，而失败信息不会告诉你哪个字段错了。
 """
