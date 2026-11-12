@@ -106,7 +106,8 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `docs/reports/v3-baseline.html`、`v12.html`、`v14.html` | 三轮模型测试可视化报告（含折叠的输入/原始输出） |
+| `docs/reports/17courses-doubao.html` | **17 课全量轮**：1,296 次真实调用、逐课费用、候选片段级折叠明细 |
+| `docs/reports/v3-baseline.html`、`v12.html`、`v14.html` | 017 逐版对照：v3 基线（75 次调用）+ 两轮规则重放（0 次调用） |
 | `docs/flowcharts.html` | 流程图 |
 
 ## 九、归档（不进仓库）

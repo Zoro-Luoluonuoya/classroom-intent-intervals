@@ -44,9 +44,9 @@ class ReqMapFreshnessTests(unittest.TestCase):
         self.assertTrue(hrefs, "页面里没有任何文档锚点")
         self.assertEqual(hrefs - anchors, set(), "存在指向不存在锚点的链接")
 
-    def test_page_covers_all_38_requirements(self):
+    def test_page_covers_all_42_requirements(self):
         rows = re.findall(r'<td class="n">(\d+)</td>', self.text)
-        self.assertEqual(len(rows), 38, f"导航表格应有 38 行，实际 {len(rows)}")
+        self.assertEqual(len(rows), 42, f"导航表格应有 42 行（38 需求 + 4 交付要求），实际 {len(rows)}")
 
 
 if __name__ == "__main__":

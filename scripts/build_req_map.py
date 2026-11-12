@@ -35,7 +35,7 @@ OUT = DOCS / "需求导航图.html"
 PACK_ONLY = False   # True = 只收当前 DOCS 目录内的文档（生成答辩包版本时打开）
 
 TITLE = "需求导航图"
-SUBTITLE = "38 条需求 ＋ 4 条验收口径 → 落到哪份文档，点了就看"
+SUBTITLE = "38 条需求 ＋ 4 条交付要求 ＋ 4 条验收口径 → 落到哪份文档，点了就看"
 
 CAT_ORDER = ["00-需求", "01-方案", "02-决策与约定", "03-实验记录", "04-标注与复核",
              "05-验收与交付", "06-审计", "90-归档"]
@@ -359,7 +359,7 @@ q.addEventListener('input',()=>{
 
 def build() -> str:
     rows = parse_rows()
-    assert len(rows) == 38, f"索引表应有 38 行，实际 {len(rows)}"
+    assert len(rows) == 42, f"索引表应有 42 行（38 需求 + 4 交付要求），实际 {len(rows)}"
     docs = collect_docs(rows)
 
     def anchor(rel: str) -> str | None:
@@ -379,7 +379,7 @@ def build() -> str:
             ('<p class="sub" style="margin-top:6px;font-size:13.5px">配套 PPT：答辩-课堂互动意图区间识别.pptx（28 页）。'
              '本页只收答辩包内的文档，标灰的路径属于完整仓库、未随包发放。</p>' if PACK_ONLY else ''),
             '<div class="meta">',
-            "<div><b>38</b>条需求逐条落位</div>",
+            "<div><b>42</b>条要求逐条落位</div>",
             "<div><b>4</b>条验收口径（spec §3）</div>",
             f"<div><b>{len(docs)}</b>份文档已内嵌本页</div>",
             "<div><b>360</b>条事件 / 17 课</div>",
@@ -410,7 +410,8 @@ def build() -> str:
 
     groups = [(1, 23, "二、需求第 2 节：识别能力与工程要求（#1–#23）"),
               (24, 35, "三、验收目标 3.1 拆解（#24–#35）"),
-              (36, 38, "四、约束（#36–#38）")]
+              (36, 38, "四、约束（#36–#38）"),
+              (39, 42, "五、交付要求：怎么交（#39–#42）")]
     for lo, hi, title in groups:
         page.append(f'<h2 class="sec">{title}</h2>')
         page.append("<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>")
@@ -432,14 +433,14 @@ def build() -> str:
             page.append(f'<td class="st"><span class="b-{cls}">{label}</span>{note_html}</td></tr>')
         page.append("</tbody></table>")
 
-    page.append('<h2 class="sec">五、常被追问的十个问题</h2><div class="asks">')
+    page.append('<h2 class="sec">六、常被追问的十个问题</h2><div class="asks">')
     for q_, rel in ASK:
         if PACK_ONLY and anchor(rel) is None:
             continue
         page.append(f'<div data-kw="{html.escape(q_)}"><span>{html.escape(q_)}</span>{link(rel)}</div>')
     page.append("</div>")
 
-    page.append('<h2 class="sec" id="docs">六、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>')
+    page.append('<h2 class="sec" id="docs">七、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>')
     page.append('<p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，'
                 '便于在编辑器里打开同一份文件。</p>')
 

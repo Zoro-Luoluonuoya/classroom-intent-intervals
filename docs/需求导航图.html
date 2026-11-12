@@ -73,12 +73,12 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 @media print{.search{display:none}}
 </style></head><body id='top'>
 <header><div class="wrap">
-<h1>需求导航图</h1><p class="sub">38 条需求 ＋ 4 条验收口径 → 落到哪份文档，点了就看</p>
+<h1>需求导航图</h1><p class="sub">38 条需求 ＋ 4 条交付要求 ＋ 4 条验收口径 → 落到哪份文档，点了就看</p>
 
 <div class="meta">
-<div><b>38</b>条需求逐条落位</div>
+<div><b>42</b>条要求逐条落位</div>
 <div><b>4</b>条验收口径（spec §3）</div>
-<div><b>68</b>份文档已内嵌本页</div>
+<div><b>69</b>份文档已内嵌本页</div>
 <div><b>360</b>条事件 / 17 课</div>
 </div></div></header>
 <div class="wrap">
@@ -451,7 +451,56 @@ P95 6.988 s（30 个最终事件）；
 </td>
 <td class="st"><span class="b-warn">边界</span><br><span style="font-size:12px;color:#8B97A8">原始链接不可用，已用替代依据</span></td></tr>
 </tbody></table>
-<h2 class="sec">五、常被追问的十个问题</h2><div class="asks">
+<h2 class="sec">五、交付要求：怎么交（#39–#42）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="39提交六样：方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果与汇总报告`docs/01-方案/`、`classroom_intent/`、`docs/05-验收与交付/配置说明.md`、`docs/05-验收与交付/演示脚本.md`、`docs/05-验收与交付/最终Prompt.md`、`docs/05-验收与交付/逐课分析结果-16课.md`、`docs/05-验收与交付/汇总报告.md`">
+<td class="n">39</td><td>提交六样：方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果与汇总报告</td><td>
+
+<code>01-方案/</code>
+、
+<code>classroom_intent/</code>
+、
+<a href="#d-05-验收与交付－配置说明">05-验收与交付/配置说明.md</a>
+、
+<a href="#d-05-验收与交付－演示脚本">05-验收与交付/演示脚本.md</a>
+、
+<a href="#d-05-验收与交付－最终Prompt">05-验收与交付/最终Prompt.md</a>
+、
+<a href="#d-05-验收与交付－逐课分析结果-16课">05-验收与交付/逐课分析结果-16课.md</a>
+、
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="40演示一次从音频输入到区间输出的完整运行`docs/05-验收与交付/完整运行报告-001-180s.md`（001 前 180 秒：5 条区间、首结果 1,038 ms、0.0011 元）">
+<td class="n">40</td><td>演示一次从音频输入到区间输出的完整运行</td><td>
+
+<a href="#d-05-验收与交付－完整运行报告-001-180s">05-验收与交付/完整运行报告-001-180s.md</a>
+（001 前 180 秒：5 条区间、首结果 1,038 ms、0.0011 元）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="41每轮实际调用模型的测试生成可视化报告（场景 / Prompt / 改动 / 结果 / 失败案例 / 耗时费用 + 折叠明细）；只重放规则的验证单独记录`docs/reports/17courses-doubao.html`（17 课 1,296 次调用）、`docs/reports/v3-baseline.html`（017 基线 75 次）；重放轮 `docs/reports/v12.html`、`docs/reports/v14.html` 单独记录（0 次调用）">
+<td class="n">41</td><td>每轮实际调用模型的测试生成可视化报告（场景 / Prompt / 改动 / 结果 / 失败案例 / 耗时费用 + 折叠明细）；只重放规则的验证单独记录</td><td>
+
+<code>reports/17courses-doubao.html</code>
+（17 课 1,296 次调用）、
+<code>reports/v3-baseline.html</code>
+（017 基线 75 次）；重放轮 
+<code>reports/v12.html</code>
+、
+<code>reports/v14.html</code>
+ 单独记录（0 次调用）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="42汇总报告对比首版与最终版：改动效果、尚未解决的问题、后续建议；课堂数据仅用于本课题，凭据不入代码 / 日志 / 报告`docs/05-验收与交付/汇总报告.md` §1（首版 vs 最终版）、§2（六项改动效果）、§5（后续建议 + 数据合规）">
+<td class="n">42</td><td>汇总报告对比首版与最终版：改动效果、尚未解决的问题、后续建议；课堂数据仅用于本课题，凭据不入代码 / 日志 / 报告</td><td>
+
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+ §1（首版 vs 最终版）、§2（六项改动效果）、§5（后续建议 + 数据合规）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+</tbody></table>
+<h2 class="sec">六、常被追问的十个问题</h2><div class="asks">
 <div data-kw="三类互动怎么定义、边界在哪"><span>三类互动怎么定义、边界在哪</span><a href="#d-01-方案－spec">01-方案/spec.md</a></div>
 <div data-kw="为什么动作不等于意图（问题定义）"><span>为什么动作不等于意图（问题定义）</span><a href="#d-01-方案－课题全景说明-2026-11-11">01-方案/课题全景说明-2026-11-11.md</a></div>
 <div data-kw="规则是怎么从人工复查里长出来的"><span>规则是怎么从人工复查里长出来的</span><a href="#d-03-实验记录－S5-事件级评估-017-0-1200s">03-实验记录/S5-事件级评估-017-0-1200s.md</a></div>
@@ -463,7 +512,7 @@ P95 6.988 s（30 个最终事件）；
 <div data-kw="一条命令怎么复现"><span>一条命令怎么复现</span><a href="#d-05-验收与交付－演示脚本">05-验收与交付/演示脚本.md</a></div>
 <div data-kw="全部文档怎么组织（九类索引）"><span>全部文档怎么组织（九类索引）</span><a href="#d-README">README.md</a></div>
 </div>
-<h2 class="sec" id="docs">六、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>
+<h2 class="sec" id="docs">七、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>
 <p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，便于在编辑器里打开同一份文件。</p>
 <article id="d-00-需求－ASR接口摘要-2025-05-26">
 <div class="doc-head"><span class="path">docs/00-需求/ASR接口摘要-2025-05-26.md</span><a href="#top">↑ 回到导航</a></div>
@@ -503,6 +552,17 @@ P95 6.988 s（30 个最终事件）；
 <li>WebSocket 并发数、限流、单连接最大时长和断线重连约定。</li>
 </ul>
 <p>上述信息需要项目方提供凭据或接口文档后才能进行真实联调；在此之前，ASR 客户端只实现可替换适配器与协议测试，不能宣称真实接入通过。</p>
+</article>
+<article id="d-00-需求－交付要求-2026-11-09">
+<div class="doc-head"><span class="path">docs/00-需求/交付要求-2026-11-09.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>交付要求（2026-11-09）</h2>
+<blockquote><p>来源：用户提供的任务书截图，「4. 交付要求」一节，逐字转写（2026-11-12 录入）。<br>与《需求原文》的关系：<a class="docref" href="#d-00-需求－需求原文-2026-11-09"><code>docs/00-需求/需求原文-2026-11-09.md</code></a> 定义<b>做什么</b>（第 2 节需求、第 3 节验收目标），本文件定义<b>怎么交</b>。<br>归属：验收时两份都要满足；本条目不覆盖、不修改需求原文。</p></blockquote>
+<h3>4. 交付要求</h3>
+<p>提交方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果和汇总报告，并演示一次从音频输入到区间输出的完整运行。</p>
+<p>每轮实际调用模型的测试生成一份可视化报告，写清测试场景、Prompt、本轮改动、结果、失败案例、耗时和费用。具体输入、原始输出和程序处理结果折叠展示。只重放规则的验证单独记录。</p>
+<p>汇总报告对比首个版本和最终版本，说明各项改动的效果、尚未解决的问题和后续建议。课堂数据仅用于本课题测试，凭据不得写入代码、日志或报告。</p>
+<h3>落地位置（逐条对应，便于核对）</h3>
+<div class="tw"><table><thead><tr><th>段落</th><th>要求</th><th>落在哪</th></tr></thead><tbody><tr><td>第 1 段</td><td>六样提交物</td><td>方案文档 <code>docs/01-方案/</code>；代码 <code>classroom_intent/</code>；配置 <a class="docref" href="#d-05-验收与交付－配置说明"><code>docs/05-验收与交付/配置说明.md</code></a>；运行说明 <a class="docref" href="#d-05-验收与交付－演示脚本"><code>docs/05-验收与交付/演示脚本.md</code></a>；最终 Prompt <a class="docref" href="#d-05-验收与交付－最终Prompt"><code>docs/05-验收与交付/最终Prompt.md</code></a>；十课分析 <a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a>；汇总报告 <a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a></td></tr><tr><td>第 1 段</td><td>演示一次完整运行</td><td><a class="docref" href="#d-05-验收与交付－完整运行报告-001-180s"><code>docs/05-验收与交付/完整运行报告-001-180s.md</code></a>（001 前 180 秒，音频进、5 条区间出）</td></tr><tr><td>第 2 段</td><td>每轮实际调用模型的测试 → 可视化报告</td><td><code>docs/reports/17courses-doubao.html</code>（17 课 1,296 次调用）、<code>docs/reports/v3-baseline.html</code>（017 基线 75 次）</td></tr><tr><td>第 2 段</td><td>只重放规则的验证单独记录</td><td><code>docs/reports/v12.html</code>、<code>docs/reports/v14.html</code>（0 次调用、0 元增量，报告内注明）</td></tr><tr><td>第 3 段</td><td>汇总报告：首版 vs 最终版 + 效果 + 未解决 + 建议</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a> §1（首版/最终版）、§2（各项改动效果）、§5（后续建议）</td></tr><tr><td>第 3 段</td><td>课堂数据仅用于本课题；凭据不入代码/日志/报告</td><td>汇总报告 §5「数据合规」；<code>.env</code> 未入库，全仓检索 appId / secret 字面量 0 命中</td></tr></tbody></table></div>
 </article>
 <article id="d-00-需求－需求原文-2026-11-09">
 <div class="doc-head"><span class="path">docs/00-需求/需求原文-2026-11-09.md</span><a href="#top">↑ 回到导航</a></div>
@@ -4525,6 +4585,9 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 30000 --analyzer nlp
 <p>四类"部分具备"及原因：</p>
 <div class="tw"><table><thead><tr><th>条目</th><th>缺口</th><th>性质</th></tr></thead><tbody><tr><td>#28 识别质量</td><td>跨课不达标（008 为 0/0）</td><td>研究问题，非执行缺失</td></tr><tr><td>#34 ASR 耗时</td><td>只有上界，无实测</td><td>计时口径已修，未重跑；上界已标注</td></tr><tr><td>#38 ASR 文档链接</td><td>原件打不开</td><td>已用 SDK 源码 + 接口页替代，等价</td></tr></tbody></table></div>
 <p><b>没有「该做没做」的项</b>，只有「做到了但没达到理想值」和「原始依据失效、已用替代」两类。</p>
+<h3>四、第 4 节「交付要求」逐条</h3>
+<blockquote><p>依据：<a class="docref" href="#d-00-需求－交付要求-2026-11-09"><code>docs/00-需求/交付要求-2026-11-09.md</code></a>（任务书第 4 节）。这 4 条不在《需求原文》的 38 条里，单列一节，避免混算。</p></blockquote>
+<div class="tw"><table><thead><tr><th>#</th><th>要求</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>39</td><td>提交六样：方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果与汇总报告</td><td><code>docs/01-方案/</code>、<code>classroom_intent/</code>、<a class="docref" href="#d-05-验收与交付－配置说明"><code>docs/05-验收与交付/配置说明.md</code></a>、<a class="docref" href="#d-05-验收与交付－演示脚本"><code>docs/05-验收与交付/演示脚本.md</code></a>、<a class="docref" href="#d-05-验收与交付－最终Prompt"><code>docs/05-验收与交付/最终Prompt.md</code></a>、<a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a>、<a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a></td><td>✅ 具备</td></tr><tr><td>40</td><td>演示一次从音频输入到区间输出的完整运行</td><td><a class="docref" href="#d-05-验收与交付－完整运行报告-001-180s"><code>docs/05-验收与交付/完整运行报告-001-180s.md</code></a>（001 前 180 秒：5 条区间、首结果 1,038 ms、0.0011 元）</td><td>✅ 具备</td></tr><tr><td>41</td><td>每轮实际调用模型的测试生成可视化报告（场景 / Prompt / 改动 / 结果 / 失败案例 / 耗时费用 + 折叠明细）；只重放规则的验证单独记录</td><td><code>docs/reports/17courses-doubao.html</code>（17 课 1,296 次调用）、<code>docs/reports/v3-baseline.html</code>（017 基线 75 次）；重放轮 <code>docs/reports/v12.html</code>、<code>docs/reports/v14.html</code> 单独记录（0 次调用）</td><td>✅ 具备</td></tr><tr><td>42</td><td>汇总报告对比首版与最终版：改动效果、尚未解决的问题、后续建议；课堂数据仅用于本课题，凭据不入代码 / 日志 / 报告</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a> §1（首版 vs 最终版）、§2（六项改动效果）、§5（后续建议 + 数据合规）</td><td>✅ 具备</td></tr></tbody></table></div>
 </article>
 <article id="d-06-审计－data-qc-2026-11-10">
 <div class="doc-head"><span class="path">docs/06-审计/data-qc-2026-11-10.md</span><a href="#top">↑ 回到导航</a></div>
@@ -5598,7 +5661,7 @@ PY
 <p>目录：<code>docs/06-审计/</code></p>
 <div class="tw"><table><thead><tr><th>文件</th><th>用途</th></tr></thead><tbody><tr><td><a class="docref" href="#d-06-审计－parallel-验收矩阵"><code>parallel-验收矩阵.md</code></a>、<a class="docref" href="#d-06-审计－parallel-17节验收核对口径"><code>parallel-17节验收核对口径.md</code></a>、<a class="docref" href="#d-06-审计－parallel-17课批处理预算"><code>parallel-17课批处理预算.md</code></a></td><td>验收标准与预算核算口径</td></tr><tr><td><a class="docref" href="#d-06-审计－parallel-标注一致性审查-017"><code>parallel-标注一致性审查-017.md</code></a></td><td>11 条标注疑点</td></tr><tr><td><a class="docref" href="#d-06-审计－parallel-数字与交付审计"><code>parallel-数字与交付审计.md</code></a>、<a class="docref" href="#d-06-审计－parallel-终审-2026-11-11"><code>parallel-终审-2026-11-11.md</code></a></td><td>数字可复算性与交付对齐</td></tr><tr><td><a class="docref" href="#d-06-审计－parallel-017-final核对"><code>parallel-017-final核对.md</code></a>、<a class="docref" href="#d-06-审计－parallel-017-decoupled复盘"><code>parallel-017-decoupled复盘.md</code></a></td><td>单次运行的历史核对快照</td></tr><tr><td><a class="docref" href="#d-06-审计－parallel-线程解耦审查"><code>parallel-线程解耦审查.md</code></a>、<a class="docref" href="#d-06-审计－parallel-事件级复核流程"><code>parallel-事件级复核流程.md</code></a>、<a class="docref" href="#d-06-审计－parallel-事件级标注草稿"><code>parallel-事件级标注草稿.md</code></a></td><td>过程审查与草稿</td></tr><tr><td><a class="docref" href="#d-06-审计－文档同步核查-2026-11-12"><code>文档同步核查-2026-11-12.md</code></a></td><td>65 份文档的 15 处不一致</td></tr><tr><td><a class="docref" href="#d-06-审计－data-qc-2026-11-10"><code>data-qc-2026-11-10.md</code></a></td><td>17 课音频质检结果</td></tr></tbody></table></div>
 <h3>八、证据与产物</h3>
-<div class="tw"><table><thead><tr><th>路径</th><th>内容</th></tr></thead><tbody><tr><td><code>docs/reports/v3-baseline.html</code>、<code>v12.html</code>、<code>v14.html</code></td><td>三轮模型测试可视化报告（含折叠的输入/原始输出）</td></tr><tr><td><code>docs/flowcharts.html</code></td><td>流程图</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>路径</th><th>内容</th></tr></thead><tbody><tr><td><code>docs/reports/17courses-doubao.html</code></td><td><b>17 课全量轮</b>：1,296 次真实调用、逐课费用、候选片段级折叠明细</td></tr><tr><td><code>docs/reports/v3-baseline.html</code>、<code>v12.html</code>、<code>v14.html</code></td><td>017 逐版对照：v3 基线（75 次调用）+ 两轮规则重放（0 次调用）</td></tr><tr><td><code>docs/flowcharts.html</code></td><td>流程图</td></tr></tbody></table></div>
 <h3>九、归档（不进仓库）</h3>
 <div class="tw"><table><thead><tr><th>路径</th><th>内容</th></tr></thead><tbody><tr><td><code>docs/90-归档/</code></td><td><a class="docref" href="#d-90-归档－MISTAKE-LOG"><code>MISTAKE-LOG.md</code></a>、<a class="docref" href="#d-90-归档－阻塞清单-ASR接入"><code>阻塞清单-ASR接入.md</code></a>、<a class="docref" href="#d-90-归档－给导师的问题清单-2026-11-10"><code>给导师的问题清单-2026-11-10.md</code></a>、<code>new-project.sh</code></td></tr><tr><td><code>docs/archive/</code></td><td>5 个历史 <code>.bak</code>，已在 <code>.gitignore</code> 中排除，只留本地</td></tr></tbody></table></div>
 <h3>读文档的三条路径</h3>
@@ -5617,10 +5680,10 @@ PY
 </ul>
 <p>已把同一检查挂进 <code>unittest discover</code>，漏改会直接变红。</p>
 </article>
-<script type="application/json" id="doc-manifest">{"README.md": "f1a5bef7bc0e", "01-方案/spec.md": "c7b6054f6699", "00-需求/ASR接口摘要-2025-05-26.md": "0b0e8208623c", "00-需求/需求原文-2026-11-09.md": "40f967ff1427", "05-验收与交付/汇总报告.md": "46f596271c00", "03-实验记录/S4-延迟统计.md": "1f4f4ce688cb", "03-实验记录/S4-门控对比-017.md": "e03413679c29", "01-方案/课题全景说明-2026-11-11.md": "59a1786eed9c", "03-实验记录/实验记录-豆包模型-017-2026-11-11.md": "1fb151e230e9", "05-验收与交付/成本核算-问答模型-2026-11-11.md": "de21e1607be0", "90-归档/给导师的问题清单-2026-11-10.md": "5271c78de47e", "90-归档/阻塞清单-ASR接入.md": "c8e1ffaf34e3", "90-归档/MISTAKE-LOG.md": "afc873fc9328", "06-审计/data-qc-2026-11-10.md": "7e38df6f8fc6", "06-审计/文档同步核查-2026-11-12.md": "6a4f652761dc", "06-审计/parallel-事件级标注草稿.md": "92f9697f9fb6", "03-实验记录/实验记录-017.md": "f397290851c6", "03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md": "037c8fdeb242", "03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md": "1a3cc669d3b8", "03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md": "83ffaa6c66ba", "03-实验记录/S5-D016点名类型映射-017-0-1200s.md": "b0aacc17ee4a", "03-实验记录/S5-事件级评估-017-0-1200s.md": "f8c55c00e356", "04-标注与复核/标注口径-017-人工判定.md": "ac09d54b8a02", "06-审计/parallel-终审-2026-11-11.md": "ca6c834326cc", "05-验收与交付/进展汇报.md": "b279c0e39c39", "05-验收与交付/完整运行报告-001-180s.md": "e5c6dd7be5b0", "05-验收与交付/演示脚本.md": "d685e57e0393", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a", "03-实验记录/S14-010-013语言分布核查.md": "482db1ee811f", "03-实验记录/S13-008无偏验证结果.md": "617ef8a20427", "03-实验记录/S12-008无偏验证预注册.md": "b891028a0299", "03-实验记录/S11-017精度修复-v12到v14.md": "fbb3b2ff562e", "03-实验记录/S10-017最终盲测与全课指标.md": "2616fb8b17e1", "05-验收与交付/最终Prompt.md": "8f3c223744a9", "03-实验记录/S2-联调记录.md": "dfdb29497109", "05-验收与交付/模型切换影响清单-豆包-2026-11-11.md": "ed46da446fbf", "05-验收与交付/进度变化-2026-11-11.md": "b0bb5a110c03", "01-方案/实时问答分析方案.md": "5986bf74f2ce", "06-审计/parallel-数字与交付审计.md": "47ab1d4f2182", "06-审计/parallel-验收矩阵.md": "8796d18deda7", "06-审计/parallel-017-final核对.md": "78d9e95cf6a7", "06-审计/parallel-线程解耦审查.md": "bd06388dd586", "03-实验记录/S8-001-003非目标误报修复.md": "b97435df7610", "06-审计/parallel-017-decoupled复盘.md": "91fb4a205c9f", "05-验收与交付/执行计划-2026-11-11.md": "500095b1990a", "05-验收与交付/进展汇报（自己看）.md": "8d1e629e73cf", "03-实验记录/S3-批处理记录.md": "8d65d78b6701", "06-审计/parallel-事件级复核流程.md": "205814b92b4e", "06-审计/parallel-标注一致性审查-017.md": "dfd43cf3ff8b", "06-审计/parallel-17课批处理预算.md": "a646f1ebcffd", "06-审计/parallel-17节验收核对口径.md": "bb090eac9e1a", "05-验收与交付/配置说明.md": "815982619ada", "05-验收与交付/DoD-验收清单.md": "e5738c2a3c44", "05-验收与交付/需求对照-交付物索引.md": "7ffa3fce4521", "04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md": "9c212f933425", "04-标注与复核/人工复核-001短事件-2026-11-11.md": "69f6ed6c0b92", "03-实验记录/S9-017留出集复核-1200-1800.md": "3a807fbeb2e6", "03-实验记录/S7-跨课程v10重分析-001-003.md": "713bb0299e30", "03-实验记录/S6-hand类关键词预筛-001-003.md": "678fde841d44", "02-决策与约定/每日三问.md": "67750b8e82b9", "02-决策与约定/同步策略.md": "6e6fb2c232a3", "02-决策与约定/注意事项.md": "27b89f0b3cdb", "01-方案/导师汇报方案-2026-11-10.md": "ea2d3f784320", "02-决策与约定/协作约定-2026-11-11.md": "79db6ad66905", "01-方案/文档分类与索引-2026-11-12.md": "21ef083eee1d", "01-方案/汇报方案.md": "bf283b368f00", "05-验收与交付/17课问答总览.md": "2697054c6840", "05-验收与交付/典型案例.md": "053fe63f4a07"}</script>
+<script type="application/json" id="doc-manifest">{"README.md": "9056531778e4", "01-方案/spec.md": "c7b6054f6699", "00-需求/ASR接口摘要-2025-05-26.md": "0b0e8208623c", "00-需求/需求原文-2026-11-09.md": "40f967ff1427", "05-验收与交付/汇总报告.md": "46f596271c00", "03-实验记录/S4-延迟统计.md": "1f4f4ce688cb", "03-实验记录/S4-门控对比-017.md": "e03413679c29", "01-方案/课题全景说明-2026-11-11.md": "59a1786eed9c", "03-实验记录/实验记录-豆包模型-017-2026-11-11.md": "1fb151e230e9", "05-验收与交付/成本核算-问答模型-2026-11-11.md": "de21e1607be0", "90-归档/给导师的问题清单-2026-11-10.md": "5271c78de47e", "90-归档/阻塞清单-ASR接入.md": "c8e1ffaf34e3", "90-归档/MISTAKE-LOG.md": "afc873fc9328", "06-审计/data-qc-2026-11-10.md": "7e38df6f8fc6", "06-审计/文档同步核查-2026-11-12.md": "6a4f652761dc", "06-审计/parallel-事件级标注草稿.md": "92f9697f9fb6", "03-实验记录/实验记录-017.md": "f397290851c6", "03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md": "037c8fdeb242", "03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md": "1a3cc669d3b8", "03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md": "83ffaa6c66ba", "03-实验记录/S5-D016点名类型映射-017-0-1200s.md": "b0aacc17ee4a", "03-实验记录/S5-事件级评估-017-0-1200s.md": "f8c55c00e356", "04-标注与复核/标注口径-017-人工判定.md": "ac09d54b8a02", "06-审计/parallel-终审-2026-11-11.md": "ca6c834326cc", "05-验收与交付/进展汇报.md": "b279c0e39c39", "05-验收与交付/完整运行报告-001-180s.md": "e5c6dd7be5b0", "05-验收与交付/演示脚本.md": "d685e57e0393", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a", "03-实验记录/S14-010-013语言分布核查.md": "482db1ee811f", "03-实验记录/S13-008无偏验证结果.md": "617ef8a20427", "03-实验记录/S12-008无偏验证预注册.md": "b891028a0299", "03-实验记录/S11-017精度修复-v12到v14.md": "fbb3b2ff562e", "03-实验记录/S10-017最终盲测与全课指标.md": "2616fb8b17e1", "05-验收与交付/最终Prompt.md": "8f3c223744a9", "03-实验记录/S2-联调记录.md": "dfdb29497109", "05-验收与交付/模型切换影响清单-豆包-2026-11-11.md": "ed46da446fbf", "05-验收与交付/进度变化-2026-11-11.md": "b0bb5a110c03", "01-方案/实时问答分析方案.md": "5986bf74f2ce", "06-审计/parallel-数字与交付审计.md": "47ab1d4f2182", "06-审计/parallel-验收矩阵.md": "8796d18deda7", "06-审计/parallel-017-final核对.md": "78d9e95cf6a7", "06-审计/parallel-线程解耦审查.md": "bd06388dd586", "03-实验记录/S8-001-003非目标误报修复.md": "b97435df7610", "06-审计/parallel-017-decoupled复盘.md": "91fb4a205c9f", "05-验收与交付/执行计划-2026-11-11.md": "500095b1990a", "05-验收与交付/进展汇报（自己看）.md": "8d1e629e73cf", "03-实验记录/S3-批处理记录.md": "8d65d78b6701", "06-审计/parallel-事件级复核流程.md": "205814b92b4e", "06-审计/parallel-标注一致性审查-017.md": "dfd43cf3ff8b", "06-审计/parallel-17课批处理预算.md": "a646f1ebcffd", "06-审计/parallel-17节验收核对口径.md": "bb090eac9e1a", "05-验收与交付/配置说明.md": "815982619ada", "05-验收与交付/DoD-验收清单.md": "e5738c2a3c44", "05-验收与交付/需求对照-交付物索引.md": "71456610e901", "00-需求/交付要求-2026-11-09.md": "2dca9d6fc8ac", "04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md": "9c212f933425", "04-标注与复核/人工复核-001短事件-2026-11-11.md": "69f6ed6c0b92", "03-实验记录/S9-017留出集复核-1200-1800.md": "3a807fbeb2e6", "03-实验记录/S7-跨课程v10重分析-001-003.md": "713bb0299e30", "03-实验记录/S6-hand类关键词预筛-001-003.md": "678fde841d44", "02-决策与约定/每日三问.md": "67750b8e82b9", "02-决策与约定/同步策略.md": "6e6fb2c232a3", "02-决策与约定/注意事项.md": "27b89f0b3cdb", "01-方案/导师汇报方案-2026-11-10.md": "ea2d3f784320", "02-决策与约定/协作约定-2026-11-11.md": "79db6ad66905", "01-方案/文档分类与索引-2026-11-12.md": "21ef083eee1d", "01-方案/汇报方案.md": "bf283b368f00", "05-验收与交付/17课问答总览.md": "2697054c6840", "05-验收与交付/典型案例.md": "053fe63f4a07"}</script>
 <footer>
 「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>
-本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 <code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，共内嵌 68 份。索引或正文更新后重跑即可同步。<br>
+本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 <code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，共内嵌 69 份。索引或正文更新后重跑即可同步。<br>
 单文件、无外部依赖：拷给任何人，双击就能看，链接不会失效。
 </footer></div>
 <script>

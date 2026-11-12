@@ -1,0 +1,1807 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v14 · 017 模型轮次报告</title>
+<style>
+:root { --bg:#f6f7fb; --card:#fff; --ink:#18202b; --muted:#667085; --line:#e4e7ec; --blue:#1d4ed8; --green:#067647; --red:#b42318; --amber:#b54708; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
+main { max-width:1120px; margin:0 auto; padding:32px 20px 64px; }
+header { background:linear-gradient(135deg,#0f172a,#1d4ed8); color:#fff; border-radius:18px; padding:28px 30px; }
+header h1 { margin:0 0 6px; font-size:28px; }
+header p { margin:0; color:#dbeafe; }
+.kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin:18px 0; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+.kpi .label { color:var(--muted); font-size:12px; }
+.kpi .value { font-size:24px; font-weight:700; margin-top:2px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; margin:16px 0; }
+h2 { margin:0 0 10px; font-size:19px; }
+h3 { margin:18px 0 8px; font-size:15px; }
+table { width:100%; border-collapse:collapse; margin:10px 0; }
+th,td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; }
+th { background:#f9fafb; color:var(--muted); font-weight:600; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+.muted { color:var(--muted); }
+.text { background:#f9fafb; border-left:3px solid #c7d2fe; padding:8px 10px; margin:6px 0; white-space:pre-wrap; }
+pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:10px; overflow:auto; font-size:12px; }
+details { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:10px 0; background:#fff; }
+details summary { cursor:pointer; font-weight:600; }
+details.case.bad { border-left:4px solid var(--red); }
+.evidence { border-top:1px dashed var(--line); padding-top:8px; margin-top:8px; }
+.blocklabel { color:var(--muted); font-size:12px; margin-top:8px; text-transform:uppercase; letter-spacing:.04em; }
+.pill { display:inline-block; border-radius:999px; padding:2px 8px; background:#eef2ff; color:#3730a3; font-size:12px; }
+ul { margin:6px 0 0 18px; padding:0; }
+li { margin:3px 0; }
+.warn { background:#fffaeb; border:1px solid #fedf89; color:#93370d; border-radius:12px; padding:12px 14px; }
+@media(max-width:800px) { .kpis { grid-template-columns:repeat(3,1fr); } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>v14</h1>
+  <p>v14 精度修复；017 全课 34 窗口</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="label">TP</div><div class="value" style="color:var(--green)">31</div></div>
+  <div class="kpi"><div class="label">FP</div><div class="value" style="color:var(--red)">1</div></div>
+  <div class="kpi"><div class="label">FN</div><div class="value" style="color:var(--amber)">3</div></div>
+  <div class="kpi"><div class="label">Precision</div><div class="value">96.88%</div></div>
+  <div class="kpi"><div class="label">Recall</div><div class="value">91.18%</div></div>
+  <div class="kpi"><div class="label">事件 / 标注窗口</div><div class="value">32 / 34</div></div>
+</div>
+
+<section class="card">
+<h2>1. 测试场景</h2>
+<p>课程 017，完整音频 33:52，152 个稳定 ASR 片段。事件级评估使用 IoU ≥ 0.5 的一对一匹配；多标签事件在每个“课程 + 意图”窗口各参与一次。人工标注共 32 个唯一事件，展开为 34 个标注窗口。</p>
+<p class="muted">数据来源：data/labels/017_doubao_labels_all.jsonl（32 唯一事件 / 34 窗口）</p>
+</section>
+
+<section class="card">
+<h2>2. Prompt 版本</h2>
+<table>
+<tr><th>项目</th><th>值</th></tr>
+<tr><td>门控</td><td>v3</td></tr>
+<tr><td>Prompt</td><td>nlp-intent-v3（模型判定缓存复用）</td></tr>
+<tr><td>模型</td><td>平台 OPENAI_GPT_35（本轮 0 次新调用）</td></tr>
+<tr><td>运行目录</td><td><code>data/replay/017_full_v14</code></td></tr>
+</table>
+</section>
+
+<section class="card">
+<h2>3. 本轮改动</h2>
+<ul><li>任务说明判据：现在开始写/拿出单行本/翻开书/根据……写出……第一个。</li><li>题目过渡判据：接下来/现在 + 第 N 题，且没有真实邀请动作。</li><li>短确认句判据：长度 ≤26、以吗/吧结尾、无你/谁/大家/同学/请。</li><li>FSM 将任务过渡句作为只闭合、不生成事件的边界。</li></ul>
+</section>
+
+<section class="card">
+<h2>4. 结果</h2>
+<table>
+<tr><th>意图类型</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>
+<tr><td>invite_answer_unspecified</td><td>18</td><td>0</td><td>1</td><td>100.00%</td><td>94.74%</td></tr><tr><td>invite_stand_answer</td><td>13</td><td>1</td><td>2</td><td>92.86%</td><td>86.67%</td></tr>
+<tr><th>总体</th><th>31</th><th>1</th><th>3</th><th>96.88%</th><th>91.18%</th></tr>
+</table>
+<p class="muted">边界误差（匹配事件）：起点中位数 0 ms / P95 9680.0 ms；终点中位数 3080 ms / P95 11600.0 ms。</p>
+<h3>同口径 0–1200s 对照</h3>
+<table>
+<tr><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr>
+<tr><td>25</td><td>0</td><td>0</td><td>100.00%</td><td>100.00%</td></tr>
+</table>
+<p class="muted">口径：需截断 1200s 之后的预测；人工标签为 data/labels/017_events_frozen.csv。</p>
+</section>
+
+<section class="card">
+<h2>5. 失败案例</h2>
+<p class="muted">FP 为系统输出但人工判非互动；FN 为人工判互动但系统漏掉。展开可看输入原文、模型输出与处理后结果。</p>
+<h3>FP（1）</h3>
+
+            <details class="case bad">
+              <summary><b>FP</b> 29:36.520s–29:49.420s · invite_stand_answer</summary>
+              <p class="text">还个人前面，你觉得这这结果吗？但是你非不。</p>
+              
+                <div class="evidence">
+                  <div class="muted">29:36.520s–29:44.420s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:160</div>
+                  <div class="text">还个人前面，你觉得这这结果吗？但是你非不。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.7,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;无明确邀请学生作答的指令，只有点名和讲解&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+<h3>FN（3）</h3>
+
+            <details class="case bad">
+              <summary><b>FN</b> 22:39.000s–22:50.400s · invite_answer_unspecified</summary>
+              <p class="text">这个相不相等相等相等相等吗？相粉105个，265-5个265，是不是105个减5个再乘265？所以这个也运用了最后一个，这个运用了成本分配率吗？没有没有运用了什么一结合对运用了乘法交换律和结合律。接下来请你拿出单行本，妈呀，我的课代表啊，真的是呀，去呀，黄金文，黄伟武，我再提醒你们一次，早上我坐在这改作业，这个改完了，你就要发下去。我如果拿到办公室去改了，你就去我办公室拿了，在上课之前就发下去，我们把。</p>
+              
+                <div class="evidence">
+                  <div class="muted">22:21.220s–23:21.700s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:114</div>
+                  <div class="text">这个相不相等相等相等相等吗？相粉105个，265-5个265，是不是105个减5个再乘265？所以这个也运用了最后一个，这个运用了成本分配率吗？没有没有运用了什么一结合对运用了乘法交换律和结合律。接下来请你拿出单行本，妈呀，我的课代表啊，真的是呀，去呀，黄金文，黄伟武，我再提醒你们一次，早上我坐在这改作业，这个改完了，你就要发下去。我如果拿到办公室去改了，你就去我办公室拿了，在上课之前就发下去，我们把。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;none&quot;,
+  &quot;model_intent_types&quot;: [],
+  &quot;model_confidence&quot;: 0.0,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;纯讲解和纪律管理，没有明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details class="case bad">
+              <summary><b>FN</b> 20:06.600s–21:27.200s · invite_stand_answer</summary>
+              <p class="text">这种你就要想到他接近整法好，第三题，这个有没有运营成长的规律？ ｜ 有没有有没有有，当然有一个数乘两个数的和，是不是就等于一个数分别乘这两个数再相加对的最后一题有没有运用？没有没有，这运用的是什么？结合律乘法结合律对了，好，还有。 ｜ 单耳光来看一下，第一组算式，哪些算式它的结果相等。第一个等25×200，再加4，为什么相等？反正就是想把这个考试本来就是相等，为什么会付雨辰，你说。</p>
+              
+                <div class="evidence">
+                  <div class="muted">20:06.600s–20:15.600s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:106</div>
+                  <div class="text">这种你就要想到他接近整法好，第三题，这个有没有运营成长的规律？</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师提问“这个有没有运营成长的规律？”等待学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">20:16.120s–20:42.920s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:107</div>
+                  <div class="text">有没有有没有有，当然有一个数乘两个数的和，是不是就等于一个数分别乘这两个数再相加对的最后一题有没有运用？没有没有，这运用的是什么？结合律乘法结合律对了，好，还有。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘这运用的是什么？’期待学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">20:43.780s–21:12.340s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:108</div>
+                  <div class="text">单耳光来看一下，第一组算式，哪些算式它的结果相等。第一个等25×200，再加4，为什么相等？反正就是想把这个考试本来就是相等，为什么会付雨辰，你说。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师说‘付雨辰，你说’，明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">21:16.300s–21:22.440s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:109</div>
+                  <div class="text">您和诉讼乘以两个数字和一个。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;none&quot;,
+  &quot;model_intent_types&quot;: [],
+  &quot;model_confidence&quot;: 0.0,
+  &quot;raw_payload&quot;: {
+    &quot;model_called&quot;: false,
+    &quot;note&quot;: &quot;规则直通，未进入模型&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">21:22.700s–21:48.640s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:110</div>
+                  <div class="text">可是两个我是我对呀，就是什么分辨率，200个25+4个25，所以第一组是相等的，第二组相等吗？标准相等吗？他运用的成本分配率没有有有在哪里呀？这这个210，可是这里是两百啊。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师多个提问句邀请学生回答，没有指定举手或起立&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details class="case bad">
+              <summary><b>FN</b> 21:27.300s–21:57.100s · invite_stand_answer</summary>
+              <p class="text">可是两个我是我对呀，就是什么分辨率，200个25+4个25，所以第一组是相等的，第二组相等吗？标准相等吗？他运用的成本分配率没有有有在哪里呀？这这个210，可是这里是两百啊。</p>
+              
+                <div class="evidence">
+                  <div class="muted">21:22.700s–21:48.640s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:110</div>
+                  <div class="text">可是两个我是我对呀，就是什么分辨率，200个25+4个25，所以第一组是相等的，第二组相等吗？标准相等吗？他运用的成本分配率没有有有在哪里呀？这这个210，可是这里是两百啊。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师多个提问句邀请学生回答，没有指定举手或起立&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">21:49.520s–21:51.580s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:111</div>
+                  <div class="text">小心。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;none&quot;,
+  &quot;model_intent_types&quot;: [],
+  &quot;model_confidence&quot;: 0.0,
+  &quot;raw_payload&quot;: {
+    &quot;model_called&quot;: false,
+    &quot;note&quot;: &quot;规则直通，未进入模型&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">21:51.820s–22:13.740s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:112</div>
+                  <div class="text">201可以拆成201，那你乘201可以变成200加一个是不是，所以就有200个35再加一个35，所以有没有运用乘法分贝率，那你干脆先5×201呗。</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;none&quot;,
+  &quot;model_intent_types&quot;: [],
+  &quot;model_confidence&quot;: 0.0,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;纯讲解，无邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+</section>
+
+<section class="card">
+<h2>6. 耗时与费用</h2>
+<table>
+<tr><th>指标</th><th>值</th></tr>
+<tr><td>模型调用</td><td>0</td></tr>
+<tr><td>缓存命中</td><td>102</td></tr>
+<tr><td>模型总耗时</td><td>0 s（缓存命中）</td></tr>
+<tr><td>最大单次</td><td>0 s</td></tr>
+<tr><td>回放墙钟</td><td>0.227 s</td></tr>
+<tr><td>本轮费用</td><td>0.000000 元增量</td></tr>
+<tr><td>运行摘要</td><td><code>data/replay/017_full_v14/summary.json</code></td></tr>
+</table>
+<p class="muted">本轮只重放已有模型判定，增量 0；基准轮费用来自 <code>data/replay/017_full_doubao_lite/summary.json</code>（102 次调用，0.05092752 元）。</p>
+</section>
+
+<section class="card">
+<h2>7. 事件明细（折叠）</h2>
+<p class="muted">每条事件均可展开：输入片段原文、模型原始输出（解析后与缓存 payload）、程序处理后结果。</p>
+
+            <details>
+              <summary>0:34.120s–0:52.340s · invite_answer_unspecified · closed_no_response</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_8ab40b315bd659ca&quot;,
+  &quot;start_ms&quot;: 34120,
+  &quot;end_ms&quot;: 52340,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_no_response&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">0:34.120s–0:41.940s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:4</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">那我们前面学的这四条运算定律当中，你发现有什么特点，区和？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师询问学生对前面学习内容的特点，邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">0:42.160s–0:47.340s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:5</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">比如说加法的交换律和结合律，他们都是什么？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师用提问邀请学生回答，如“你发现有什么特点”“他们都是什么”&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>1:33.280s–2:33.580s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_5839e79591636e12&quot;,
+  &quot;start_ms&quot;: 93280,
+  &quot;end_ms&quot;: 153580,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.75,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">1:33.280s–2:33.580s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:8</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">那这样的两句话你还可以怎么说呢？比如说，第一句啊，我们小李是我和小张是我的好朋友。一句，我是你朋友，须爸爸爱我，妈妈也爱我，对我们可以分开，这是一种哦。好，那下一句，我还有那么我的好朋友是我是爸爸和妈妈爱我，我还有一种爸妈不爱我，爸爸妈都爱我啊，爸妈都爱我不就是第一种吗？爸爸和妈妈爱好吗？好，第二句话，第二句话，朱欣怡，你说想相对小李和小张都是都是我的好朋友。好，那我们今天就要把这样的一句话的改变方法运用到我们的这个嗯，解决问题当中，还是上次的解决问题，对吧？一共有25个小组，每一组中4人负责挖坑和种树，两个人负责浇水。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.75,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;纯讲解和示范，没有明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>2:33.580s–2:48.340s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_f51b447b4ea4976d&quot;,
+  &quot;start_ms&quot;: 153580,
+  &quot;end_ms&quot;: 168340,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">2:33.580s–2:44.320s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:9</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">每一组要种什棵树？每棵树浇两桶水。好，一共有多少名同学来参加这次的活动呢？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师提问“每一组要种什棵树？”和“一共有多少名同学来参加这次的活动呢？”明确邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>2:48.340s–3:19.180s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_6500ca066eb0ee9f&quot;,
+  &quot;start_ms&quot;: 168340,
+  &quot;end_ms&quot;: 199180,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.98,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">2:48.340s–3:03.280s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:11</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">25层括号四二十五乘括号4+2，是这样吗？好，王一翔，我问你，请问你的4+2算的是什么？每组的人数？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师点名王一翔并明确提问邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">3:03.520s–3:18.660s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:12</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">各位，每组的人数那25去乘它就是总共有多少，就是25个组的总人数，对吧？好，那我们把它算出来，25×6等于。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.98,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.98,
+    &quot;reason&quot;: &quot;片段0中教师点名王一翔并询问4+2的计算，明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>3:19.180s–3:31.660s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_e2b41cfe02a53a74&quot;,
+  &quot;start_ms&quot;: 199180,
+  &quot;end_ms&quot;: 211660,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">3:19.180s–3:26.660s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:13</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">150人这样的题要很快口算出来，还有别的练算式方法吗？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问“还有别的练算式方法吗？”邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>3:40.900s–3:44.780s · invite_stand_answer · closed_completed</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_311a9be842d28c9c&quot;,
+  &quot;start_ms&quot;: 220900,
+  &quot;end_ms&quot;: 224780,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_completed&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">3:40.900s–3:44.420s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:18</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">那你25×4算的是什么？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;点名后追问，邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>4:14.840s–4:31.820s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_921a48409261bb2b&quot;,
+  &quot;start_ms&quot;: 254840,
+  &quot;end_ms&quot;: 271820,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">4:14.840s–4:28.140s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:23</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">25×2+25×4，好，朱雨辰，请问你25×2算的是什么？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师点名朱雨辰并具体提问，属于邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>4:31.820s–4:47.980s · invite_stand_answer · closed_completed</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_8d67a0afaf81daf7&quot;,
+  &quot;start_ms&quot;: 271820,
+  &quot;end_ms&quot;: 287980,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_completed&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">4:31.820s–4:44.860s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:25</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">一共有多少个人去抬水浇树？25个组嘛。一组两个人排水浇树，那就是有多少人在抬水和浇树。25×4算的是什么？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师点名提问‘25×2算的是什么？’且后续类似提问等待学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>5:04.660s–5:31.200s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_6fe5283cad517755&quot;,
+  &quot;start_ms&quot;: 304660,
+  &quot;end_ms&quot;: 331200,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">5:04.660s–5:25.140s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:29</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">我们用了两种不同的列综合算式的方法，最后的结果都是相同的150，而且也都是解决的同样的一个问题，就是一共有多少人参加了这次活动，那我们这两个算式是不是可以画等于号？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;最后一句“那我们这两个算式是不是可以画等于号？”是核实性追问，等待学生作答，属于邀请回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">5:26.060s–5:31.000s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:30</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">可不可以？可以可以，那你来观察一下这两个算式。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;‘那你来观察一下’明确邀请学生参与观察和回答。&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>5:31.200s–5:43.000s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_ea7d6e65d9e2dd9f&quot;,
+  &quot;start_ms&quot;: 331200,
+  &quot;end_ms&quot;: 343000,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">5:31.200s–5:34.800s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:31</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">用自己的话来总结一下，你发现了什么问题？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师邀请学生用自己的话总结发现的问题，明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">5:35.500s–5:38.000s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:32</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">王恩。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;none&quot;,
+  &quot;model_intent_types&quot;: [],
+  &quot;model_confidence&quot;: 0.0,
+  &quot;raw_payload&quot;: {
+    &quot;model_called&quot;: false,
+    &quot;note&quot;: &quot;规则直通，未进入模型&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>5:49.440s–6:16.220s · invite_stand_answer · closed_no_response</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_8eeed4e1c816921b&quot;,
+  &quot;start_ms&quot;: 349440,
+  &quot;end_ms&quot;: 376220,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_no_response&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">5:49.440s–6:11.220s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:34</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">加起来再加起来，好听懂他的意思吗？我面那个后面有点绕口是吧？那我们待会儿一起再来试一下。李子恒，你再来说一个数乘以两个数的和等于两个，这个数乘以分别数值乘以这两个数在。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师点名李子恒，要求其再来说，属于邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>7:28.898s–8:16.420s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_d4d4685a623fc83d&quot;,
+  &quot;start_ms&quot;: 448898,
+  &quot;end_ms&quot;: 496420,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 3
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">7:12.680s–7:38.980s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:40</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">一个是不能乘两个数的，和等于这个数分别乘这两个数再相加，这叫做乘法分配率。好，那可以用字母表示吗？用字母表示啊，孙梦洁。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;点名学生孙梦洁，期待回答，符合教学提问邀请&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">7:50.340s–7:55.840s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:42</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">再说一遍，A×B减的。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;点名孙梦洁后让其用字母表示，是邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">7:56.840s–8:16.420s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:43</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">之陈均加C的额等于A×1×BA+A×1+A×C，好请坐，那如果我现在是变成中间这里会是减号怎么办呢？比如说。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.9,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;教师讲解，没有邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>8:16.420s–8:33.220s · invite_answer_unspecified · closed_no_response</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_2e26751853319c72&quot;,
+  &quot;start_ms&quot;: 496420,
+  &quot;end_ms&quot;: 513220,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_no_response&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">8:16.420s–8:28.220s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:44</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">A×B-C的和一个数乘两个数的差，那等于什么呢？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘那等于什么呢？’明确邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>9:19.380s–10:08.000s · invite_answer_unspecified · closed_completed</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_be09a3a8f171d9f7&quot;,
+  &quot;start_ms&quot;: 559380,
+  &quot;end_ms&quot;: 608000,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_completed&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">9:19.380s–9:23.540s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:47</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">交换位置可以吧，怎么说？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘怎么说？’明确邀请学生说出观点&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>11:07.080s–11:40.580s · invite_stand_answer · closed_completed</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_62ba99684f4fc0ae&quot;,
+  &quot;start_ms&quot;: 667080,
+  &quot;end_ms&quot;: 700580,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_completed&quot;,
+  &quot;confidence&quot;: 0.9,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">11:07.080s–11:18.700s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:63</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">125×8+425×2+125×2好用，乘法分配率说一下。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.9,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;纯讲解，无明确邀请作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>11:50.620s–12:07.600s · invite_stand_answer · closed_no_response</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_59918ebf16c3c107&quot;,
+  &quot;start_ms&quot;: 710620,
+  &quot;end_ms&quot;: 727600,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_no_response&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">11:50.620s–12:02.600s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:66</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">第一题，严文俊，对还是不对？不对不对，好，正确的应该怎么写？正确的应该。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;点名并追问“对还是不对”“正确的应该怎么写”等待学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>12:45.760s–12:54.760s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_0c5a9d59db9ea092&quot;,
+  &quot;start_ms&quot;: 765760,
+  &quot;end_ms&quot;: 774760,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">12:45.760s–12:47.440s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:72</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">王子然。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;none&quot;,
+  &quot;model_intent_types&quot;: [],
+  &quot;model_confidence&quot;: 0.0,
+  &quot;raw_payload&quot;: {
+    &quot;model_called&quot;: false,
+    &quot;note&quot;: &quot;规则直通，未进入模型&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">12:48.300s–12:49.760s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:73</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">对不对？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师点名后发问“对不对？”在等待学生回应，符合作答邀请&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>13:06.080s–13:26.180s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_dfc59f6d81aa3432&quot;,
+  &quot;start_ms&quot;: 786080,
+  &quot;end_ms&quot;: 806180,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">13:06.080s–13:21.180s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:76</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">还是成本分配率吗？不是，所以这一题是对还是错，错错的看清楚这个符号，这里是乘，这里也是乘，这里应该运用我们什么。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘这题是对还是错’，等待学生回答，属于核实性追问邀请作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>13:36.760s–13:44.580s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_26af87b10ee1267d&quot;,
+  &quot;start_ms&quot;: 816760,
+  &quot;end_ms&quot;: 824580,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">13:36.760s–13:39.580s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:78</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">对不对？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师发问“对不对？”等待学生回应，属于核实性追问&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>14:09.580s–14:21.400s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_9e5357bd42cc623c&quot;,
+  &quot;start_ms&quot;: 849580,
+  &quot;end_ms&quot;: 861400,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">14:09.580s–14:16.400s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:81</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">我们经常会列竖式，但是竖式中有没有我们今天学的乘法分配律？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;“竖式中有没有我们今天学的乘法分配律”属于邀请学生回答的核实性问题&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>14:27.500s–14:59.900s · invite_stand_answer · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_ae8210d2992e8b53&quot;,
+  &quot;start_ms&quot;: 867500,
+  &quot;end_ms&quot;: 899900,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">14:27.500s–14:31.380s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:83</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">在哪里存在的分配率？黄一中。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师点名黄一中并询问分配率存在，符合点名追问作答邀请规则&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">14:32.300s–14:54.900s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:84</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">我看到25就要考试的倍数，52÷4，等于你是用的那个口算简便方法了对不对？我的问题是在这个竖式当中，哪里有乘法分配律好再思考一下啊，周雨欣。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;点名周雨欣提问，要求回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>15:26.320s–16:33.280s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_6bebd5ae3505dec0&quot;,
+  &quot;start_ms&quot;: 926320,
+  &quot;end_ms&quot;: 993280,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.9,
+  &quot;evidence_count&quot;: 2
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">15:26.320s–16:11.700s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:87</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">12的十位1去分别乘25，对不对？所以这个50是怎么来的价50是怎么来的？12×2对呀，它是2×25得来的。这个250是怎么来的？10×25得来的。所以我的25×12，我可不可以写成2×25+10×25可以吗？可以我们来算一下，对不对？就知道了。25×12，你列了竖式是300对吧？对。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.9,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;教师多为讲解和确认，无明确邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">16:12.340s–16:28.280s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:88</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">二乘25，50，十乘25，250，是不是300？是的，说明是对的。那为什么会对呢？2×25表示什么？表示。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.9,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;教师问‘表示什么？’但是没有明确邀请学生作答，也没有停顿等候回应，属于讲解中的提问&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>16:52.340s–17:22.440s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_34af3840f32da4f6&quot;,
+  &quot;start_ms&quot;: 1012340,
+  &quot;end_ms&quot;: 1042440,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.7,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">16:52.340s–17:22.440s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:90</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">记得下面哪些算式运用了乘法的确律，第一个第一个是第一个有没有用？有没有有我们把这句话来说一遍，一个数横每个数的等6个数分别乘这两个数再相家。所以第一题有运用。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.7,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;讲解内容，没有明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>17:22.440s–17:48.580s · invite_answer_unspecified · closed_no_response</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_428c41da3ff3c40f&quot;,
+  &quot;start_ms&quot;: 1042440,
+  &quot;end_ms&quot;: 1068580,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_no_response&quot;,
+  &quot;confidence&quot;: 0.9,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">17:22.440s–17:43.580s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:91</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">第二题有没有没没有有有，这一题跟我这一你的是一假吗？有没有有有为什么感觉变短了一点啊，你是不是后面还可以继续写，比如说你这个。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.9,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;使用的是核实性问句（有没有、是不是），且没有明确邀请学生回答，属于教学确认或讲解&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>18:29.040s–19:36.000s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_cf2d38930cf305a9&quot;,
+  &quot;start_ms&quot;: 1109040,
+  &quot;end_ms&quot;: 1176000,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 4
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">18:29.040s–18:41.060s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:98</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">怎么做运用今天所学啊一百九百九百八十六吧。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.85,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;纯讲解，无邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">18:41.260s–18:45.480s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:99</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">他这个题怎么做中心学的？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘他这个题怎么做中心学的？’明确邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">18:46.300s–19:00.700s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:100</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">光闪蓝的数字，你觉得哪个可以变换一下？还有一本你会吗？嗯，我觉得就是986乘。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师提问‘你觉得哪个可以变换一下？还有一本你会吗？’邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">19:04.620s–19:31.000s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:102</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">啊，从50和52米能口算出来结果吗？一耳床不能什么986×100+980，102跟整版有没有关系？什么关系？他很接近人脉是不是？那我可不可以把它变成100+2×100+2？怎么来的？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;多句疑问句带有点名和等待学生回应，符合核实性追问与邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>20:06.600s–21:17.340s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_b9c1cdf3970ed316&quot;,
+  &quot;start_ms&quot;: 1206600,
+  &quot;end_ms&quot;: 1277340,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 3
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">20:06.600s–20:15.600s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:106</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">这种你就要想到他接近整法好，第三题，这个有没有运营成长的规律？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师提问“这个有没有运营成长的规律？”等待学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">20:16.120s–20:42.920s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:107</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">有没有有没有有，当然有一个数乘两个数的和，是不是就等于一个数分别乘这两个数再相加对的最后一题有没有运用？没有没有，这运用的是什么？结合律乘法结合律对了，好，还有。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘这运用的是什么？’期待学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+                <div class="evidence">
+                  <div class="muted">20:43.780s–21:12.340s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:108</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">单耳光来看一下，第一组算式，哪些算式它的结果相等。第一个等25×200，再加4，为什么相等？反正就是想把这个考试本来就是相等，为什么会付雨辰，你说。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师说‘付雨辰，你说’，明确邀请学生作答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>21:22.700s–21:53.640s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_4577a649b905228d&quot;,
+  &quot;start_ms&quot;: 1282700,
+  &quot;end_ms&quot;: 1313640,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">21:22.700s–21:48.640s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:110</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">可是两个我是我对呀，就是什么分辨率，200个25+4个25，所以第一组是相等的，第二组相等吗？标准相等吗？他运用的成本分配率没有有有在哪里呀？这这个210，可是这里是两百啊。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师多个提问句邀请学生回答，没有指定举手或起立&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>22:13.800s–22:21.220s · invite_answer_unspecified · closed_completed</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_a9913690d08bf046&quot;,
+  &quot;start_ms&quot;: 1333800,
+  &quot;end_ms&quot;: 1341220,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_completed&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">22:13.800s–22:20.860s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:113</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">我觉得这样问出来呢，我觉得我们现在就是要运用乘法分配律啊，这一题有没有运用？</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘这一题有没有运用？’邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>29:36.520s–29:49.420s · invite_stand_answer · closed_no_response</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_efffe9f0dbf2507c&quot;,
+  &quot;start_ms&quot;: 1776520,
+  &quot;end_ms&quot;: 1789420,
+  &quot;intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;status&quot;: &quot;closed_no_response&quot;,
+  &quot;confidence&quot;: 0.7,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">29:36.520s–29:44.420s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:160</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">还个人前面，你觉得这这结果吗？但是你非不。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_stand_answer&quot;
+  ],
+  &quot;model_confidence&quot;: 0.7,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [],
+    &quot;confidence&quot;: 0.0,
+    &quot;reason&quot;: &quot;无明确邀请学生作答的指令，只有点名和讲解&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>31:40.980s–32:28.140s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_04d6246622c62422&quot;,
+  &quot;start_ms&quot;: 1900980,
+  &quot;end_ms&quot;: 1948140,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">31:40.980s–32:27.840s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:170</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">6×2是等于12是等量替换了对吧？陈卓林，那我问你，你103×6你能口算出来吗？你后面再去乘2能口算出来吗？能啊能啊，但是这个是最简便的吗？不是不是不是最就是你最简便的应该怎么办？把1拆成100+300+300+3呢？替换成后面乘12没动照抄，那你现在就变成103个12就变成100个12+3个12，100个12就是100×12，三个12+12再相加。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;点名陈卓林并多次询问能否口算，为追问学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>32:28.140s–33:09.480s · invite_answer_unspecified · closed_superseded</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_d7147da25d5fb84c&quot;,
+  &quot;start_ms&quot;: 1948140,
+  &quot;end_ms&quot;: 1989480,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">32:28.140s–33:04.480s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:171</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">你一直在看里找第二题对了没有对啊，对题对了没有对了，你看20×55，5个20和50个20相加，是不是55个20是对了？第三个24×205，你去猜谁比较合适呢？差20，你是两个都拆，两个都拆就太复杂了，你算不出来的。我猜你拆一个就可以了，那就是24乘。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;窗口中教师多次用‘你去猜谁比较合适呢？’等句式邀请学生思考回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+            <details>
+              <summary>33:15.980s–33:32.120s · invite_answer_unspecified · closed_completed</summary>
+              <div class="blocklabel">程序处理后结果</div>
+              <pre>{
+  &quot;event_id&quot;: &quot;evt_9b04751e9abe0e8f&quot;,
+  &quot;start_ms&quot;: 1995980,
+  &quot;end_ms&quot;: 2012120,
+  &quot;intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;status&quot;: &quot;closed_completed&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;evidence_count&quot;: 1
+}</pre>
+              
+                <div class="evidence">
+                  <div class="muted">33:15.980s–33:31.920s · e09248d0663b4773a3c2c24a599dfe7c:c2f4901864674f589f01a2da82463f4f:173</div>
+                  <div class="blocklabel">输入片段原文</div>
+                  <div class="text">最后等于多少？等等于多少？百二九百二十，赶刚，你们的也是这几个人哦。</div>
+                  <div class="blocklabel">模型原始输出（解析后 + 缓存 payload）</div>
+                  <pre>{
+  &quot;model_action&quot;: &quot;candidate&quot;,
+  &quot;model_intent_types&quot;: [
+    &quot;invite_answer_unspecified&quot;
+  ],
+  &quot;model_confidence&quot;: 0.95,
+  &quot;raw_payload&quot;: {
+    &quot;intent_types&quot;: [
+      &quot;invite_answer_unspecified&quot;
+    ],
+    &quot;confidence&quot;: 0.95,
+    &quot;reason&quot;: &quot;教师问‘最后等于多少？等等于多少？’明确邀请学生回答&quot;
+  }
+}</pre>
+                </div>
+                
+            </details>
+            
+</section>
+
+<section class="card">
+<h2>8. 口径说明</h2>
+<div class="warn"><li>v14 把 017 全课 FP 从 6 条降到 1 条，P 从 83.8% 提升到 96.9%；R 保持 91.2%。</li><li>剩余 FP 是 ASR 噪声短句“还个人前面，你觉得这这结果吗？但是你非不。”；剩余 3 条 FN 均为 1200–1800s 的长混合片段/站立类。</li><li>0–1200 对照为 25/0/0（P 100% / R 100%）。</li></div>
+</section>
+</main>
+</body>
+</html>

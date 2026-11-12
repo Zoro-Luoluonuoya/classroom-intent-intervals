@@ -73,10 +73,10 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 @media print{.search{display:none}}
 </style></head><body id='top'>
 <header><div class="wrap">
-<h1>需求导航图</h1><p class="sub">38 条需求 ＋ 4 条验收口径 → 落到哪份文档，点了就看</p>
+<h1>需求导航图</h1><p class="sub">38 条需求 ＋ 4 条交付要求 ＋ 4 条验收口径 → 落到哪份文档，点了就看</p>
 <p class="sub" style="margin-top:6px;font-size:13.5px">配套 PPT：答辩-课堂互动意图区间识别.pptx（28 页）。本页只收答辩包内的文档，标灰的路径属于完整仓库、未随包发放。</p>
 <div class="meta">
-<div><b>38</b>条需求逐条落位</div>
+<div><b>42</b>条要求逐条落位</div>
 <div><b>4</b>条验收口径（spec §3）</div>
 <div><b>11</b>份文档已内嵌本页</div>
 <div><b>360</b>条事件 / 17 课</div>
@@ -446,7 +446,56 @@ P95 6.988 s（30 个最终事件）；
 </td>
 <td class="st"><span class="b-warn">边界</span><br><span style="font-size:12px;color:#8B97A8">原始链接不可用，已用替代依据</span></td></tr>
 </tbody></table>
-<h2 class="sec">五、常被追问的十个问题</h2><div class="asks">
+<h2 class="sec">五、交付要求：怎么交（#39–#42）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="39提交六样：方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果与汇总报告`docs/01-方案/`、`classroom_intent/`、`docs/05-验收与交付/配置说明.md`、`docs/05-验收与交付/演示脚本.md`、`docs/05-验收与交付/最终Prompt.md`、`docs/05-验收与交付/逐课分析结果-16课.md`、`docs/05-验收与交付/汇总报告.md`">
+<td class="n">39</td><td>提交六样：方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果与汇总报告</td><td>
+
+<code>01-方案/</code>
+、
+<code>classroom_intent/</code>
+、
+<code>docs/05-验收与交付/配置说明.md</code>
+、
+<a href="#d-05-验收与交付－演示脚本">05-验收与交付/演示脚本.md</a>
+、
+<a href="#d-05-验收与交付－最终Prompt">05-验收与交付/最终Prompt.md</a>
+、
+<a href="#d-05-验收与交付－逐课分析结果-16课">05-验收与交付/逐课分析结果-16课.md</a>
+、
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="40演示一次从音频输入到区间输出的完整运行`docs/05-验收与交付/完整运行报告-001-180s.md`（001 前 180 秒：5 条区间、首结果 1,038 ms、0.0011 元）">
+<td class="n">40</td><td>演示一次从音频输入到区间输出的完整运行</td><td>
+
+<a href="#d-05-验收与交付－完整运行报告-001-180s">05-验收与交付/完整运行报告-001-180s.md</a>
+（001 前 180 秒：5 条区间、首结果 1,038 ms、0.0011 元）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="41每轮实际调用模型的测试生成可视化报告（场景 / Prompt / 改动 / 结果 / 失败案例 / 耗时费用 + 折叠明细）；只重放规则的验证单独记录`docs/reports/17courses-doubao.html`（17 课 1,296 次调用）、`docs/reports/v3-baseline.html`（017 基线 75 次）；重放轮 `docs/reports/v12.html`、`docs/reports/v14.html` 单独记录（0 次调用）">
+<td class="n">41</td><td>每轮实际调用模型的测试生成可视化报告（场景 / Prompt / 改动 / 结果 / 失败案例 / 耗时费用 + 折叠明细）；只重放规则的验证单独记录</td><td>
+
+<code>reports/17courses-doubao.html</code>
+（17 课 1,296 次调用）、
+<code>reports/v3-baseline.html</code>
+（017 基线 75 次）；重放轮 
+<code>reports/v12.html</code>
+、
+<code>reports/v14.html</code>
+ 单独记录（0 次调用）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="42汇总报告对比首版与最终版：改动效果、尚未解决的问题、后续建议；课堂数据仅用于本课题，凭据不入代码 / 日志 / 报告`docs/05-验收与交付/汇总报告.md` §1（首版 vs 最终版）、§2（六项改动效果）、§5（后续建议 + 数据合规）">
+<td class="n">42</td><td>汇总报告对比首版与最终版：改动效果、尚未解决的问题、后续建议；课堂数据仅用于本课题，凭据不入代码 / 日志 / 报告</td><td>
+
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+ §1（首版 vs 最终版）、§2（六项改动效果）、§5（后续建议 + 数据合规）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+</tbody></table>
+<h2 class="sec">六、常被追问的十个问题</h2><div class="asks">
 <div data-kw="三类互动怎么定义、边界在哪"><span>三类互动怎么定义、边界在哪</span><a href="#d-01-方案－spec">01-方案/spec.md</a></div>
 <div data-kw="为什么动作不等于意图（问题定义）"><span>为什么动作不等于意图（问题定义）</span><a href="#d-01-方案－课题全景说明-2026-11-11">01-方案/课题全景说明-2026-11-11.md</a></div>
 <div data-kw="最终 Prompt 长什么样"><span>最终 Prompt 长什么样</span><a href="#d-05-验收与交付－最终Prompt">05-验收与交付/最终Prompt.md</a></div>
@@ -454,7 +503,7 @@ P95 6.988 s（30 个最终事件）；
 <div data-kw="一条命令怎么复现"><span>一条命令怎么复现</span><a href="#d-05-验收与交付－演示脚本">05-验收与交付/演示脚本.md</a></div>
 <div data-kw="全部文档怎么组织（九类索引）"><span>全部文档怎么组织（九类索引）</span><a href="#d-README">README.md</a></div>
 </div>
-<h2 class="sec" id="docs">六、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>
+<h2 class="sec" id="docs">七、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>
 <p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，便于在编辑器里打开同一份文件。</p>
 <article id="d-01-方案－spec">
 <div class="doc-head"><span class="path">docs/01-方案/spec.md</span><a href="#top">↑ 回到导航</a></div>
@@ -1561,13 +1610,16 @@ self._pending_addressee = segment
 <p>四类"部分具备"及原因：</p>
 <div class="tw"><table><thead><tr><th>条目</th><th>缺口</th><th>性质</th></tr></thead><tbody><tr><td>#28 识别质量</td><td>跨课不达标（008 为 0/0）</td><td>研究问题，非执行缺失</td></tr><tr><td>#34 ASR 耗时</td><td>只有上界，无实测</td><td>计时口径已修，未重跑；上界已标注</td></tr><tr><td>#38 ASR 文档链接</td><td>原件打不开</td><td>已用 SDK 源码 + 接口页替代，等价</td></tr></tbody></table></div>
 <p><b>没有「该做没做」的项</b>，只有「做到了但没达到理想值」和「原始依据失效、已用替代」两类。</p>
+<h3>四、第 4 节「交付要求」逐条</h3>
+<blockquote><p>依据：<code>docs/00-需求/交付要求-2026-11-09.md</code>（任务书第 4 节）。这 4 条不在《需求原文》的 38 条里，单列一节，避免混算。</p></blockquote>
+<div class="tw"><table><thead><tr><th>#</th><th>要求</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>39</td><td>提交六样：方案文档、可运行代码、必要配置、运行说明、最终 Prompt、十课分析结果与汇总报告</td><td><code>docs/01-方案/</code>、<code>classroom_intent/</code>、<code>docs/05-验收与交付/配置说明.md</code>、<a class="docref" href="#d-05-验收与交付－演示脚本"><code>docs/05-验收与交付/演示脚本.md</code></a>、<a class="docref" href="#d-05-验收与交付－最终Prompt"><code>docs/05-验收与交付/最终Prompt.md</code></a>、<a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a>、<a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a></td><td>✅ 具备</td></tr><tr><td>40</td><td>演示一次从音频输入到区间输出的完整运行</td><td><a class="docref" href="#d-05-验收与交付－完整运行报告-001-180s"><code>docs/05-验收与交付/完整运行报告-001-180s.md</code></a>（001 前 180 秒：5 条区间、首结果 1,038 ms、0.0011 元）</td><td>✅ 具备</td></tr><tr><td>41</td><td>每轮实际调用模型的测试生成可视化报告（场景 / Prompt / 改动 / 结果 / 失败案例 / 耗时费用 + 折叠明细）；只重放规则的验证单独记录</td><td><code>docs/reports/17courses-doubao.html</code>（17 课 1,296 次调用）、<code>docs/reports/v3-baseline.html</code>（017 基线 75 次）；重放轮 <code>docs/reports/v12.html</code>、<code>docs/reports/v14.html</code> 单独记录（0 次调用）</td><td>✅ 具备</td></tr><tr><td>42</td><td>汇总报告对比首版与最终版：改动效果、尚未解决的问题、后续建议；课堂数据仅用于本课题，凭据不入代码 / 日志 / 报告</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a> §1（首版 vs 最终版）、§2（六项改动效果）、§5（后续建议 + 数据合规）</td><td>✅ 具备</td></tr></tbody></table></div>
 </article>
 <article id="d-README">
 <div class="doc-head"><span class="path">docs/README.md</span><a href="#top">↑ 回到导航</a></div>
 <h2>答辩材料包</h2>
 <blockquote><p>从项目全部文档中选出的答辩材料，外加一份讲解用 PPT。<b>从上往下读即可</b>，不必通读全部。</p></blockquote>
 <h3>怎么读（五步）</h3>
-<div class="tw"><table><thead><tr><th>顺序</th><th>文件</th><th>内容</th><th>用时</th></tr></thead><tbody><tr><td>①</td><td><b><code>答辩-课堂互动意图区间识别.pptx</code></b></td><td>答辩讲解主线（28 页），从需求 → 结果 → 边界 → 方法</td><td>15 分钟</td></tr><tr><td>②</td><td><b>本 README</b></td><td>材料位置 + 结论摘要 + 三个边界</td><td>2 分钟</td></tr><tr><td>③</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a></td><td>指标、三类分开、实时性、未解决问题</td><td>15 分钟</td></tr><tr><td>④</td><td><a class="docref" href="#d-01-方案－课题全景说明-2026-11-11"><code>01-方案/课题全景说明-2026-11-11.md</code></a></td><td>全景说明 + 常见问题 32 问 + 方案答疑 R1–R9</td><td>30 分钟</td></tr><tr><td>⑤</td><td><a class="docref" href="#d-复盘与心得-2026-11-13"><code>复盘与心得-2026-11-13.md</code></a></td><td>四个阶段遇到的问题、怎么定位与解决、代价与五条心得</td><td>10 分钟</td></tr><tr><td>附</td><td><code>需求导航图.html</code></td><td>想确认某条需求落在哪：打开这一页，点条目即读全文</td><td>按需</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>顺序</th><th>文件</th><th>内容</th><th>用时</th></tr></thead><tbody><tr><td>①</td><td><b><code>答辩-课堂互动意图区间识别.pptx</code></b></td><td>答辩讲解主线（28 页），从需求 → 结果 → 边界 → 方法</td><td>15 分钟</td></tr><tr><td>②</td><td><b>本 README</b></td><td>材料位置 + 结论摘要 + 三个边界</td><td>2 分钟</td></tr><tr><td>③</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a></td><td>指标、三类分开、实时性、未解决问题</td><td>15 分钟</td></tr><tr><td>④</td><td><a class="docref" href="#d-01-方案－课题全景说明-2026-11-11"><code>01-方案/课题全景说明-2026-11-11.md</code></a></td><td>全景说明 + 常见问题 32 问 + 方案答疑 R1–R9</td><td>30 分钟</td></tr><tr><td>⑤</td><td><a class="docref" href="#d-复盘与心得-2026-11-13"><code>复盘与心得-2026-11-13.md</code></a></td><td>四个阶段遇到的问题、怎么定位与解决、代价与五条心得</td><td>10 分钟</td></tr><tr><td>附</td><td><code>需求导航图.html</code></td><td>想确认某条需求落在哪：打开这一页，点条目即读全文</td><td>按需</td></tr><tr><td>附</td><td><code>reports/</code> 4 份可视化报告</td><td>每轮模型测试的场景、改动、结果、失败案例、耗时费用与折叠明细</td><td>按需</td></tr></tbody></table></div>
 <p>其余材料按需查阅。</p>
 <h3>目录</h3>
 <pre class="code"><code>
@@ -1589,6 +1641,11 @@ self._pending_addressee = segment
 ├── 逐课分析结果-16课.md              16 课事件数、类型、费用
 └── 最终Prompt.md                     Prompt、输出 schema、后处理规则
 复盘与心得-2026-11-13.md              四个阶段的问题 / 定位 / 解法 / 代价 + 五条心得
+reports/                            每轮模型测试的可视化报告（被问到再翻）
+├── 17courses-doubao.html           17 课全量轮：1,296 次真实调用、0.656 元
+├── v3-baseline.html                017 v3 基线轮：75 次真实调用、0.0372 元
+├── v12.html                        规则重放轮：0 次调用（单独记录）
+└── v14.html                        规则重放轮：0 次调用（单独记录）
 </code></pre>
 <h3>结论摘要</h3>
 <p><b>工程链路、17 课全量运行、实时性、成本都已跑通；识别质量在 017 上过线（P 96.9% / R 91.2%），换一门课（008）为 0/0，原因是事件切分粒度，不是意图分类。</b></p>
@@ -1646,7 +1703,7 @@ self._pending_addressee = segment
 </ol>
 <p>真正可复用的不是某条规则，而是这个顺序：<b>先冻结、再验证、最后用脚本兜住。</b></p>
 </article>
-<script type="application/json" id="doc-manifest">{"README.md": "e28edfd000ea", "复盘与心得-2026-11-13.md": "ff21f12f8782", "01-方案/课题全景说明-2026-11-11.md": "37b8042b8dbd", "05-验收与交付/汇总报告.md": "46f596271c00", "01-方案/spec.md": "4410575a128c", "05-验收与交付/演示脚本.md": "11ae22e32e90", "05-验收与交付/完整运行报告-001-180s.md": "e5c6dd7be5b0", "03-实验记录/S13-008无偏验证结果.md": "19df0bdf5109", "05-验收与交付/最终Prompt.md": "2430225b0e0b", "05-验收与交付/需求对照-交付物索引.md": "15a572b1da4d", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a"}</script>
+<script type="application/json" id="doc-manifest">{"README.md": "0f374d6a63d5", "复盘与心得-2026-11-13.md": "ff21f12f8782", "01-方案/课题全景说明-2026-11-11.md": "37b8042b8dbd", "05-验收与交付/汇总报告.md": "46f596271c00", "01-方案/spec.md": "4410575a128c", "05-验收与交付/演示脚本.md": "11ae22e32e90", "05-验收与交付/完整运行报告-001-180s.md": "e5c6dd7be5b0", "03-实验记录/S13-008无偏验证结果.md": "19df0bdf5109", "05-验收与交付/最终Prompt.md": "2430225b0e0b", "05-验收与交付/需求对照-交付物索引.md": "69ab5c938840", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a"}</script>
 <footer>
 「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>
 本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 <code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，共内嵌 11 份。索引或正文更新后重跑即可同步。<br>
