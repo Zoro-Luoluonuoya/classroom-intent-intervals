@@ -17,7 +17,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -388,6 +390,10 @@ def build() -> str:
 
         page.append(md_to_html(docs[rel], resolver=res, code_resolver=code_res))
         page.append("</article>")
+
+    manifest = {rel: hashlib.sha1(text.encode("utf-8")).hexdigest()[:12] for rel, text in docs.items()}
+    payload = json.dumps(manifest, ensure_ascii=False).replace("</", "<\\/")
+    page.append(f'<script type="application/json" id="doc-manifest">{payload}</script>')
 
     page.append("<footer>")
     page.append("「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>")
