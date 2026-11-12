@@ -270,6 +270,7 @@ pre.code code{background:none;color:inherit;padding:0}
 .tip{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--mid)}
 .tip b{color:var(--blue)}
 .doc-head .open-new{font-size:13px;color:var(--blue);margin-right:14px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1A2230;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;z-index:99;pointer-events:none}
 /* 单篇阅读窗口：去掉卡片边框，正文居中，窄边距 */
 body.solo{background:#fff}
 body.solo .wrap{max-width:900px;padding:28px 34px 80px}
@@ -304,13 +305,33 @@ function docHTML(id){
     + '});<\/script></body></html>';
 }
 
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(window.__t); window.__t=setTimeout(()=>{t.style.opacity='0';},2600);
+}
+
+/* 打开某篇：优先独立窗口；被拦截就开新标签页定位；都不行才让浏览器走页内锚点 */
 function openDoc(id){
   const html=docHTML(id);
   if(!html) return false;
-  const w=window.open('','_blank');
-  if(!w) return false;                        // 弹窗被拦：退回页内跳转
-  w.document.open(); w.document.write(html); w.document.close();
-  return true;
+  let w=null;
+  try{ w=window.open('','_blank'); }catch(e){ w=null; }
+  if(w){
+    try{
+      w.document.open(); w.document.write(html); w.document.close();
+      return true;
+    }catch(e){ try{ w.close(); }catch(_){} }
+  }
+  try{
+    const a=document.createElement('a');
+    a.href=location.href.split('#')[0]+'#'+id;
+    a.target='_blank'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('已在新标签页打开（浏览器拦截了独立窗口）');
+    return true;
+  }catch(e){ return false; }
 }
 
 document.addEventListener('click',function(e){
@@ -433,9 +454,7 @@ def build() -> str:
         page.append(f'<article id="{slug(rel)}">')
         page.append('<div class="doc-head">'
                     f'<span class="path">docs/{html.escape(rel)}</span>'
-                    '<span>'
-                    f'<a class="open-new" href="#{slug(rel)}">在新窗口打开</a>'
-                    '<a href="#top">↑ 回到导航</a></span></div>')
+                    f'<a href="#top">↑ 回到导航</a></div>')
         def code_res(ref, _self=rel):
             rel2 = resolve(ref)
             return anchor(rel2) if rel2 else None
