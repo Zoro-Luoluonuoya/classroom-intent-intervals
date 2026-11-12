@@ -1446,7 +1446,7 @@ user:
 <article id="d-03-验收与交付－汇总报告">
 <div class="doc-head"><span class="path">docs/03-验收与交付/汇总报告.md</span><a href="#top">↑ 回到导航</a></div>
 <h2>汇总报告</h2>
-<p>本报告汇总首版到当前版本的变化、已有指标和未解决问题。所有数字来自现有实验记录与决策文件，不新增实验、不重跑 ASR、不调整规则。</p>
+<p>本报告汇总首版到当前版本的变化、已有指标和未解决问题。所有数字取自现有实验记录与决策文件，未追加新实验。</p>
 <h3>1. 首版 vs 最终版</h3>
 <p>首版取 <code>docs/03-实验记录/S4-门控对比-017.md</code> 的版本 A（v1 门控 + prompt v2）；最终版取当前默认（v3 门控 + <code>nlp-intent-v3</code> + 二遍召回 + 豆包 lite）。</p>
 <div class="tw"><table><thead><tr><th>维度</th><th>首版（版本 A）</th><th>最终版</th></tr></thead><tbody><tr><td>策略</td><td>只有规则 <code>analyze_text()</code> 判为候选才调用模型</td><td>任意疑问词即进入模型；20 秒窗口；正向锁存；终稿必调；空结论二遍召回；SQLite 缓存</td></tr><tr><td>Prompt</td><td><code>nlp-intent-v2</code></td><td><code>nlp-intent-v3</code> + <code>REFINE_PROMPT</code>（<code>refine-v2</code>）</td></tr><tr><td>规则</td><td>规则前置过滤，后处理很少</td><td>短仪式/齐说过滤、点名站立映射、收尾词闭合、接力合并、长片段起点裁剪、新问句拆分、课堂事务与任务说明过滤</td></tr><tr><td>模型</td><td>平台 <code>OPENAI_GPT_35</code>，失败回退 <code>OPENAI_GPT_4</code></td><td>豆包 <code>doubao-seed-2-0-lite-260428</code>，<code>reasoning_effort=none</code></td></tr><tr><td>017 事件数</td><td>2 条预测</td><td>v14 32 条预测（31 TP + 1 FP）；豆包 31 条预测（29 TP + 2 FP）；人工 32 条事件 / 34 个标签窗口</td></tr><tr><td>017 调用</td><td>4 次</td><td>105 次（最终配置冷启动）</td></tr><tr><td>017 模型耗时</td><td>8.0 秒</td><td>单次 1–4 秒；017 冷启动总费用 0.05396544 元</td></tr><tr><td>017 指标</td><td>首版未冻结人工真值，未计算 P/R</td><td>按 34 个标注窗口：v14 P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）；豆包 P 93.55% / R 85.29%（TP 29 / FP 2 / FN 5）。按 32 个唯一事件、只取主标签：v14 为 31 / 1 / 1、96.9% / 96.9%，仅作补充口径</td></tr></tbody></table></div>
@@ -1750,7 +1750,7 @@ reports/                            每轮模型测试的可视化报告（被�
 </ul>
 <p>这四条是答辩的结论底座；上面 13 项修完之后，它们只会更稳，不会推翻。</p>
 </article>
-<script type="application/json" id="doc-manifest">{"README.md": "86016a3c9d52", "复盘与心得-2026-11-13.md": "ff21f12f8782", "01-方案/课题全景说明-2026-11-11.md": "11096c8d4d80", "03-验收与交付/汇总报告.md": "f1a3c6ea6b51", "未解决问题与后续方案-2026-11-13.md": "ce777fc7cdc4", "01-方案/spec.md": "4410575a128c", "03-验收与交付/演示脚本.md": "b507e83adabb", "03-验收与交付/完整运行报告-001-180s.md": "f32f4de35627", "02-实验记录/S13-008无偏验证结果.md": "dbdbced959b5", "03-验收与交付/最终Prompt.md": "683a6f943068", "03-验收与交付/需求对照-交付物索引.md": "96d60e0f3bd9", "03-验收与交付/逐课分析结果-16课.md": "6e63fdbe76e7"}</script>
+<script type="application/json" id="doc-manifest">{"README.md": "86016a3c9d52", "复盘与心得-2026-11-13.md": "ff21f12f8782", "01-方案/课题全景说明-2026-11-11.md": "11096c8d4d80", "03-验收与交付/汇总报告.md": "39569de3d493", "未解决问题与后续方案-2026-11-13.md": "ce777fc7cdc4", "01-方案/spec.md": "4410575a128c", "03-验收与交付/演示脚本.md": "b507e83adabb", "03-验收与交付/完整运行报告-001-180s.md": "f32f4de35627", "02-实验记录/S13-008无偏验证结果.md": "dbdbced959b5", "03-验收与交付/最终Prompt.md": "683a6f943068", "03-验收与交付/需求对照-交付物索引.md": "96d60e0f3bd9", "03-验收与交付/逐课分析结果-16课.md": "6e63fdbe76e7"}</script>
 <footer>
 「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>
 本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 <code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，共内嵌 12 份。索引或正文更新后重跑即可同步。<br>
