@@ -13,6 +13,8 @@ data/clips/
 # 本地运行状态与文档备份
 data/demo/**/state.sqlite3*
 docs/*.bak*
+# 历史版本归档：文件保留在磁盘，但不进仓库、不出现在 docs 列表里
+docs/archive/
 
 # 演示、审计生成的本地运行目录（证据入口文件仍在上层跟踪）
 data/demo/demo_001_3min/live/*/
