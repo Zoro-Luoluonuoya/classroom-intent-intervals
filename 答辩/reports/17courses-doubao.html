@@ -14,6 +14,9 @@ th{background:var(--blue-l);color:var(--blue);text-align:left;padding:8px 10px;b
 td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:none}
 td.n{font-family:Arial;color:var(--dim)}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.28)}
+a:hover{background:var(--blue-l)}
+td a{white-space:nowrap}
 code{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}
 .kpi{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
 .kpi div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:170px}
@@ -35,7 +38,7 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 <table><tbody><tr><th style='width:180px'>课程范围</th><td>001–016 批量 + 017 整课，共 17 节 / 676.5 分钟</td></tr><tr><th>输入</th><td>各课 ASR 稳定片段（16 课取批处理产物，017 取整课产物）；不做 1 倍速限制，属片段级重放</td></tr><tr><th>模型</th><td><code>doubao-seed-2-0-lite-260428</code>，<code>reasoning_effort=none</code>，OpenAI 兼容网关</td></tr><tr><th>评估口径</th><td>事件级 IoU ≥ 0.5，按「课程 + 意图」窗口一对一匹配；仅 017 有冻结真值，其余 16 课无人工真值，只报事件数与费用</td></tr><tr><th>缓存</th><td>全部冷启动（不使用历史判定），因此费用代表「第一次跑这节课」的成本</td></tr></tbody></table>
 <h2>2. Prompt 版本</h2>
 <p class="sub" style="font-size:13px;margin:0 0 10px">点版本名可直接打开原文（在《需求导航图》里定位到对应文档）；每一版「是什么」都写在下面这张表里。</p>
-<table><thead><tr><th style='width:130px'>版本</th><th style='width:150px'>用在哪</th><th>这一版是什么</th><th style='width:120px'>看原文</th></tr></thead><tbody>
+<table><thead><tr><th style='width:130px'>版本</th><th style='width:150px'>用在哪</th><th>这一版是什么</th><th style='width:150px'>看原文</th></tr></thead><tbody>
 <tr><td><b>nlp-intent-v2</b></td><td>首判（首版）</td><td>首版 Prompt：只做「是否邀请作答 + 三类」的粗判，配合 v1 门控（仅有规则判为候选才调模型）。代码中已不保留全文，改动痕迹见汇总报告 §1 首版/最终版对照与 S4 门控对比的版本 A。</td><td><a href='../需求导航图.html#d-05-验收与交付－汇总报告'>汇总报告 §1</a></td></tr>
 <tr><td><b>nlp-intent-v3</b><br><span class='txt'>当前生效</span></td><td>首判（主通道）</td><td>现行默认版：逐句扫描 20 秒窗口，判定是否发起作答邀请并分类到三类之一；输出 <code>intent_types</code> / <code>confidence</code> / <code>reason</code> 结构化 JSON；含误判排除条款（教师反馈、确认性追问、齐读、仪式性提问等）。全文见下。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §2</a></td></tr>
 <tr><td><b>refine-v2</b></td><td>二遍召回</td><td>首判为空、且片段是终稿时追加一次判定，专门收「首判漏掉的邀请」；本轮共触发 417 次。缓存键前缀为 <code>refine-v2:&lt;model&gt;</code>，与首判分开计费与统计。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §3</a></td></tr>

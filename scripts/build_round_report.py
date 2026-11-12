@@ -112,6 +112,9 @@ th{background:var(--blue-l);color:var(--blue);text-align:left;padding:8px 10px;b
 td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:none}
 td.n{font-family:Arial;color:var(--dim)}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.28)}
+a:hover{background:var(--blue-l)}
+td a{white-space:nowrap}
 code{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}
 .kpi{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
 .kpi div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:170px}
@@ -161,7 +164,7 @@ def build() -> str:
     page.append('<p class="sub" style="font-size:13px;margin:0 0 10px">'
                 "点版本名可直接打开原文（在《需求导航图》里定位到对应文档）；每一版「是什么」都写在下面这张表里。</p>")
     page.append("<table><thead><tr><th style='width:130px'>版本</th><th style='width:150px'>用在哪</th>"
-                "<th>这一版是什么</th><th style='width:120px'>看原文</th></tr></thead><tbody>")
+                "<th>这一版是什么</th><th style='width:150px'>看原文</th></tr></thead><tbody>")
     page.append(
         "<tr><td><b>nlp-intent-v2</b></td><td>首判（首版）</td>"
         "<td>首版 Prompt：只做「是否邀请作答 + 三类」的粗判，配合 v1 门控（仅有规则判为候选才调模型）。"
