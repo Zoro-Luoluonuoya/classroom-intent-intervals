@@ -58,6 +58,27 @@ def load_replay(path: Path) -> list[dict]:
     return rows
 
 
+def prompt_block(md_path: Path, heading: str) -> str:
+    """从《最终Prompt.md》里抽出某个小节下的第一个 ``` 代码块。"""
+    if not md_path.exists():
+        return ""
+    lines = md_path.read_text(encoding="utf-8").splitlines()
+    try:
+        i = next(k for k, l in enumerate(lines) if l.startswith(heading))
+    except StopIteration:
+        return ""
+    out, inside = [], False
+    for line in lines[i + 1:]:
+        if line.strip().startswith("```"):
+            if inside:
+                break
+            inside = True
+            continue
+        if inside:
+            out.append(line)
+    return "\n".join(out)
+
+
 def load_cache_sample(path: Path, limit: int = 12) -> list[dict]:
     if not path.exists():
         return []
@@ -101,6 +122,7 @@ summary{cursor:pointer;font-size:14px;font-weight:bold;color:var(--blue)}
 details table{margin-top:10px}
 .txt{color:var(--mid);font-size:12.5px}
 .warn{color:var(--red)}
+pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55;white-space:pre-wrap}
 footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 """
 
@@ -129,13 +151,56 @@ def build() -> str:
                 "<tr><th>缓存</th><td>全部冷启动（不使用历史判定），因此费用代表「第一次跑这节课」的成本</td></tr>"
                 "</tbody></table>")
 
-    # 2 Prompt
+    # 2 Prompt（带文件指针：点版本名直接跳到答辩包里的原文）
+    NAV = "../需求导航图.html"
+    ANCHOR_PROMPT = NAV + "#d-05-验收与交付－最终Prompt"
+    ANCHOR_SUMMARY = NAV + "#d-05-验收与交付－汇总报告"
+    ANCHOR_S4 = NAV + "#d-03-实验记录－S4-门控对比-017"
+
     page.append("<h2>2. Prompt 版本</h2>")
-    page.append("<table><tbody>"
-                "<tr><th style='width:180px'>主判</th><td><code>nlp-intent-v3</code>（输出 intent_types / confidence / reason）</td></tr>"
-                "<tr><th>二遍召回</th><td><code>refine-v2</code>：门控命中但首判为空时追加一次，417 次</td></tr>"
-                "<tr><th>上下文</th><td>最近 20 秒滑动窗口，最多 5 句</td></tr>"
+    page.append('<p class="sub" style="font-size:13px;margin:0 0 10px">'
+                "点版本名可直接打开原文（在《需求导航图》里定位到对应文档）；每一版「是什么」都写在下面这张表里。</p>")
+    page.append("<table><thead><tr><th style='width:130px'>版本</th><th style='width:150px'>用在哪</th>"
+                "<th>这一版是什么</th><th style='width:120px'>看原文</th></tr></thead><tbody>")
+    page.append(
+        "<tr><td><b>nlp-intent-v2</b></td><td>首判（首版）</td>"
+        "<td>首版 Prompt：只做「是否邀请作答 + 三类」的粗判，配合 v1 门控（仅有规则判为候选才调模型）。"
+        "代码中已不保留全文，改动痕迹见汇总报告 §1 首版/最终版对照与 S4 门控对比的版本 A。</td>"
+        f"<td><a href='{ANCHOR_SUMMARY}'>汇总报告 §1</a></td></tr>"
+    )
+    page.append(
+        "<tr><td><b>nlp-intent-v3</b><br><span class='txt'>当前生效</span></td><td>首判（主通道）</td>"
+        "<td>现行默认版：逐句扫描 20 秒窗口，判定是否发起作答邀请并分类到三类之一；输出 "
+        "<code>intent_types</code> / <code>confidence</code> / <code>reason</code> 结构化 JSON；"
+        "含误判排除条款（教师反馈、确认性追问、齐读、仪式性提问等）。全文见下。</td>"
+        f"<td><a href='{ANCHOR_PROMPT}'>最终 Prompt §2</a></td></tr>"
+    )
+    page.append(
+        "<tr><td><b>refine-v2</b></td><td>二遍召回</td>"
+        "<td>首判为空、且片段是终稿时追加一次判定，专门收「首判漏掉的邀请」；本轮共触发 417 次。"
+        "缓存键前缀为 <code>refine-v2:&lt;model&gt;</code>，与首判分开计费与统计。</td>"
+        f"<td><a href='{ANCHOR_PROMPT}'>最终 Prompt §3</a></td></tr>"
+    )
+    page.append(
+        "<tr><td><b>nlp-intent-v4</b><br><span class='txt'>未采用</span></td><td>对比实验</td>"
+        "<td>实验版：改写第 1、9 条并新增第 10–12 条，输出格式不变。三项对比均未超过 v3"
+        "（0–600 s 88.9/88.9 vs 84.2/88.9；整课重放 78.1/73.5），因此默认仍是 v3。</td>"
+        f"<td><a href='{ANCHOR_PROMPT}'>最终 Prompt §7</a></td></tr>"
+    )
+    page.append("</tbody></table>")
+    page.append("<table style='margin-top:10px'><tbody>"
+                "<tr><th style='width:180px'>上下文</th><td>最近 20 秒滑动窗口，最多 5 句（当前句 + 4 条历史）</td></tr>"
+                "<tr><th>默认版本</th><td><code>DEFAULT_PROMPT_VERSION = \"nlp-intent-v3\"</code>；环境变量显式指定 v4 才切换</td></tr>"
                 "</tbody></table>")
+
+    v3_text = prompt_block(ROOT / "docs" / "05-验收与交付" / "最终Prompt.md", "## 2. 系统 Prompt")
+    refine_text = prompt_block(ROOT / "docs" / "05-验收与交付" / "最终Prompt.md", "## 3. 二遍召回 Prompt")
+    if v3_text:
+        page.append("<details><summary>Prompt 正文：nlp-intent-v3（首判，逐字）</summary>"
+                    f"<pre class='code'>{html.escape(v3_text)}</pre></details>")
+    if refine_text:
+        page.append("<details><summary>Prompt 正文：refine-v2（二遍召回，逐字）</summary>"
+                    f"<pre class='code'>{html.escape(refine_text)}</pre></details>")
 
     # 3 改动
     page.append("<h2>3. 本轮改动</h2>")

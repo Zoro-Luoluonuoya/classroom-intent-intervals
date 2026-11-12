@@ -24,6 +24,7 @@ summary{cursor:pointer;font-size:14px;font-weight:bold;color:var(--blue)}
 details table{margin-top:10px}
 .txt{color:var(--mid);font-size:12.5px}
 .warn{color:var(--red)}
+pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55;white-space:pre-wrap}
 footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 </style></head><body>
 <header><div class="wrap">
@@ -33,7 +34,56 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 <h2>1. 测试场景</h2>
 <table><tbody><tr><th style='width:180px'>课程范围</th><td>001–016 批量 + 017 整课，共 17 节 / 676.5 分钟</td></tr><tr><th>输入</th><td>各课 ASR 稳定片段（16 课取批处理产物，017 取整课产物）；不做 1 倍速限制，属片段级重放</td></tr><tr><th>模型</th><td><code>doubao-seed-2-0-lite-260428</code>，<code>reasoning_effort=none</code>，OpenAI 兼容网关</td></tr><tr><th>评估口径</th><td>事件级 IoU ≥ 0.5，按「课程 + 意图」窗口一对一匹配；仅 017 有冻结真值，其余 16 课无人工真值，只报事件数与费用</td></tr><tr><th>缓存</th><td>全部冷启动（不使用历史判定），因此费用代表「第一次跑这节课」的成本</td></tr></tbody></table>
 <h2>2. Prompt 版本</h2>
-<table><tbody><tr><th style='width:180px'>主判</th><td><code>nlp-intent-v3</code>（输出 intent_types / confidence / reason）</td></tr><tr><th>二遍召回</th><td><code>refine-v2</code>：门控命中但首判为空时追加一次，417 次</td></tr><tr><th>上下文</th><td>最近 20 秒滑动窗口，最多 5 句</td></tr></tbody></table>
+<p class="sub" style="font-size:13px;margin:0 0 10px">点版本名可直接打开原文（在《需求导航图》里定位到对应文档）；每一版「是什么」都写在下面这张表里。</p>
+<table><thead><tr><th style='width:130px'>版本</th><th style='width:150px'>用在哪</th><th>这一版是什么</th><th style='width:120px'>看原文</th></tr></thead><tbody>
+<tr><td><b>nlp-intent-v2</b></td><td>首判（首版）</td><td>首版 Prompt：只做「是否邀请作答 + 三类」的粗判，配合 v1 门控（仅有规则判为候选才调模型）。代码中已不保留全文，改动痕迹见汇总报告 §1 首版/最终版对照与 S4 门控对比的版本 A。</td><td><a href='../需求导航图.html#d-05-验收与交付－汇总报告'>汇总报告 §1</a></td></tr>
+<tr><td><b>nlp-intent-v3</b><br><span class='txt'>当前生效</span></td><td>首判（主通道）</td><td>现行默认版：逐句扫描 20 秒窗口，判定是否发起作答邀请并分类到三类之一；输出 <code>intent_types</code> / <code>confidence</code> / <code>reason</code> 结构化 JSON；含误判排除条款（教师反馈、确认性追问、齐读、仪式性提问等）。全文见下。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §2</a></td></tr>
+<tr><td><b>refine-v2</b></td><td>二遍召回</td><td>首判为空、且片段是终稿时追加一次判定，专门收「首判漏掉的邀请」；本轮共触发 417 次。缓存键前缀为 <code>refine-v2:&lt;model&gt;</code>，与首判分开计费与统计。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §3</a></td></tr>
+<tr><td><b>nlp-intent-v4</b><br><span class='txt'>未采用</span></td><td>对比实验</td><td>实验版：改写第 1、9 条并新增第 10–12 条，输出格式不变。三项对比均未超过 v3（0–600 s 88.9/88.9 vs 84.2/88.9；整课重放 78.1/73.5），因此默认仍是 v3。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §7</a></td></tr>
+</tbody></table>
+<table style='margin-top:10px'><tbody><tr><th style='width:180px'>上下文</th><td>最近 20 秒滑动窗口，最多 5 句（当前句 + 4 条历史）</td></tr><tr><th>默认版本</th><td><code>DEFAULT_PROMPT_VERSION = "nlp-intent-v3"</code>；环境变量显式指定 v4 才切换</td></tr></tbody></table>
+<details><summary>Prompt 正文：nlp-intent-v3（首判，逐字）</summary><pre class='code'>你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
+
+目标类型（intent_types 只能使用这些值）：
+- invite_hand_raise：明确邀请学生举手，如“会的同学请举手回答”
+- invite_stand_answer：明确要求学生起立作答，如“请起立回答”
+- invite_answer_unspecified：邀请学生作答/读/说，但没有指定举手或起立，如“谁来回答”“你来说”“谁会读这个词”“说说你的想法”
+
+判定规则：
+1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面紧接学生回答、教师继续讲解或教师自己补话而否定前面的邀请。
+2. “谁会读这个词”“先来读一读”“你来说”“谁来说说”属于 invite_answer_unspecified。
+3. “一起读”“跟我读”“预备走”属于全班朗读或教学指令，不算作答邀请。
+4. 点名后追问属于作答邀请，例如“王一翔，我问你，你的 4+2 算的是什么？”“严文俊，对还是不对？”“陈卓林，你 103×6 能口算出来吗？”，输出 invite_answer_unspecified。
+5. “对还是不对”“是不是”“有没有”“可不可以”“能口算出来吗”等核实性追问，如果教师在等待学生回应（点名、面向全班、停顿后继续追问），算 invite_answer_unspecified；如果明确是教师自问自答或仅用于讲解衔接，不算。
+6. “听清楚了吗”“明白了吗”只是教学确认，不是作答邀请；除非同一句同时点名或明确邀请学生回答。
+7. 复合指令可多标签，如“请起立并举手回答”同时输出起立和举手。
+8. 没有动作词时不得补猜举手或起立，只能输出 invite_answer_unspecified。
+9. 纯讲解、自问自答、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
+10. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
+
+输出格式：
+{&quot;intent_types&quot;: [&quot;invite_hand_raise&quot;], &quot;confidence&quot;: 0.92, &quot;reason&quot;: &quot;简短依据&quot;}
+没有目标意图时输出：
+{&quot;intent_types&quot;: [], &quot;confidence&quot;: 0.0, &quot;reason&quot;: &quot;讲解/纪律/非作答邀请&quot;}</pre></details>
+<details><summary>Prompt 正文：refine-v2（二遍召回，逐字）</summary><pre class='code'>你是二遍判定器。输入仍是课堂 ASR 时间窗口，请判断最后一个片段（target）中教师是否发起并保留了面向学生的作答机会。ASR 会把教师和学生的话混在同一段里，不能只因为后文出现解释、答案、纪律或任务安排就否定前面的互动。
+
+判为 yes（任一即可）：
+1. 有点名、“你/大家/同学/谁来/请”等明确作答对象；
+2. 有需要学生补全的问题，如“什么/怎么/为什么/多少/哪/哪些/谁/对不对/有没有/可以吗”；
+3. 教师明确要求学生说、读、写、算、回答、判断。
+4. 教师问题后出现学生短答、齐答或复述，如“对/是的/有/没有/300/可以”等；即使只是很短一句，也算学生已回应；
+5. 长片段中至少有一次“教师提问 + 学生回应”，后文即使转入纪律、作业或下一题，仍判 yes。
+
+判为 no：
+- 教师提问后没有任何学生回应，紧接着由教师自己解释、演算或给出答案；
+- 整段只有齐读、齐说、复述定义、全班朗读；
+- 只有仪式性确认且没有作答对象或学生回应；
+- 整段只有纪律管理、设备/上厕所/问候/拿物品/调座位、任务布置。
+
+只输出 JSON，不要 Markdown：
+{&quot;intent_types&quot;: [&quot;invite_answer_unspecified&quot;], &quot;confidence&quot;: 0.8, &quot;reason&quot;: &quot;简短依据&quot;}
+或
+{&quot;intent_types&quot;: [], &quot;confidence&quot;: 0.0, &quot;reason&quot;: &quot;无学生回应/纯事务&quot;}</pre></details>
 <h2>3. 本轮改动</h2>
 <table><tbody><tr><th style='width:180px'>D-024 换模型</th><td>意图分析从平台 NLP 切到豆包网关，并开始按 token 计费；同一批片段可比</td></tr><tr><th>v14 规则</th><td>D-019 教师话语过滤与长片段边界、D-020 相邻问题拆分、D-022 课堂事务排除、D-023 任务说明与过渡边界</td></tr><tr><th>缓存策略</th><td>按「模型 + Prompt 版本 + 窗口文本」写 SQLite；本轮全冷启动，用于测真实成本</td></tr></tbody></table>
 <h2>4. 结果（17 课逐课）</h2>
