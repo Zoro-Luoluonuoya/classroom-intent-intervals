@@ -113,3 +113,10 @@
 - **想知道「做到哪了」**：`docs/01-方案/课题全景说明-2026-11-11.md` §7 → `docs/05-验收与交付/汇总报告.md` §3
 - **想知道「某个数字怎么来的」**：`docs/05-验收与交付/汇总报告.md` → 对应 `docs/03-实验记录/S*` → `data/` 产物
 - **想知道「为什么这么定」**：`DECISIONS.md` → `docs/01-方案/spec.md` 对应章节
+
+## 引用怎么写、怎么校验
+
+- 写全路径：`docs/<类别>/<文件>.md`。不写 `docs/汇总报告.md`（docs 根下只剩本 README）， <!-- doc-links:ignore -->
+  也不写 `05-验收与交付 / 汇总报告.md` 这种带空格的半截写法——它不是路径，点不开。 <!-- doc-links:ignore -->
+- 改完跑一次 `python3 scripts/check_doc_links.py`，0 失效才算完；单测 `tests/test_doc_links.py`
+  已把同一检查挂进 `unittest discover`，漏改会直接变红。
