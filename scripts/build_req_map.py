@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
-"""生成《需求导航图》HTML：导师按需求点开就能看到对应文档。
+"""生成《需求导航图》：单文件内嵌全部文档，点了就跳，不依赖文件能否被浏览器打开。
 
-数据源只有一个：`docs/05-验收与交付/需求对照-交付物索引.md` 的 38 行表格。
-这样导航图和索引文档不会各说一套——索引改了，重跑本脚本即可。
+为什么是单文件：
+    上一版链接到 .md，浏览器要么下载、要么 404（预览服务只映射一个 HTML）。
+    现在把被引用到的文档全部渲染进同一页，导航项是页内锚点——
+    任何浏览器、拷到任何机器都能点，导师只需要一个 HTML 文件。
+
+数据源：
+    docs/05-验收与交付/需求对照-交付物索引.md（38 行）＋ 文档间交叉引用（递归收全）
 
 用法：
     python3 scripts/build_req_map.py
 
-产物：`docs/需求导航图.html`（相对 docs/ 写链接，双击即可打开）
-校验：每个链接都对着磁盘核过；解析不到目标的引用只显示为代码块，并打印告警。
+产物：docs/需求导航图.html
 """
 
 from __future__ import annotations
 
 import html
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from scripts.md_html import md_to_html  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -23,9 +31,11 @@ SRC = DOCS / "05-验收与交付" / "需求对照-交付物索引.md"
 OUT = DOCS / "需求导航图.html"
 
 TITLE = "需求导航图"
-SUBTITLE = "38 条需求 ＋ 4 条验收口径 → 落到哪个文件"
+SUBTITLE = "38 条需求 ＋ 4 条验收口径 → 落到哪份文档，点了就看"
 
-# 验收口径卡片：条款取自 docs/01-方案/spec.md 第三章，结果为当前实测
+CAT_ORDER = ["00-需求", "01-方案", "02-决策与约定", "03-实验记录", "04-标注与复核",
+             "05-验收与交付", "06-审计", "90-归档"]
+
 CARDS = [
     {
         "no": "3.1",
@@ -38,12 +48,8 @@ CARDS = [
             ("举手", "TP 8 / FP 5　P 61.5%，R 不可评估（无全量真值）"),
             ("008 无偏盲审", "TP 0 / FP 8 / FN 3　P 0% / R 0%（切分粒度）"),
         ],
-        "links": [
-            ("汇总报告（指标权威源）", "05-验收与交付/汇总报告.md"),
-            ("典型案例（错例原话+时间）", "05-验收与交付/典型案例.md"),
-            ("S13 008 无偏验证结果", "03-实验记录/S13-008无偏验证结果.md"),
-            ("spec §3.1 匹配口径", "01-方案/spec.md"),
-        ],
+        "links": ["05-验收与交付/汇总报告.md", "05-验收与交付/典型案例.md",
+                  "03-实验记录/S13-008无偏验证结果.md", "01-方案/spec.md"],
         "flag": "达标范围仅 017；008 未通过",
     },
     {
@@ -52,16 +58,12 @@ CARDS = [
         "req": "标注集首次评估前冻结，保存标注人/日期/口径版本；每类建议 ≥10 正例，达不到按实际报告，不伪造。",
         "result": [
             ("017 全课", "32 个唯一事件 / 34 个标注窗口"),
-            ("未指定 19 个窗口 / 站立 15 个窗口", "均 ≥10"),
+            ("未指定 19 / 站立 15 个窗口", "均 ≥10"),
             ("举手 13 条候选复核", "TP 8 / FP 5，无全量真值，按实际报告"),
             ("008 盲审", "600–1200 s 冻结 3 条后才看系统输出"),
         ],
-        "links": [
-            ("汇总报告 §3", "05-验收与交付/汇总报告.md"),
-            ("标注口径-017 人工判定", "04-标注与复核/标注口径-017-人工判定.md"),
-            ("S12 008 盲审预注册", "03-实验记录/S12-008无偏验证预注册.md"),
-            ("hand 类 13 条复核", "04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md"),
-        ],
+        "links": ["05-验收与交付/汇总报告.md", "04-标注与复核/标注口径-017-人工判定.md",
+                  "03-实验记录/S12-008无偏验证预注册.md"],
         "flag": "举手类正例不足 10 条，已单列说明",
     },
     {
@@ -75,34 +77,25 @@ CARDS = [
             ("ASR 分项", "P95 4,013 ms —— 是上界，不是实测"),
             ("积压", "tail_unprocessed_ms 全课为 0"),
         ],
-        "links": [
-            ("S4 延迟统计", "03-实验记录/S4-延迟统计.md"),
-            ("汇总报告 §3 实时性", "05-验收与交付/汇总报告.md"),
-            ("spec §3.3 计时口径", "01-方案/spec.md"),
-        ],
+        "links": ["03-实验记录/S4-延迟统计.md", "05-验收与交付/汇总报告.md", "01-方案/spec.md"],
         "flag": "ASR 是上界，需说明测量边界",
     },
     {
         "no": "3.4",
         "name": "完整运行：17 课从原始音频跑通",
-        "req": "每课从原始音频开始，生成 manifest（输入路径/时长/ASR 调用/事件数/状态/耗时）；失败与缺失必须列出；尾部不静默丢弃。",
+        "req": "每课从原始音频开始，生成 manifest；失败与缺失必须列出；尾部不静默丢弃。",
         "result": [
             ("17 课", "全部 completed，0 失败、0 数据缺失、尾部 0 ms"),
             ("事件", "001–016 批处理 328 条 ＋ 017 整课 32 条 ＝ 360 条"),
             ("音频", "676.5 分钟（11 h 16 m）"),
             ("成本", "0.656 元 / 17 课，折 0.0291 元每 30 分钟"),
         ],
-        "links": [
-            ("逐课分析结果-16课", "05-验收与交付/逐课分析结果-16课.md"),
-            ("17 课问答总览", "05-验收与交付/17课问答总览.md"),
-            ("需求对照-交付物索引", "05-验收与交付/需求对照-交付物索引.md"),
-            ("spec §3.4 运行口径", "01-方案/spec.md"),
-        ],
+        "links": ["05-验收与交付/逐课分析结果-16课.md", "05-验收与交付/17课问答总览.md",
+                  "05-验收与交付/需求对照-交付物索引.md", "01-方案/spec.md"],
         "flag": "17 课含 004/010/013 三门英语课，质量不计入中文分母",
     },
 ]
 
-# 常被追问的主题 → 直接给文档
 ASK = [
     ("三类互动怎么定义、边界在哪", "01-方案/spec.md"),
     ("为什么动作不等于意图（问题定义）", "01-方案/课题全景说明-2026-11-11.md"),
@@ -118,33 +111,32 @@ ASK = [
 
 REF = re.compile(r"`([^`]+)`")
 LINE_NO = re.compile(r"[：:]\d[\d,\-–]*$")
+MD_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
-def resolve(ref: str) -> tuple[str | None, str]:
-    """把索引里的一处引用解析成相对 docs/ 的可点链接。返回 (href 或 None, 说明)。"""
+def slug(rel: str) -> str:
+    s = rel[:-3] if rel.endswith(".md") else rel
+    s = s.replace("/", "－").replace(" ", "")
+    return "d-" + s
+
+
+def resolve(ref: str) -> str | None:
+    """引用 → 相对 docs/ 的路径；解析不到、或指向代码/数据时返回 None。"""
     r = ref.strip().rstrip("。，,;；")
     r = LINE_NO.sub("", r)
-    if not r or ("*" in r) or r.startswith(("http", "FIXME")):
-        return None, r
-    # 1) docs/ 前缀
+    if not r or len(r) > 200 or "\n" in r or "*" in r or r.startswith(("http", "#")):
+        return None
     if r.startswith("docs/"):
-        cand = r[len("docs/") :]
+        cand = r[len("docs/"):]
         if (DOCS / cand).exists():
-            return cand, r
-    # 2) 相对仓库根（代码、数据、产物）
-    if (ROOT / r).exists():
-        return "../" + r, r
+            return cand
     if (DOCS / r).exists():
-        return r, r
-    # 3) 只给文件名：先在 docs/ 里找唯一命中，再看代码目录
+        return r
     if "/" not in r:
         hits = [p for p in DOCS.rglob(r) if p.is_file()]
         if len(hits) == 1:
-            return str(hits[0].relative_to(DOCS)), r
-        for d in ("classroom_intent", "scripts", "tests", "config"):
-            if (ROOT / d / r).exists():
-                return f"../{d}/{r}", r
-    return None, r
+            return str(hits[0].relative_to(DOCS))
+    return None
 
 
 def parse_rows():
@@ -156,67 +148,80 @@ def parse_rows():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) != 4 or not cells[0].isdigit():
             continue
-        no, req, where, status = cells
-        refs = REF.findall(where)
-        links = []
-        plain = REF.sub("\u0000", where)
-        for ref in refs:
-            href, raw = resolve(ref)
-            links.append((ref, href))
-        rows.append({"no": int(no), "req": req, "where": where, "plain": plain, "links": links, "status": status})
+        rows.append({"no": int(cells[0]), "req": cells[1], "where": cells[2], "status": cells[3]})
     return rows
 
 
-def badge(status: str) -> tuple[str, str, str]:
+def md_bold(text: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(text))
+
+
+def badge(status: str):
     if status.startswith("✅"):
         return "ok", "具备", status.lstrip("✅").strip()
     if status.startswith("⚠️"):
         return "warn", "边界", status.lstrip("⚠️").strip()
-    if status.startswith("🚫") or "不做" in status:
-        return "skip", "不做", status.strip("🚫 ").strip()
+    if "不做" in status:
+        return "skip", "不做", status.replace("🚫", "").strip()
     return "ok", "具备", status
 
 
-def md_bold(text: str) -> str:
-    """先转义再加粗，避免 ** 原样漏到页面上。"""
-    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(text))
+def collect_docs(rows) -> dict[str, str]:
+    """递归收集被引用到的 md，返回 {相对 docs 的路径: 原文}。"""
+    pending: list[str] = []
+    for r in rows:
+        for ref in REF.findall(r["where"]):
+            p = resolve(ref)
+            if p:
+                pending.append(p)
+    for c in CARDS:
+        pending.extend(c["links"])
+    pending.extend(p for _, p in ASK)
 
-
-def link_html(ref: str, href: str | None) -> str:
-    name = ref[len("docs/"):] if ref.startswith("docs/") else ref.split("/")[-1]
-    if href is None:
-        return f'<code class="no-link" title="{html.escape(ref)}">{html.escape(name)}</code>'
-    return f'<a href="{html.escape(href)}" title="{html.escape(ref)}" target="_blank">{html.escape(name)}</a>'
-
-
-def where_html(row) -> str:
-    """把「落在哪」里的反引号引用渲染成链接，其余文字保留。"""
-    out = []
-    for chunk in re.split(r"(`[^`]+`)", row["where"]):
-        if chunk.startswith("`") and chunk.endswith("`") and len(chunk) > 2:
-            ref = chunk[1:-1]
-            href = dict(row["links"]).get(ref)
-            out.append(link_html(ref, href))
-        else:
-            out.append(md_bold(chunk))
-    return "".join(out)
+    found: dict[str, str] = {}
+    while pending:
+        rel = pending.pop()
+        if rel in found or not rel.endswith(".md"):
+            continue
+        path = DOCS / rel
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        found[rel] = text
+        urls = [u.split("#")[0] for _, u in MD_LINK.findall(text)]
+        urls += [r for r in REF.findall(text) if "\n" not in r and len(r) < 200]  # 反引号里的路径
+        for url in urls:
+            if not url or url.startswith(("http", "#")):
+                continue
+            rel2 = resolve(url)
+            if rel2:
+                pending.append(rel2)
+                continue
+            cand = (path.parent / url).resolve()
+            try:
+                sub = cand.relative_to(DOCS)
+            except ValueError:
+                continue
+            if cand.exists() and cand.suffix == ".md":
+                pending.append(str(sub))
+    return found
 
 
 CSS = """
 :root{--blue:#1E4FA8;--blue-l:#E8EFF8;--ink:#1A2230;--mid:#4A5568;--dim:#8B97A8;--line:#E5E7EB;--red:#D9534F;--amber:#B8860B}
 *{box-sizing:border-box}
-body{margin:0;background:#F7F9FC;color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px 64px}
-header{background:#fff;border-bottom:1px solid var(--line);padding:28px 0 20px;margin-bottom:24px}
-h1{margin:0 0 6px;font-size:28px;letter-spacing:.5px}
-.sub{color:var(--mid);font-size:15px;margin:0}
-.meta{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap}
+body{margin:0;background:#F7F9FC;color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:26px 0 18px;margin-bottom:20px}
+h1{margin:0 0 6px;font-size:27px}
+.sub{color:var(--mid);margin:0}
+.meta{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}
 .meta div{font-size:13px;color:var(--dim)}
 .meta b{display:block;font-size:20px;color:var(--blue);font-family:Arial}
-.search{position:sticky;top:0;z-index:9;background:#F7F9FC;padding:12px 0;display:flex;gap:12px;align-items:center}
+.search{position:sticky;top:0;z-index:9;background:#F7F9FC;padding:10px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
 .search input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
-.search span{font-size:13px;color:var(--dim)}
-h2{font-size:20px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+.search span{font-size:13px;color:var(--dim);white-space:nowrap}
+h2.sec{font-size:20px;margin:32px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
 .card h3{margin:0 0 4px;font-size:17px}
@@ -224,43 +229,58 @@ h2{font-size:20px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var
 .card .req{color:var(--mid);font-size:13.5px;margin:8px 0 12px}
 .card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
 .card dt{color:var(--dim);white-space:nowrap}
-.card dd{margin:0;color:var(--ink)}
-.card .links{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px}
+.card dd{margin:0}
+.card .links{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
 .card .flag{margin-top:10px;font-size:12.5px;color:var(--red)}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}
 th{background:var(--blue-l);color:var(--blue);text-align:left;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:last-child td{border-bottom:none}
 td.n{color:var(--dim);font-family:Arial;width:38px}
-td.st{width:96px;white-space:nowrap}
+td.st{width:100px}
 a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.25)}
 a:hover{background:var(--blue-l)}
 code{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}
-code.no-link{color:var(--dim);background:transparent;border:1px dashed var(--line)}
 .b-ok{color:#1F7A46}.b-warn{color:var(--amber)}.b-skip{color:var(--dim)}
-.asks{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 20px}
+.asks{background:#fff;border:1px solid var(--line);padding:6px 20px}
 .asks div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .asks div:last-child{border-bottom:none}
-footer{margin-top:40px;color:var(--dim);font-size:12.5px;line-height:1.8}
-.group{margin:26px 0 8px;color:var(--dim);font-size:13px;letter-spacing:1px}
-@media (max-width:900px){.cards{grid-template-columns:1fr}}
-@media print{.search{display:none}body{background:#fff}}
+article{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 34px;margin:18px 0;scroll-margin-top:60px}
+article:target{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,79,168,.08)}
+.doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.doc-head .path{font:12.5px "SF Mono",Menlo,monospace;color:var(--dim)}
+.doc-head a{font-size:13px;white-space:nowrap}
+article h2{margin:22px 0 10px;font-size:21px}
+article h3{margin:20px 0 8px;font-size:17px;color:#14356F}
+article h4{margin:16px 0 6px;font-size:15.5px;color:var(--mid)}
+article p{margin:10px 0}
+article ul,article ol{margin:10px 0;padding-left:24px}
+article li{margin:3px 0}
+article li.sub{margin-left:18px;list-style:circle}
+article blockquote{margin:12px 0;padding:8px 14px;background:var(--blue-l);border-left:3px solid var(--blue);color:var(--mid);font-size:14px}
+article blockquote p{margin:4px 0}
+article hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.tw{overflow-x:auto;margin:12px 0}
+article table{font-size:13.5px}
+article th,article td{padding:7px 10px}
+pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+pre.code code{background:none;color:inherit;padding:0}
+.section-hint{color:var(--dim);font-size:13px;margin:26px 0 0}
+footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
+@media (max-width:900px){.cards{grid-template-columns:1fr}article{padding:18px}}
+@media print{.search{display:none}}
 """
 
 JS = """
 const q=document.getElementById('q');
 q.addEventListener('input',()=>{
   const k=q.value.trim().toLowerCase();
+  let hit=0;
   document.querySelectorAll('[data-kw]').forEach(el=>{
-    el.style.display = !k || el.dataset.kw.toLowerCase().includes(k) ? '' : 'none';
+    const on = !k || el.dataset.kw.toLowerCase().includes(k);
+    el.style.display = on?'':'none';
+    if(on) hit++;
   });
-  document.querySelectorAll('.cards .card').forEach(el=>{
-    el.style.display = !k || el.dataset.kw.toLowerCase().includes(k) ? '' : 'none';
-  });
-  document.querySelectorAll('.asks .ask').forEach(el=>{
-    el.style.display = !k || el.dataset.kw.toLowerCase().includes(k) ? '' : 'none';
-  });
-  document.getElementById('hit').textContent = k ? '已过滤' : '';
+  document.getElementById('hit').textContent = k ? ('命中 '+hit+' 条') : '';
 });
 """
 
@@ -268,99 +288,130 @@ q.addEventListener('input',()=>{
 def build() -> str:
     rows = parse_rows()
     assert len(rows) == 38, f"索引表应有 38 行，实际 {len(rows)}"
+    docs = collect_docs(rows)
 
-    dead = [(r["no"], ref) for r in rows for ref, href in r["links"] if href is None]
-    if dead:
-        print("⚠️ 以下引用解析不到文件（将显示为不可点代码块）：")
-        for no, ref in dead:
-            print(f"   #{no}  {ref}")
+    def anchor(rel: str) -> str | None:
+        return "#" + slug(rel) if rel in docs else None
 
-    parts = []
-    parts.append('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">')
-    parts.append(f"<title>{TITLE} · 课堂互动意图区间识别</title>")
-    parts.append(f"<style>{CSS}</style></head><body>")
-    parts.append('<header><div class="wrap">')
-    parts.append(f"<h1>{TITLE}</h1><p class=\"sub\">{SUBTITLE}　·　想确认哪一条，直接点后面的文档名</p>")
-    parts.append('<div class="meta">')
-    parts.append("<div><b>38</b>条需求逐条落位</div>")
-    parts.append("<div><b>4</b>条验收口径（spec §3）</div>")
-    parts.append("<div><b>360</b>条事件 / 17 课</div>")
-    parts.append("<div><b>0</b>处文档引用失效</div>")
-    parts.append("</div></div></header>")
-    parts.append('<div class="wrap">')
-    parts.append('<div class="search"><input id="q" placeholder="输入关键词过滤，如：实时性 / Prompt / 标注 / 成本">'
-                 '<span id="hit"></span></div>')
+    def link(rel: str) -> str:
+        a = anchor(rel)
+        if a:
+            return f'<a href="{a}">{html.escape(rel)}</a>'
+        return f"<code>{html.escape(rel)}</code>"
 
-    # 验收卡
-    parts.append("<h2>一、四条验收口径（spec 第三章）</h2>")
-    parts.append('<div class="cards">')
+    page = ['<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">',
+            f"<title>{TITLE} · 课堂互动意图区间识别</title>",
+            f"<style>{CSS}</style></head><body id='top'>",
+            '<header><div class="wrap">',
+            f'<h1>{TITLE}</h1><p class="sub">{SUBTITLE}</p>',
+            '<div class="meta">',
+            "<div><b>38</b>条需求逐条落位</div>",
+            "<div><b>4</b>条验收口径（spec §3）</div>",
+            f"<div><b>{len(docs)}</b>份文档已内嵌本页</div>",
+            "<div><b>360</b>条事件 / 17 课</div>",
+            "</div></div></header>",
+            '<div class="wrap">',
+            '<div class="search"><input id="q" placeholder="输入关键词过滤，如：实时性 / Prompt / 标注 / 成本">'
+            '<span id="hit"></span></div>']
+
+    page.append('<h2 class="sec">一、四条验收口径（spec 第三章）</h2><div class="cards">')
     for c in CARDS:
         kw = c["no"] + c["name"] + "".join(a + b for a, b in c["result"]) + c["flag"]
-        parts.append(f'<div class="card" data-kw="{html.escape(kw)}">')
-        parts.append(f'<h3><span class="no">{c["no"]}</span>{c["name"]}</h3>')
-        parts.append(f'<div class="req">{c["req"]}</div><dl>')
+        page.append(f'<div class="card" data-kw="{html.escape(kw)}">')
+        page.append(f'<h3><span class="no">{c["no"]}</span>{c["name"]}</h3>')
+        page.append(f'<div class="req">{c["req"]}</div><dl>')
         for k, v in c["result"]:
-            parts.append(f"<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>")
-        parts.append("</dl>")
-        parts.append('<div class="links">')
-        for name, href in c["links"]:
-            parts.append(f'<a href="{html.escape(href)}" target="_blank">{html.escape(name)}</a>')
-        parts.append("</div>")
-        parts.append(f'<div class="flag">边界：{html.escape(c["flag"])}</div>')
-        parts.append("</div>")
-    parts.append("</div>")
+            page.append(f"<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>")
+        page.append('</dl><div class="links">')
+        for rel in c["links"]:
+            page.append(link(rel))
+        page.append("</div>")
+        page.append(f'<div class="flag">边界：{html.escape(c["flag"])}</div></div>')
+    page.append("</div>")
 
-    # 38 条
     groups = [(1, 23, "二、需求第 2 节：识别能力与工程要求（#1–#23）"),
               (24, 35, "三、验收目标 3.1 拆解（#24–#35）"),
               (36, 38, "四、约束（#36–#38）")]
     for lo, hi, title in groups:
-        parts.append(f"<h2>{title}</h2>")
-        parts.append("<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>")
+        page.append(f'<h2 class="sec">{title}</h2>')
+        page.append("<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>")
         for r in rows:
             if not (lo <= r["no"] <= hi):
                 continue
             cls, label, note = badge(r["status"])
-            kw = f'{r["no"]} {r["req"]} {r["where"]} {r["status"]}'
-            parts.append(f'<tr data-kw="{html.escape(kw)}">')
-            parts.append(f'<td class="n">{r["no"]}</td>')
-            parts.append(f"<td>{md_bold(r['req'])}</td>")
-            parts.append(f"<td>{where_html(r)}</td>")
-            parts.append(f'<td class="st"><span class="b-{cls}">{label}</span>'
-                         f'{"<br><span style=\'font-size:12px;color:#8B97A8\'>" + md_bold(note) + "</span>" if note else ""}</td>')
-            parts.append("</tr>")
-        parts.append("</tbody></table>")
+            page.append(f'<tr data-kw="{html.escape(str(r["no"]) + r["req"] + r["where"])}">')
+            page.append(f'<td class="n">{r["no"]}</td><td>{md_bold(r["req"])}</td><td>')
+            for chunk in re.split(r"(`[^`]+`)", r["where"]):
+                if chunk.startswith("`") and chunk.endswith("`") and len(chunk) > 2:
+                    ref = chunk[1:-1]
+                    rel = resolve(ref)
+                    page.append(link(rel) if rel else f"<code>{html.escape(ref)}</code>")
+                else:
+                    page.append(md_bold(chunk))
+            page.append("</td>")
+            note_html = f'<br><span style="font-size:12px;color:#8B97A8">{md_bold(note)}</span>' if note else ""
+            page.append(f'<td class="st"><span class="b-{cls}">{label}</span>{note_html}</td></tr>')
+        page.append("</tbody></table>")
 
-    # 追问
-    parts.append("<h2>五、常被追问的十个问题</h2>")
-    parts.append('<div class="asks">')
-    for q_, href in ASK:
-        parts.append(f'<div class="ask" data-kw="{html.escape(q_)}"><span>{html.escape(q_)}</span>'
-                     f'<a href="{html.escape(href)}" target="_blank">{html.escape(href.split("/")[-1])}</a></div>')
-    parts.append("</div>")
+    page.append('<h2 class="sec">五、常被追问的十个问题</h2><div class="asks">')
+    for q_, rel in ASK:
+        page.append(f'<div data-kw="{html.escape(q_)}"><span>{html.escape(q_)}</span>{link(rel)}</div>')
+    page.append("</div>")
 
-    parts.append("<footer>")
-    parts.append("「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>")
-    parts.append("文档路径均为相对本页（docs/）的路径；点开会以纯文本形式打开 Markdown。<br>")
-    parts.append("本页由 <code>scripts/build_req_map.py</code> 从 <code>docs/05-验收与交付/需求对照-交付物索引.md</code> 生成，"
-                 "索引更新后重跑即可同步；链接全部对磁盘核过。")
-    parts.append("</footer>")
-    parts.append("</div>")
-    parts.append(f"<script>{JS}</script></body></html>")
-    return "\n".join(parts)
+    page.append('<h2 class="sec" id="docs">六、文档全文（点上面任意条目跳到对应位置）</h2>')
+    page.append('<p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，'
+                '便于在编辑器里打开同一份文件。</p>')
+
+    def sort_key(rel: str):
+        cat = rel.split("/")[0] if "/" in rel else ""
+        return (CAT_ORDER.index(cat) if cat in CAT_ORDER else 99, rel)
+
+    for rel in sorted(docs, key=sort_key):
+        def res(url, _self=rel):
+            url = url.split("#")[0]
+            if not url or url.startswith(("http", "#")):
+                return "#" + slug(_self)
+            cand = (DOCS / _self).parent / url
+            try:
+                sub = str(cand.resolve().relative_to(DOCS))
+            except ValueError:
+                return None
+            return anchor(sub)
+
+        page.append(f'<article id="{slug(rel)}">')
+        page.append('<div class="doc-head">'
+                    f'<span class="path">docs/{html.escape(rel)}</span>'
+                    '<a href="#top">↑ 回到导航</a></div>')
+        def code_res(ref, _self=rel):
+            rel2 = resolve(ref)
+            return anchor(rel2) if rel2 else None
+
+        page.append(md_to_html(docs[rel], resolver=res, code_resolver=code_res))
+        page.append("</article>")
+
+    page.append("<footer>")
+    page.append("「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>")
+    page.append("本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 "
+                "<code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，"
+                f"共内嵌 {len(docs)} 份。索引或正文更新后重跑即可同步。<br>")
+    page.append("单文件、无外部依赖：拷给任何人，双击就能看，链接不会失效。")
+    page.append("</footer></div>")
+    page.append(f"<script>{JS}</script></body></html>")
+    return "\n".join(page)
 
 
 def main() -> None:
-    page = build()
-    OUT.write_text(page, encoding="utf-8")
-    # 复核：把生成的 href 全部再核一遍
-    hrefs = re.findall(r'href="([^"]+)"', page)
-    missing = [h for h in hrefs if not (DOCS / h).exists()]
-    print(f"已生成 {OUT.relative_to(ROOT)}（{len(page) // 1024} KB，{len(hrefs)} 个链接）")
-    if missing:
-        print("❌ 失效链接：", missing)
+    text = build()
+    OUT.write_text(text, encoding="utf-8")
+    size = len(text.encode("utf-8"))
+    anchors = set(re.findall(r'id="(d-[^"]+)"', text))
+    hrefs = re.findall(r'href="(#d-[^"]+)"', text)
+    dead = sorted({h[1:] for h in hrefs} - anchors)
+    print(f"已生成 {OUT.relative_to(ROOT)}（{size/1024:.0f} KB，{len(anchors)} 份文档，{len(hrefs)} 个页内链接）")
+    if dead:
+        print("❌ 指向不存在的锚点：", dead[:5])
         raise SystemExit(1)
-    print("✅ 全部链接可解析")
+    print("✅ 所有页内链接都能落地")
 
 
 if __name__ == "__main__":
