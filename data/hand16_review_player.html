@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16 课 hand 类事件复核（13 条）</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e4e7ec;--text:#1f2328;--muted:#6b7280;--accent:#2563eb;--ok:#0f766e;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 80px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:15px;margin:22px 0 8px;color:var(--muted);font-weight:600}
+.lead{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.player{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:12px 0 16px;box-shadow:0 2px 10px rgba(16,24,40,.06)}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.clock{font-variant-numeric:tabular-nums;font-size:21px;font-weight:650;min-width:112px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px}button:hover{border-color:#c7ccd6}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+audio{width:100%;margin-top:9px;height:38px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:9px 10px;border-bottom:1px solid #eef0f3;text-align:left;vertical-align:top}
+th{background:#fafbfc;color:var(--muted);font-weight:600;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+.t button{border:none;background:#eef4ff;color:var(--accent);font-weight:600;padding:4px 8px;border-radius:7px}
+.text{max-width:460px}.text .full{display:none;white-space:pre-wrap}.text.open .full{display:block}.text.open .brief{display:none}
+.more{font-size:12px;color:var(--accent);cursor:pointer;user-select:none}
+.tag{display:inline-block;font-size:12px;border-radius:20px;padding:2px 8px;background:#f1f3f6;color:var(--muted);margin:0 4px 4px 0}
+.tag.hot{background:#fff7ed;color:var(--warn)}
+.v{display:flex;gap:6px}.v button{padding:4px 12px;font-weight:600}
+.v button.on0{background:#fee2e2;border-color:#fca5a5;color:var(--bad)}
+.v button.on1{background:#dcfce7;border-color:#86efac;color:#15803d}
+.pick{display:none;margin-top:6px}.pick.show{display:block}
+.pick label{display:inline-flex;align-items:center;gap:4px;margin-right:9px;font-size:12.5px}
+input[type=text]{width:88px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.5px}
+tr.active td{background:#f5f9ff}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.pill{background:#eef4ff;color:var(--accent);border-radius:20px;padding:4px 12px;font-weight:600;font-size:13px}
+code{background:#eef0f3;padding:1px 5px;border-radius:5px}
+</style></head><body><div class="wrap">
+<h1>16 课 hand 类事件复核（13 条）</h1>
+<p class="lead">这 13 条是 v14 在 001–016 上判为 <code>invite_hand_raise</code> 的事件，<b>尚无人工真值</b>。音频为原始 <code>data/raw/</code> 文件；点时间从事件前 2 秒起播，结束 +6 秒自动暂停。</p>
+<p class="lead"><b>判 0</b> = 不是“明确邀请举手作答”；<b>判 1</b> = 是，并勾选真实类型、填学生回答结束时间。判断完点“导出 CSV”，把文件发回即可。</p>
+<div class="player">
+ <div class="row"><div class="clock" id="clock">0:00.0</div>
+ <button class="primary" id="play">▶ 播放/暂停</button><button data-nudge="-5">−5s</button><button data-nudge="5">+5s</button>
+ <button data-rate="0.75">0.75×</button><button data-rate="1">1×</button><button data-rate="1.25">1.25×</button><button id="stop">■ 停止</button></div>
+ <audio id="au" controls preload="metadata"></audio>
+ <div class="hint">当前：<span id="cur">未选择</span>　快捷键：空格 播放/暂停，←/→ ±1s，<b>0 / 1</b> 直接判定当前条</div>
+</div>
+<div class="bar"><span class="pill" id="prog">已判 0 / 13</span><button id="export">⬇ 导出 CSV</button><button id="reset">清空本地记录</button><span class="hint">记录自动存在本机浏览器，刷新不丢。</span></div>
+<div id="host"></div>
+</div><script>const DATA=[{"no": 1, "course": "001", "audio": "raw/001_0aa4115f.mp4", "start": 1718.12, "end": 1779.22, "types": ["invite_hand_raise", "invite_stand_answer"], "text": "因为太阳好，那我在还在外面。2你有一白色，这的来来来来来来好啊，阳举手了，来我请。哎，举手最认真的是俯仰哦，我先请佛养站起来，先说其他同学，请你听好，认真听啊，等一下，有补充的你马上举手。", "event_id": "evt_13c870f0cf2ed805", "status": "closed_superseded", "segments": 1, "listen_start": 1716.12, "listen_end": 1785.22}, {"no": 2, "course": "003", "audio": "raw/003_196c1f56.mp4", "start": 873.94, "end": 900.74, "types": ["invite_hand_raise", "invite_stand_answer"], "text": "好，这张太阳系的图，我们能看出什么大小关系，那不同的行星大小都会有所不同。好的，来，我们看一看这张太阳射图，我们又能看出什么的。可以举手说，请举手的，你说请站起来发言，哪里是小型音带你来指一下。", "event_id": "evt_f6e319791768b183", "status": "closed_superseded", "segments": 1, "listen_start": 871.94, "listen_end": 906.74}, {"no": 3, "course": "005", "audio": "raw/005_24f8d4e7.mp4", "start": 1148.84, "end": 1174.74, "types": ["invite_hand_raise"], "text": "嗯，积极动脑思考，跟语言有关。那你还能想出跟有言字旁的字还有哪些言多多，我喜欢举手，举手的同学，一心读书的，读说话的话。", "event_id": "evt_4dc969015aac2d97", "status": "closed_superseded", "segments": 1, "listen_start": 1146.84, "listen_end": 1180.74}, {"no": 4, "course": "006", "audio": "raw/006_32c6d4fb.mp4", "start": 166.86, "end": 209.48, "types": ["invite_hand_raise", "invite_stand_answer"], "text": "嗯，我看到有的人已经勇敢的举起了他的手，准备啊，向子晨，你来。河水碧绿碧绿的，微风吹过，发起层层波纹。注意这个字读三啊，但是他有一个词读的很好，碧绿碧绿的，可见这个河水。 || 来，月儿，你来说，你见这个河水，说明这个河水看上去，看上去碧绿碧绿的，就像一块，就像我们一块。", "event_id": "evt_f4ed4da5f2bcb37a", "status": "closed_superseded", "segments": 2, "listen_start": 164.86, "listen_end": 215.48}, {"no": 5, "course": "006", "audio": "raw/006_32c6d4fb.mp4", "start": 1230.26, "end": 1252.38, "types": ["invite_answer_unspecified", "invite_hand_raise"], "text": "图片，首先我们来看这里看，这还给你留了一个小小的问题，大树又粗又壮，就像你能先帮他补充完整吗？ || 哇，脑袋快的人早早就举起了他的双手，安迪，请你来说。", "event_id": "evt_833881890e85fc80", "status": "closed_superseded", "segments": 2, "listen_start": 1228.26, "listen_end": 1258.38}, {"no": 6, "course": "006", "audio": "raw/006_32c6d4fb.mp4", "start": 1532.82, "end": 1586.1, "types": ["invite_hand_raise", "invite_stand_answer"], "text": "非常好，但是中间可以再加一句，天空中的繁星眨着眼睛，就像什么什么，看着我们就更棒了。还有吗？我再叫两个，然后我就开始请那些没有举手的人，我随机叫了啊，来天然，你来。 || 落叶随风飘荡，就像一只只美丽的蝴蝶落了下来，你来说。 || 夜空中的星星一闪一闪的，就像一只只萤火虫在闪烁。好，都是说这里的有没有这三个之外的东西有吗？好，我请人了。胡安迪有是吗？好，林欣瑞和胡安迪还有你也有对吗？三个人站起来，好，分别来说啊，先吴红瑞在胡安迪在你，你们就照着顺序说下去，开始吧。", "event_id": "evt_5536defc87f768f3", "status": "closed_superseded", "segments": 3, "listen_start": 1530.82, "listen_end": 1592.1}, {"no": 7, "course": "006", "audio": "raw/006_32c6d4fb.mp4", "start": 2294.54, "end": 2354.92, "types": ["invite_hand_raise"], "text": "诶，不是有魔力吗？不是有魔法吗？讨论一下鹏桌，两个人讨论一下讨论什么呢？妹妹为什么会有这么大的变化？是因为什么不的都这么大了，还跟自己好吗？我喜欢两个人已经讨论好的，可以举手啦。那要穿高好来滴滴哒时接到好，我们来讨论一下最后的一个话题，为什么妹妹。", "event_id": "evt_d373672ba63a1a77", "status": "closed_superseded", "segments": 1, "listen_start": 2292.54, "listen_end": 2360.92}, {"no": 8, "course": "007", "audio": "raw/007_32e97e79.mp4", "start": 567.24, "end": 590.96, "types": ["invite_hand_raise"], "text": "看看你自己的答案，跟他一样吗？一样一样，那观察观察刚才我们的分数和小数，每一次你发现了什么？", "event_id": "evt_ba3adce649d0a7ca", "status": "closed_superseded", "segments": 1, "listen_start": 565.24, "listen_end": 596.96}, {"no": 9, "course": "007", "audio": "raw/007_32e97e79.mp4", "start": 1102.72, "end": 1138.98, "types": ["invite_answer_unspecified", "invite_hand_raise"], "text": "来一个同学来说一下，4CM4CM就是还有哪些同学没举手哦，快来啊，李佳琪一百四零点零四厘米，0.04cm，0.04cm=4/100米也可以写成0.04米。", "event_id": "evt_9d7b9122d2ce581a", "status": "closed_superseded", "segments": 1, "listen_start": 1100.72, "listen_end": 1144.98}, {"no": 10, "course": "007", "audio": "raw/007_32e97e79.mp4", "start": 1410.34, "end": 1442.82, "types": ["invite_hand_raise"], "text": "谢谢这节课没有回答问题哦，快点举手哦，李他要是分成了1000份儿，1000份儿，它后面就有三个0就要写就要写0.00。要是但是要是他是十几，嗯，它的分数要是是十几，嗯，几百的话，就要他就要占位，就要占掉一个零或者两个零。", "event_id": "evt_6e8c7e7c4a0682ca", "status": "closed_superseded", "segments": 1, "listen_start": 1408.34, "listen_end": 1448.82}, {"no": 11, "course": "007", "audio": "raw/007_32e97e79.mp4", "start": 2268.34, "end": 2306.14, "types": ["invite_hand_raise"], "text": "多的的辛，还有谁没有得到发言机会的？来试一试的。呃，黄万倩这一块有没有？他还不举。", "event_id": "evt_c9e505bf67376a06", "status": "closed_no_response", "segments": 1, "listen_start": 2266.34, "listen_end": 2312.14}, {"no": 12, "course": "014", "audio": "raw/014_6edadd45.mp4", "start": 903.64, "end": 933.94, "types": ["invite_hand_raise"], "text": "简称整百数的，然后然后整百数，然后减一个数，就变得特别的简单。然后法三呢，他也能也能凑着凑成100，然后也特别好看，非常清楚，胡博弈的理由又充分又全面。好了，这两个方法你们赞成，这两个方法都比较简单的，请举手。", "event_id": "evt_d6c4de6d8d0894af", "status": "closed_superseded", "segments": 1, "listen_start": 901.64, "listen_end": 939.94}, {"no": 13, "course": "016", "audio": "raw/016_cc0ed143.mp4", "start": 835.94, "end": 844.4, "types": ["invite_hand_raise"], "text": "嗯，举手，大胆的手举起来。", "event_id": "evt_2284d35ec0d306cb", "status": "closed_no_response", "segments": 1, "listen_start": 833.94, "listen_end": 850.4}];</script><script>
+const au=document.getElementById('au'),clock=document.getElementById('clock'),cur=document.getElementById('cur'),prog=document.getElementById('prog');
+const KEY='hand16_review_v1';let store=JSON.parse(localStorage.getItem(KEY)||'{}');let autoStop=null,activeNo=null;
+function fmt(t){const r=Math.round(Math.max(0,t||0)*10)/10,m=Math.floor(r/60),s=r-m*60;return m+':'+s.toFixed(1).padStart(4,'0');}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(){localStorage.setItem(KEY,JSON.stringify(store));count();}
+function count(){const n=Object.values(store).filter(v=>v&&v.verdict!==undefined&&v.verdict!==null&&v.verdict!=='').length;prog.textContent='已判 '+n+' / '+DATA.length;}
+function paint(no){const r=DATA.find(x=>x.no===no);const rec=store[no]||{};
+ const tr=document.querySelector('tr[data-no="'+no+'"]');document.querySelectorAll('tr[data-no]').forEach(x=>x.classList.toggle('active',x.dataset.no==String(no)));
+ const b0=tr.querySelector('.b0'),b1=tr.querySelector('.b1');b0.className='b0'+(rec.verdict===0?' on0':'');b1.className='b1'+(rec.verdict===1?' on1':'');
+ const pick=tr.querySelector('.pick');pick.classList.toggle('show',rec.verdict===1);
+ tr.querySelectorAll('.pick input[type=checkbox]').forEach(cb=>cb.checked=(rec.types||[]).includes(cb.value));
+ const et=tr.querySelector('.endtime');if(et&&!et.value&&rec.end)et.value=rec.end;}
+function play(no){const r=DATA.find(x=>x.no===no);activeNo=no;autoStop=r.listen_end;cur.textContent=r.course+' · '+fmt(r.start)+'–'+fmt(r.end);
+ document.querySelectorAll('tr[data-no]').forEach(tr=>tr.classList.toggle('active',tr.dataset.no==String(no)));
+ const go=()=>{au.currentTime=r.listen_start;au.play().catch(()=>{});};
+ if(au.dataset.course!==r.course||au.dataset.src!==r.audio){au.dataset.course=r.course;au.dataset.src=r.audio;au.src=r.audio;au.addEventListener('loadedmetadata',go,{once:true});}else{go();}}
+function setVerdict(no,v){store[no]=store[no]||{};store[no].verdict=v;if(v===1&&!store[no].types)store[no].types=['invite_hand_raise'];if(v===1&&!store[no].end)store[no].end=DATA.find(x=>x.no===no).end;save();paint(no);}
+au.addEventListener('timeupdate',()=>{clock.textContent=fmt(au.currentTime);if(autoStop!==null&&au.currentTime>=autoStop){au.pause();autoStop=null;}});
+document.getElementById('play').onclick=()=>au.paused?au.play():au.pause();
+document.getElementById('stop').onclick=()=>{au.pause();au.currentTime=0;autoStop=null;};
+document.querySelectorAll('[data-nudge]').forEach(b=>b.onclick=()=>{au.currentTime=Math.max(0,au.currentTime+Number(b.dataset.nudge));});
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{au.playbackRate=Number(b.dataset.rate);});
+document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea')return;
+ if(e.code==='Space'){e.preventDefault();au.paused?au.play():au.pause();}
+ if(e.code==='ArrowLeft'){e.preventDefault();au.currentTime=Math.max(0,au.currentTime-1);}
+ if(e.code==='ArrowRight'){e.preventDefault();au.currentTime+=1;}
+ if(e.key==='0'&&activeNo!==null)setVerdict(activeNo,0);
+ if(e.key==='1'&&activeNo!==null)setVerdict(activeNo,1);});
+const host=document.getElementById('host');let html='<div class="card"><table><thead><tr><th>#</th><th>课程</th><th>时间</th><th>原话（系统证据）</th><th>系统类型</th><th>判定</th><th>备注</th></tr></thead><tbody>';
+for(const r of DATA){const brief=r.text.length>110?r.text.slice(0,110)+'…':r.text;
+ html+='<tr data-no="'+r.no+'"><td class="num">'+r.no+'</td><td>'+r.course+'</td>'
+ +'<td class="t"><button data-play="'+r.no+'">▶ '+fmt(r.start)+'</button><br><small>到 '+fmt(r.end)+'</small></td>'
+ +'<td class="text" data-text="'+r.no+'"><span class="brief">'+esc(brief)+'</span><span class="full">'+esc(r.text)+'</span>'
+ +(r.text.length>110?'<div class="more" data-more="'+r.no+'">展开全文</div>':'')+'</td>'
+ +'<td>'+r.types.map(t=>'<span class="tag '+(t==='invite_hand_raise'?'hot':'')+'">'+esc(t)+'</span>').join('')+'</td>'
+ +'<td><div class="v"><button class="b0" data-v0="'+r.no+'">0</button><button class="b1" data-v1="'+r.no+'">1</button></div>'
+ +'<div class="pick"><label><input type="checkbox" value="invite_hand_raise">hand</label>'
+ +'<label><input type="checkbox" value="invite_stand_answer">stand</label>'
+ +'<label><input type="checkbox" value="invite_answer_unspecified">unspecified</label>'
+ +'<div style="margin-top:5px">回答结束 <input type="text" class="endtime" placeholder="如 1253.2"></div></div></td>'
+ +'<td><input type="text" class="note" placeholder="一句理由" style="width:170px"></td></tr>';}
+html+='</tbody></table></div>';host.innerHTML=html;
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>play(Number(b.dataset.play)));
+document.querySelectorAll('[data-v0]').forEach(b=>b.onclick=()=>setVerdict(Number(b.dataset.v0),0));
+document.querySelectorAll('[data-v1]').forEach(b=>b.onclick=()=>setVerdict(Number(b.dataset.v1),1));
+document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const box=document.querySelector('[data-text="'+b.dataset.more+'"]');box.classList.toggle('open');b.textContent=box.classList.contains('open')?'收起':'展开全文';});
+document.querySelectorAll('.pick input[type=checkbox]').forEach(cb=>cb.onchange=()=>{const tr=cb.closest('tr'),no=Number(tr.dataset.no);store[no]=store[no]||{verdict:1};store[no].types=[...tr.querySelectorAll('.pick input[type=checkbox]:checked')].map(x=>x.value);save();});
+document.querySelectorAll('.endtime').forEach(inp=>inp.onchange=()=>{const tr=inp.closest('tr'),no=Number(tr.dataset.no);store[no]=store[no]||{verdict:1};store[no].end=inp.value.trim();save();});
+document.querySelectorAll('.note').forEach(inp=>inp.onchange=()=>{const tr=inp.closest('tr'),no=Number(tr.dataset.no);store[no]=store[no]||{};store[no].note=inp.value.trim();save();});
+document.getElementById('reset').onclick=()=>{if(confirm('清空本机所有判定记录？')){store={};save();location.reload();}};
+document.getElementById('export').onclick=()=>{const head=['no','course','event_id','system_start_s','system_end_s','system_types','verdict','human_types','human_end_s','note'];
+ const lines=[head.join(',')];for(const r of DATA){const rec=store[r.no]||{};
+  const row=[r.no,r.course,r.event_id,r.start,r.end,'"'+r.types.join(';')+'"',rec.verdict??'',(rec.types||[]).join(';'),rec.end||'',(rec.note||'').replace(/"/g,'""')];
+  lines.push(row.map(v=>String(v)).join(','));}
+ const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='hand16_review.csv';a.click();};
+DATA.forEach(r=>{if(store[r.no]){const tr=document.querySelector('tr[data-no="'+r.no+'"]');if(store[r.no].note)tr.querySelector('.note').value=store[r.no].note;if(store[r.no].end)tr.querySelector('.endtime').value=store[r.no].end;}});
+count();au.dataset.course=DATA[0].course;au.dataset.src=DATA[0].audio;au.src=DATA[0].audio;play(1);
+</script></body></html>

@@ -7,6 +7,7 @@ data/raw/*.mp4
 data/runs/
 data/cache/
 data/replay/
+data/clips/
 
 # 本地运行状态与文档备份
 data/demo/**/state.sqlite3*
