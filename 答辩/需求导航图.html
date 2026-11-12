@@ -1,0 +1,1691 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>需求导航图 · 课堂互动意图区间识别</title>
+<style>
+:root{--blue:#1E4FA8;--blue-l:#E8EFF8;--ink:#1A2230;--mid:#4A5568;--dim:#8B97A8;--line:#E5E7EB;--red:#D9534F;--amber:#B8860B}
+*{box-sizing:border-box}
+body{margin:0;background:#F7F9FC;color:var(--ink);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:26px 0 18px;margin-bottom:20px}
+h1{margin:0 0 6px;font-size:27px}
+.sub{color:var(--mid);margin:0}
+.meta{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}
+.meta div{font-size:13px;color:var(--dim)}
+.meta b{display:block;font-size:20px;color:var(--blue);font-family:Arial}
+.search{position:sticky;top:0;z-index:9;background:#F7F9FC;padding:10px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.search input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+.search span{font-size:13px;color:var(--dim);white-space:nowrap}
+h2.sec{font-size:20px;margin:32px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .no{display:inline-block;background:var(--blue);color:#fff;font:bold 13px Arial;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:2px}
+.card .req{color:var(--mid);font-size:13.5px;margin:8px 0 12px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.card dt{color:var(--dim);white-space:nowrap}
+.card dd{margin:0}
+.card .links{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+.card .flag{margin-top:10px;font-size:12.5px;color:var(--red)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}
+th{background:var(--blue-l);color:var(--blue);text-align:left;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{color:var(--dim);font-family:Arial;width:38px}
+td.st{width:100px}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.25)}
+a:hover{background:var(--blue-l)}
+code{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}
+.b-ok{color:#1F7A46}.b-warn{color:var(--amber)}.b-skip{color:var(--dim)}
+.asks{background:#fff;border:1px solid var(--line);padding:6px 20px}
+.asks div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.asks div:last-child{border-bottom:none}
+article{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 34px;margin:18px 0;scroll-margin-top:60px}
+article:target{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,79,168,.08)}
+.doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}
+.doc-head .path{font:12.5px "SF Mono",Menlo,monospace;color:var(--dim)}
+.doc-head a{font-size:13px;white-space:nowrap}
+article h2{margin:22px 0 10px;font-size:21px}
+article h3{margin:20px 0 8px;font-size:17px;color:#14356F}
+article h4{margin:16px 0 6px;font-size:15.5px;color:var(--mid)}
+article p{margin:10px 0}
+article ul,article ol{margin:10px 0;padding-left:24px}
+article li{margin:3px 0}
+article li.sub{margin-left:18px;list-style:circle}
+article blockquote{margin:12px 0;padding:8px 14px;background:var(--blue-l);border-left:3px solid var(--blue);color:var(--mid);font-size:14px}
+article blockquote p{margin:4px 0}
+article hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.tw{overflow-x:auto;margin:12px 0}
+article table{font-size:13.5px}
+article th,article td{padding:7px 10px}
+pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+pre.code code{background:none;color:inherit;padding:0}
+.section-hint{color:var(--dim);font-size:13px;margin:26px 0 0}
+.tip{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--mid)}
+.tip b{color:var(--blue)}
+.doc-head .open-new{font-size:13px;color:var(--blue);margin-right:14px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1A2230;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;z-index:99;pointer-events:none}
+/* 单篇阅读窗口：去掉卡片边框，正文居中，窄边距 */
+body.solo{background:#fff}
+body.solo .wrap{max-width:900px;padding:28px 34px 80px}
+body.solo article{border:none;border-radius:0;margin:0;padding:0}
+body.solo .doc-head a{display:none}
+body.solo .doc-head{position:sticky;top:0;background:#fff;padding-top:6px}
+footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
+@media (max-width:900px){.cards{grid-template-columns:1fr}article{padding:18px}}
+@media print{.search{display:none}}
+</style></head><body id='top'>
+<header><div class="wrap">
+<h1>需求导航图</h1><p class="sub">38 条需求 ＋ 4 条验收口径 → 落到哪份文档，点了就看</p>
+<p class="sub" style="margin-top:6px;font-size:13.5px">配套 PPT：答辩-课堂互动意图区间识别.pptx（28 页）。本页只收答辩包内的文档，标灰的路径属于完整仓库、未随包发放。</p>
+<div class="meta">
+<div><b>38</b>条需求逐条落位</div>
+<div><b>4</b>条验收口径（spec §3）</div>
+<div><b>10</b>份文档已内嵌本页</div>
+<div><b>360</b>条事件 / 17 课</div>
+</div></div></header>
+<div class="wrap">
+<div class="search"><input id="q" placeholder="输入关键词过滤，如：实时性 / Prompt / 标注 / 成本"><span id="hit"></span></div>
+<p class="tip">点任意<b>文档名</b> → 在新窗口单篇阅读（Esc 或 ⌘W 关闭）；阅读窗口里的文档路径也可点，会在同一窗口里继续跳转；按住 <b>⌘</b> 点击则用浏览器新标签页打开整页导航图。</p>
+<h2 class="sec">一、四条验收口径（spec 第三章）</h2><div class="cards">
+<div class="card" data-kw="3.1识别质量：三类分开统计017 全课 v14P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）未指定TP 18 / FP 0 / FN 1　P 100% / R 94.7%站立TP 13 / FP 1 / FN 2　P 92.9% / R 86.7%举手TP 8 / FP 5　P 61.5%，R 不可评估（无全量真值）008 无偏盲审TP 0 / FP 8 / FN 3　P 0% / R 0%（切分粒度）达标范围仅 017；008 未通过">
+<h3><span class="no">3.1</span>识别质量：三类分开统计</h3>
+<div class="req">IoU ≥ 0.5 一对一匹配；总体达标为准，但三类必须分别报 TP/FP/FN、P/R，并附至少一个具体错例。</div><dl>
+<dt>017 全课 v14</dt><dd>P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）</dd>
+<dt>未指定</dt><dd>TP 18 / FP 0 / FN 1　P 100% / R 94.7%</dd>
+<dt>站立</dt><dd>TP 13 / FP 1 / FN 2　P 92.9% / R 86.7%</dd>
+<dt>举手</dt><dd>TP 8 / FP 5　P 61.5%，R 不可评估（无全量真值）</dd>
+<dt>008 无偏盲审</dt><dd>TP 0 / FP 8 / FN 3　P 0% / R 0%（切分粒度）</dd>
+</dl><div class="links">
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+<a href="#d-03-实验记录－S13-008无偏验证结果">03-实验记录/S13-008无偏验证结果.md</a>
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+</div>
+<div class="flag">边界：达标范围仅 017；008 未通过</div></div>
+<div class="card" data-kw="3.2标注样本：先冻结，再评估017 全课32 个唯一事件 / 34 个标注窗口未指定 19 / 站立 15 个窗口均 ≥10举手 13 条候选复核TP 8 / FP 5，无全量真值，按实际报告008 盲审600–1200 s 冻结 3 条后才看系统输出举手类正例不足 10 条，已单列说明">
+<h3><span class="no">3.2</span>标注样本：先冻结，再评估</h3>
+<div class="req">标注集首次评估前冻结，保存标注人/日期/口径版本；每类建议 ≥10 正例，达不到按实际报告，不伪造。</div><dl>
+<dt>017 全课</dt><dd>32 个唯一事件 / 34 个标注窗口</dd>
+<dt>未指定 19 / 站立 15 个窗口</dt><dd>均 ≥10</dd>
+<dt>举手 13 条候选复核</dt><dd>TP 8 / FP 5，无全量真值，按实际报告</dd>
+<dt>008 盲审</dt><dd>600–1200 s 冻结 3 条后才看系统输出</dd>
+</dl><div class="links">
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+</div>
+<div class="flag">边界：举手类正例不足 10 条，已单列说明</div></div>
+<div class="card" data-kw="3.3实时性：1 倍速整课，P95 ≤ 30 s017 整课 1 倍速音频 2032.83 s / 墙钟 2033.86 s首结果P50 3,863 ms / P95 6,988 ms / max 8,600 ms分项 P95排队 3,790 / 模型 4,089 / 落盘 15 msASR 分项P95 4,013 ms —— 是上界，不是实测积压tail_unprocessed_ms 全课为 0ASR 是上界，需说明测量边界">
+<h3><span class="no">3.3</span>实时性：1 倍速整课，P95 ≤ 30 s</h3>
+<div class="req">从「能判断意图的那段语音结束」起算；分别记录 ASR、模型、整体耗时；待处理数据不得持续堆积。</div><dl>
+<dt>017 整课 1 倍速</dt><dd>音频 2032.83 s / 墙钟 2033.86 s</dd>
+<dt>首结果</dt><dd>P50 3,863 ms / P95 6,988 ms / max 8,600 ms</dd>
+<dt>分项 P95</dt><dd>排队 3,790 / 模型 4,089 / 落盘 15 ms</dd>
+<dt>ASR 分项</dt><dd>P95 4,013 ms —— 是上界，不是实测</dd>
+<dt>积压</dt><dd>tail_unprocessed_ms 全课为 0</dd>
+</dl><div class="links">
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+</div>
+<div class="flag">边界：ASR 是上界，需说明测量边界</div></div>
+<div class="card" data-kw="3.4完整运行：17 课从原始音频跑通17 课全部 completed，0 失败、0 数据缺失、尾部 0 ms事件001–016 批处理 328 条 ＋ 017 整课 32 条 ＝ 360 条音频676.5 分钟（11 h 16 m）成本0.656 元 / 17 课，折 0.0291 元每 30 分钟17 课含 004/010/013 三门英语课，质量不计入中文分母">
+<h3><span class="no">3.4</span>完整运行：17 课从原始音频跑通</h3>
+<div class="req">每课从原始音频开始，生成 manifest；失败与缺失必须列出；尾部不静默丢弃。</div><dl>
+<dt>17 课</dt><dd>全部 completed，0 失败、0 数据缺失、尾部 0 ms</dd>
+<dt>事件</dt><dd>001–016 批处理 328 条 ＋ 017 整课 32 条 ＝ 360 条</dd>
+<dt>音频</dt><dd>676.5 分钟（11 h 16 m）</dd>
+<dt>成本</dt><dd>0.656 元 / 17 课，折 0.0291 元每 30 分钟</dd>
+</dl><div class="links">
+<a href="#d-05-验收与交付－逐课分析结果-16课">05-验收与交付/逐课分析结果-16课.md</a>
+<a href="#d-05-验收与交付－需求对照-交付物索引">05-验收与交付/需求对照-交付物索引.md</a>
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+</div>
+<div class="flag">边界：17 课含 004/010/013 三门英语课，质量不计入中文分母</div></div>
+</div>
+<h2 class="sec">二、需求第 2 节：识别能力与工程要求（#1–#23）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="1使用现有 **10 节课**原始音频`data/raw/` 实际 17 节；扩展依据 D-002；`data/raw/audio_index.csv`">
+<td class="n">1</td><td>使用现有 <b>10 节课</b>原始音频</td><td>
+
+<code>data/raw/</code>
+ 实际 17 节；扩展依据 D-002；
+<code>data/raw/audio_index.csv</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备（17 节，已在报告注明是扩展）</span></td></tr>
+<tr data-kw="2通过**指定的 ASR 接口**完成识别`classroom_intent/asr.py`；ticket 鉴权 `scripts/get_ticket.py`；协议见 `docs/90-归档/阻塞清单-ASR接入.md`">
+<td class="n">2</td><td>通过<b>指定的 ASR 接口</b>完成识别</td><td>
+
+<code>classroom_intent/asr.py</code>
+；ticket 鉴权 
+<code>scripts/get_ticket.py</code>
+；协议见 
+<code>docs/90-归档/阻塞清单-ASR接入.md</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="3音频**持续输入时**进行问答与意图分析流式发送 + 后台生产者/前台消费者（`docs/03-实验记录/S4-延迟统计.md` 节拍修复）；1 倍速整课实测">
+<td class="n">3</td><td>音频<b>持续输入时</b>进行问答与意图分析</td><td>
+流式发送 + 后台生产者/前台消费者（
+<code>docs/03-实验记录/S4-延迟统计.md</code>
+ 节拍修复）；1 倍速整课实测
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="4区分**三类互动**`01-方案/spec.md` 1.2 / `classroom_intent/models.py` 的 `intent_types` 多标签">
+<td class="n">4</td><td>区分<b>三类互动</b></td><td>
+
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+ 1.2 / 
+<code>classroom_intent/models.py</code>
+ 的 
+<code>intent_types</code>
+ 多标签
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="5讲解、自问自答、纪律管理**不计入**规则门控 + 后处理过滤：`rules.py`、`postfilter.py`；判例见 `docs/04-标注与复核/标注口径-017-人工判定.md`">
+<td class="n">5</td><td>讲解、自问自答、纪律管理<b>不计入</b></td><td>
+规则门控 + 后处理过滤：
+<code>rules.py</code>
+、
+<code>postfilter.py</code>
+；判例见 
+<code>docs/04-标注与复核/标注口径-017-人工判定.md</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="6没听到学生回答**不代表**教师没发起互动事件仍输出，状态标 `closed_no_response`；`01-方案/spec.md` 2.2">
+<td class="n">6</td><td>没听到学生回答<b>不代表</b>教师没发起互动</td><td>
+事件仍输出，状态标 
+<code>closed_no_response</code>
+；
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+ 2.2
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="7只邀请回答**不能推断**为举手/起立类型只认语音证据；D-004、D-016（站立用点名代理，且报告单列）">
+<td class="n">7</td><td>只邀请回答<b>不能推断</b>为举手/起立</td><td>
+类型只认语音证据；D-004、D-016（站立用点名代理，且报告单列）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="8每个事件输出：课程标识、类型、起止时间、识别依据、结束状态`01-方案/spec.md` 4.1 数据契约；`events.jsonl` 字段">
+<td class="n">8</td><td>每个事件输出：课程标识、类型、起止时间、识别依据、结束状态</td><td>
+
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+ 4.1 数据契约；
+<code>events.jsonl</code>
+ 字段
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="9时间与原始音频**对齐**毫秒时间戳、相对音频起点；`manifest.json` 记音频时长">
+<td class="n">9</td><td>时间与原始音频<b>对齐</b></td><td>
+毫秒时间戳、相对音频起点；
+<code>manifest.json</code>
+ 记音频时长
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="10同一事件**不重复输出**去重与修订：`01-方案/spec.md` 2.3；`event_revisions.jsonl`">
+<td class="n">10</td><td>同一事件<b>不重复输出</b></td><td>
+去重与修订：
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+ 2.3；
+<code>event_revisions.jsonl</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="11识别到意图**先给结果**，结束后**补全区间**双轨候选（D-009）：`sliceType=1` 出候选、`2` 定稿；`01-方案/spec.md` 2.3.1">
+<td class="n">11</td><td>识别到意图<b>先给结果</b>，结束后<b>补全区间</b></td><td>
+双轨候选（D-009）：
+<code>sliceType=1</code>
+ 出候选、
+<code>2</code>
+ 定稿；
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+ 2.3.1
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="12处理**跨音频片段**的互动跨片段合并：`fsm.py` 合并窗口 + 接力合并">
+<td class="n">12</td><td>处理<b>跨音频片段</b>的互动</td><td>
+跨片段合并：
+<code>fsm.py</code>
+ 合并窗口 + 接力合并
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="13处理**重复输入**片段指纹去重；单测覆盖">
+<td class="n">13</td><td>处理<b>重复输入</b></td><td>
+片段指纹去重；单测覆盖
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="14处理**中断恢复**checkpoint 续跑；`docs/03-实验记录/S3-批处理记录.md`；演练见 `data/runs/drill_20261111/kill_resume/`">
+<td class="n">14</td><td>处理<b>中断恢复</b></td><td>
+checkpoint 续跑；
+<code>docs/03-实验记录/S3-批处理记录.md</code>
+；演练见 
+<code>data/runs/drill_20261111/kill_resume/</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="15处理**课程结束**主动发 `{&quot;type&quot;:&quot;end&quot;}` + 尾部收口；tail 全课为 0">
+<td class="n">15</td><td>处理<b>课程结束</b></td><td>
+主动发 
+<code>{&quot;type&quot;:&quot;end&quot;}</code>
+ + 尾部收口；tail 全课为 0
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="16不同课程数据**互不影响**每课独立目录 + 单课失败隔离；`batch.py`">
+<td class="n">16</td><td>不同课程数据<b>互不影响</b></td><td>
+每课独立目录 + 单课失败隔离；
+<code>batch.py</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="17**失败原因可查到**`errors.jsonl` + `manifest.json` 的 `error`/`interruption_reason`">
+<td class="n">17</td><td><b>失败原因可查到</b></td><td>
+
+<code>errors.jsonl</code>
+ + 
+<code>manifest.json</code>
+ 的 
+<code>error</code>
+/
+<code>interruption_reason</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="18**调用示例**：输入举手/起立时间，找到对应区间`python3 -m classroom_intent lookup`；`README.md` 查询示例">
+<td class="n">18</td><td><b>调用示例</b>：输入举手/起立时间，找到对应区间</td><td>
+
+<code>python3 -m classroom_intent lookup</code>
+；
+<a href="#d-README">README.md</a>
+ 查询示例
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="19**不要求**实现视觉识别边界已写明：`01-方案/spec.md` 1.2、`01-方案/课题全景说明-2026-11-11.md` Q8">
+<td class="n">19</td><td><b>不要求</b>实现视觉识别</td><td>
+边界已写明：
+<a href="#d-01-方案－spec">01-方案/spec.md</a>
+ 1.2、
+<a href="#d-01-方案－课题全景说明-2026-11-11">01-方案/课题全景说明-2026-11-11.md</a>
+ Q8
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">明确不做</span></td></tr>
+<tr data-kw="20在首个可运行版本上**优化 Prompt**v3 默认 / v4 实验；`05-验收与交付/最终Prompt.md`；`docs/03-实验记录/S5-*.md` 逐版对比">
+<td class="n">20</td><td>在首个可运行版本上<b>优化 Prompt</b></td><td>
+v3 默认 / v4 实验；
+<a href="#d-05-验收与交付－最终Prompt">05-验收与交付/最终Prompt.md</a>
+；
+<code>docs/03-实验记录/S5-*.md</code>
+ 逐版对比
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="21完成**至少一项工程或业务规则改进**D-019～D-025 共 7 条规则改进，每条带前后数字（`05-验收与交付/汇总报告.md` §2）">
+<td class="n">21</td><td>完成<b>至少一项工程或业务规则改进</b></td><td>
+D-019～D-025 共 7 条规则改进，每条带前后数字（
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+ §2）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="22用**相同素材**对比改动前后同一批冻结片段重放；v1→v14 对比表">
+<td class="n">22</td><td>用<b>相同素材</b>对比改动前后</td><td>
+同一批冻结片段重放；v1→v14 对比表
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="23说明**解决了什么问题、效果如何**`05-验收与交付/汇总报告.md` §1–§2">
+<td class="n">23</td><td>说明<b>解决了什么问题、效果如何</b></td><td>
+
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+ §1–§2
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+</tbody></table>
+<h2 class="sec">三、验收目标 3.1 拆解（#24–#35）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="24完整运行：全部课程从原始音频开始、实际调用 ASR、完成分析与区间输出16 门批处理（12 completed + 4 续跑 skipped）+ 017 单跑；`data/runs/s3_day_001_016_1x_20261111/`">
+<td class="n">24</td><td>完整运行：全部课程从原始音频开始、实际调用 ASR、完成分析与区间输出</td><td>
+16 门批处理（12 completed + 4 续跑 skipped）+ 017 单跑；
+<code>data/runs/s3_day_001_016_1x_20261111/</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="25列出**处理失败**`batch_manifest.json` 的 `failures`；本批 0 失败">
+<td class="n">25</td><td>列出<b>处理失败</b></td><td>
+
+<code>batch_manifest.json</code>
+ 的 
+<code>failures</code>
+；本批 0 失败
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备（无失败可列）</span></td></tr>
+<tr data-kw="26列出**数据缺失**`batch_plan.json` 的 `missing`；本批 0 缺失">
+<td class="n">26</td><td>列出<b>数据缺失</b></td><td>
+
+<code>batch_plan.json</code>
+ 的 
+<code>missing</code>
+；本批 0 缺失
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备（无缺失可列）</span></td></tr>
+<tr data-kw="27列出**课程尾部未处理**`manifest.json` 的 `tail_unprocessed_ms`；17 课全为 0">
+<td class="n">27</td><td>列出<b>课程尾部未处理</b></td><td>
+
+<code>manifest.json</code>
+ 的 
+<code>tail_unprocessed_ms</code>
+；17 课全为 0
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="28识别质量：Precision ≥ 90%、Recall ≥ 85%017 全课 v14：P 96.9% / R 91.2%（34 标注窗口）；豆包 93.55% / 85.29%">
+<td class="n">28</td><td>识别质量：Precision ≥ 90%、Recall ≥ 85%</td><td>
+017 全课 v14：P 96.9% / R 91.2%（34 标注窗口）；豆包 93.55% / 85.29%
+</td>
+<td class="st"><span class="b-warn">边界</span><br><span style="font-size:12px;color:#8B97A8"><b>仅 017 达标</b>；008 无偏盲审 0/0</span></td></tr>
+<tr data-kw="29**三类分别统计**正确/误报/漏报`05-验收与交付/汇总报告.md` §3「三类分开」：unspecified 18/0/1、stand 13/1/2、hand 8/5">
+<td class="n">29</td><td><b>三类分别统计</b>正确/误报/漏报</td><td>
+
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+ §3「三类分开」：unspecified 18/0/1、stand 13/1/2、hand 8/5
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="30附**具体案例**`05-验收与交付/汇总报告.md` §3 四个错例（含时间 + 原话 + 原因）">
+<td class="n">30</td><td>附<b>具体案例</b></td><td>
+
+<a href="#d-05-验收与交付－汇总报告">05-验收与交付/汇总报告.md</a>
+ §3 四个错例（含时间 + 原话 + 原因）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="31实时性：至少一节完整课程 **1 倍速**输入017 整课：音频 2032.83 s / 墙钟 2033.86 s">
+<td class="n">31</td><td>实时性：至少一节完整课程 <b>1 倍速</b>输入</td><td>
+017 整课：音频 2032.83 s / 墙钟 2033.86 s
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="32首次结果 **P95 ≤ 30 秒**P95 6.988 s（30 个最终事件）；`docs/03-实验记录/S4-延迟统计.md` 文末节">
+<td class="n">32</td><td>首次结果 <b>P95 ≤ 30 秒</b></td><td>
+P95 6.988 s（30 个最终事件）；
+<code>docs/03-实验记录/S4-延迟统计.md</code>
+ 文末节
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="33从「能判断意图的那段语音结束」开始计时`total_latency = output_wall - evidence_end`；口径见 `docs/03-实验记录/S4-延迟统计.md`">
+<td class="n">33</td><td>从「能判断意图的那段语音结束」开始计时</td><td>
+
+<code>total_latency = output_wall - evidence_end</code>
+；口径见 
+<code>docs/03-实验记录/S4-延迟统计.md</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+<tr data-kw="34分别记录 **ASR、模型、整体**耗时排队 3,790 / 模型 4,089 / 落盘 15 / 总体 6,988 ms；ASR 为上界 4,013（已标注）">
+<td class="n">34</td><td>分别记录 <b>ASR、模型、整体</b>耗时</td><td>
+排队 3,790 / 模型 4,089 / 落盘 15 / 总体 6,988 ms；ASR 为上界 4,013（已标注）
+</td>
+<td class="st"><span class="b-warn">边界</span><br><span style="font-size:12px;color:#8B97A8"><b>ASR 是上界，非实测</b></span></td></tr>
+<tr data-kw="35待处理数据**不应持续堆积**队列高水位 2–3；`tail_unprocessed_ms=0`">
+<td class="n">35</td><td>待处理数据<b>不应持续堆积</b></td><td>
+队列高水位 2–3；
+<code>tail_unprocessed_ms=0</code>
+
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">具备</span></td></tr>
+</tbody></table>
+<h2 class="sec">四、约束（#36–#38）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="363 天目标窗口`docs/05-验收与交付/执行计划-2026-11-11.md`（排期与执行记录）">
+<td class="n">36</td><td>3 天目标窗口</td><td>
+
+<code>docs/05-验收与交付/执行计划-2026-11-11.md</code>
+（排期与执行记录）
+</td>
+<td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">已完成</span></td></tr>
+<tr data-kw="37不实现视觉识别同 #19">
+<td class="n">37</td><td>不实现视觉识别</td><td>
+同 #19
+</td>
+<td class="st"><span class="b-ok">具备</span></td></tr>
+<tr data-kw="38指定的 ASR 文档（inner-cloud 链接）该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 `docs/90-归档/阻塞清单-ASR接入.md`">
+<td class="n">38</td><td>指定的 ASR 文档（inner-cloud 链接）</td><td>
+该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 
+<code>docs/90-归档/阻塞清单-ASR接入.md</code>
+
+</td>
+<td class="st"><span class="b-warn">边界</span><br><span style="font-size:12px;color:#8B97A8">原始链接不可用，已用替代依据</span></td></tr>
+</tbody></table>
+<h2 class="sec">五、常被追问的十个问题</h2><div class="asks">
+<div data-kw="三类互动怎么定义、边界在哪"><span>三类互动怎么定义、边界在哪</span><a href="#d-01-方案－spec">01-方案/spec.md</a></div>
+<div data-kw="为什么动作不等于意图（问题定义）"><span>为什么动作不等于意图（问题定义）</span><a href="#d-01-方案－课题全景说明-2026-11-11">01-方案/课题全景说明-2026-11-11.md</a></div>
+<div data-kw="最终 Prompt 长什么样"><span>最终 Prompt 长什么样</span><a href="#d-05-验收与交付－最终Prompt">05-验收与交付/最终Prompt.md</a></div>
+<div data-kw="008 为什么 0 命中、结论还算不算"><span>008 为什么 0 命中、结论还算不算</span><a href="#d-03-实验记录－S13-008无偏验证结果">03-实验记录/S13-008无偏验证结果.md</a></div>
+<div data-kw="一条命令怎么复现"><span>一条命令怎么复现</span><a href="#d-05-验收与交付－演示脚本">05-验收与交付/演示脚本.md</a></div>
+<div data-kw="全部文档怎么组织（九类索引）"><span>全部文档怎么组织（九类索引）</span><a href="#d-README">README.md</a></div>
+</div>
+<h2 class="sec" id="docs">六、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>
+<p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，便于在编辑器里打开同一份文件。</p>
+<article id="d-01-方案－spec">
+<div class="doc-head"><span class="path">docs/01-方案/spec.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>课堂互动意图区间识别 Spec v0.1.4（执行准则）</h2>
+<blockquote><p>需求原文：<code>docs/00-需求/需求原文-2026-11-09.md</code><br>ASR 接口摘要：<code>docs/00-需求/ASR接口摘要-2025-05-26.md</code><br>口径确认：Q1–Q7 逐条确认后冻结标注口径，再开始实现识别逻辑。<br>执行效力：本文件为项目执行准则。Q1–Q7 中未显式确认的选项按默认方案推进；外部依赖或评审要求变化时，先更新本文件，再改实现。<br>数据范围：全量处理当前 17 节课程音频（2026-11-09 确认）；需求原文的“10 节”按该决定扩展。<br>修订记录：v0.1.1（2026-11-10，确认）——音频路径改为“AAC 直推探测优先、转码兜底”；补入 ASR 协议硬约束、S2 开工门禁和 S3 并发要求；新增 Q6、Q7。v0.1.2（2026-11-10，确认）——Q3 采用完整区间、Q6 允许多类型、Q7 总体达标并强制分类差异分析；事件契约改为 <code>intent_types</code> 多标签。v0.1.3（2026-11-10，实机验证）——<code>voice_format=PCM</code> + 16k/单声道/s16le 已跑通，转码路径成为默认；AAC 直推降级为可选优化。</p></blockquote>
+<h3>一、目标与边界</h3>
+<h4>这一版做什么</h4>
+<ol>
+<li><b>完整批处理</b>：对 17 节课原始音频逐一调用指定 ASR，生成课程级互动事件、运行清单和可查询的失败记录。</li>
+<li><b>三类意图识别</b>：识别明确邀请举手、明确要求起立作答、未指定动作的作答邀请；讲解、自问自答、纪律管理不输出为目标事件。</li>
+<li><b>实时首结果</b>：至少一节完整课程按 1 倍速回放，事件首次输出延迟 P95 不超过 30 秒，并分别记录 ASR、分析和整体耗时。</li>
+<li><b>事件区间补全</b>：教师意图成立时先输出 <code>open</code> 事件，互动结束后更新同一事件为 <code>closed</code>，最终只保留一条最新事件结果。</li>
+<li><b>可恢复与隔离</b>：处理跨音频片段、重复输入、中断恢复和课程结束；不同课程使用独立运行目录，失败后可从检查点继续。</li>
+<li><b>质量验收与改进</b>：在事先冻结的人工标注样本上统计总体及分类 Precision/Recall；完成一次 Prompt 优化和至少一项工程或业务规则改进，并用相同素材做前后对比。</li>
+</ol>
+<h4>明确不做</h4>
+<ul>
+<li>不实现视觉识别，不读取摄像头画面，也不根据动作判断学生是否举手或起立。</li>
+<li>不训练或微调 ASR/语音模型，语音转写统一通过指定 ASR 接口完成。</li>
+<li>不做学生身份识别、说话人分离和多人归属；本版只识别教师发起的互动意图。</li>
+<li>不做课堂直播、音视频采集、设备控制和教务系统对接。</li>
+<li>不做可视化大屏、管理后台或移动端；结果以命令行输出和机器可读文件交付。</li>
+<li>不做多租户、账号权限、计费和生产运维体系。</li>
+<li>不把“是否听到学生回答”作为是否输出教师互动意图的前提。</li>
+<li>不根据“只邀请回答”推断为举手或起立，动作类型必须有教师的明确语音依据。</li>
+</ul>
+<h3>二、识别口径</h3>
+<h4>2.1 三类目标事件</h4>
+<div class="tw"><table><thead><tr><th>代码</th><th>事件</th><th>正例信号</th><th>不计入的反例</th></tr></thead><tbody><tr><td><code>invite_hand_raise</code></td><td>明确邀请举手</td><td>“会的同学请举手”“举手的同学回答”“请举手告诉我”</td><td>只问“谁会”但没有动作要求；“把手举高一点”等课堂管理</td></tr><tr><td><code>invite_stand_answer</code></td><td>明确要求起立作答</td><td>“请起立回答”“站起来说”“起立后回答”</td><td>让学生起立问好、起立维持纪律、起立换座位、起立拿东西</td></tr><tr><td><code>invite_answer_unspecified</code></td><td>未指定动作的作答邀请</td><td>“谁来回答”“说说你的想法”“请这位同学回答”“大家一起说”</td><td>教师自问自答、 rhetorical question、讲解中的设问、纪律要求</td></tr></tbody></table></div>
+<p>判定原则：</p>
+<ul>
+<li><b>教师意图优先于学生动作</b>：没有听到学生回答，仍可输出教师发起的互动事件。</li>
+<li><b>只认语音证据</b>：没有明确动作词时只能归入 <code>invite_answer_unspecified</code>，不能补猜为举手或起立。</li>
+<li><b>复合指令允许多类型</b>：同一句“请起立并举手回答”同时命中起立和举手时，一条事件携带多个类型标签，不拆成两条区间、不重复计数。</li>
+<li><b>语境排除</b>：涉及上厕所、设备故障、听不清、上下课问候、拿取物品、调整座位的教师话语不输出为目标事件。</li>
+<li><b>同义表达</b>：标注阶段维护同义表达表；运行时允许通过 Prompt 和规则扩展，不要求穷举硬编码。</li>
+</ul>
+<h4>2.2 区间与结束状态（Q3 已确认：完整区间）</h4>
+<p>事件保存两个时间范围：</p>
+<ul>
+<li><code>evidence_start_ms</code> / <code>evidence_end_ms</code>：最早可判定教师意图的 ASR 稳定文本片段，用于解释“为什么识别”。</li>
+<li><code>start_ms</code> / <code>end_ms</code>：主互动区间，取<b>完整区间</b>。<code>start_ms = evidence_start_ms</code>；<code>end_ms</code> 延伸到学生应答结束，而不是停在教师发问语句结束。若没有学生应答，则按无应答超时、被新事件替代或课程结束收口。</li>
+</ul>
+<p>完整区间的收口顺序：学生应答后静默超时 → 教师明确转入新环节 → 无应答等待超时 → 课程结束。教师语句结束只意味着“意图已成立”，不构成主区间终点。</p>
+<p>首结果在教师意图成立时输出，字段为：</p>
+<pre class="code"><code>
+{
+  &quot;event_id&quot;: &quot;evt_...&quot;,
+  &quot;course_id&quot;: &quot;course_01&quot;,
+  &quot;intent_types&quot;: [&quot;invite_hand_raise&quot;],
+  &quot;intent_type&quot;: &quot;invite_hand_raise&quot;,
+  &quot;start_ms&quot;: 123000,
+  &quot;end_ms&quot;: null,
+  &quot;status&quot;: &quot;open&quot;,
+  &quot;evidence&quot;: [
+    {
+      &quot;segment_id&quot;: &quot;course_01:voice_01:7&quot;,
+      &quot;start_ms&quot;: 123000,
+      &quot;end_ms&quot;: 126800,
+      &quot;text&quot;: &quot;会的同学请举手回答&quot;
+    }
+  ],
+  &quot;confidence&quot;: 0.93,
+  &quot;revision&quot;: 1
+}
+</code></pre>
+<p>默认结束状态：</p>
+<div class="tw"><table><thead><tr><th><code>status</code></th><th>含义</th></tr></thead><tbody><tr><td><code>open</code></td><td>已识别教师意图，互动尚未结束</td></tr><tr><td><code>closed_completed</code></td><td>检测到学生应答后出现停顿，或互动正常完成</td></tr><tr><td><code>closed_no_response</code></td><td>超过等待窗口仍未检测到应答语音</td></tr><tr><td><code>closed_superseded</code></td><td>新的互动意图或教师明确转入新环节</td></tr><tr><td><code>closed_course_end</code></td><td>课程结束或音频尾部强制收口</td></tr><tr><td><code>closed_interrupted</code></td><td>ASR 或处理中断，按检查点恢复后补全</td></tr></tbody></table></div>
+<p>默认收口优先级：新的互动事件 &gt; 教师恢复讲解 &gt; 应答后静默超时 &gt; 无应答等待超时 &gt; 课程结束。所有超时参数放入配置，不硬编码在 Prompt 中。</p>
+<h4>2.3 去重与修订</h4>
+<ul>
+<li>同一课程、意图类型集合有交集、证据时间重叠且表达等价的候选视为同一事件；后续片段补充的新类型合并进同一事件，不新建重复区间。</li>
+<li><code>event_id</code> 基于课程、排序后的意图类型集合、首个证据起点和规范化证据文本生成，重放相同输入应得到相同 ID；类型顺序不同不影响 ID。</li>
+<li>事件更新采用“同 ID 追加修订”的方式；<code>revision</code> 单调递增，导出时取最新修订。</li>
+<li>ASR 片段按课程、<code>voiceId</code>、<code>index</code> 和文本指纹去重；ASR 的临时结果不能生成重复事件。</li>
+</ul>
+<h5>2.3.1 双轨候选与终稿（D-009）</h5>
+<ul>
+<li><code>sliceType=1</code> 是开放候选，<code>sliceType=2</code> 是同一句的终稿；两者共享 <code>(voiceId,index)</code> 对应的 <code>segment_id</code>，终稿原位覆盖候选证据，不新建事件。</li>
+<li>候选命中目标意图时先输出 <code>open</code> 事件，解决长句必须等到句末才出首结果的问题；终稿到达后更新证据文本与区间。</li>
+<li>终稿不再命中目标意图时，撤回候选事件：最终 <code>events.jsonl</code> 不含该事件，<code>event_revisions.jsonl</code> 保留一条 <code>status=retracted</code> 的审计修订。<code>retracted</code> 不是对外事件状态，不进入 <code>/lookup</code> 结果。</li>
+<li>纯证据延长（意图类型不变）只落库、不重复推送 <code>event_update</code>；事件收口时输出带终稿证据的最终区间，避免下游收到大量同 ID 噪声。</li>
+</ul>
+<h3>三、验收口径</h3>
+<h4>3.1 事件匹配（默认方案）</h4>
+<p>人工标注与系统结果按课程和意图类型分组；多标签系统事件在每个类型组内各参与一次匹配，但区间只输出一条。同一组内按时间重叠匹配：</p>
+<ul>
+<li>匹配条件：时间 IoU ≥ 0.5。</li>
+<li>一个标注事件最多匹配一个系统事件，一个系统事件最多匹配一个标注事件。</li>
+<li>匹配成功计 TP；系统事件未匹配计 FP；标注事件未匹配计 FN。</li>
+<li>另报匹配事件的起点误差中位数和 P95，不把边界误差混入 P/R。</li>
+</ul>
+<p>总体采用三类事件的微平均 Precision/Recall；同时分别报告三类事件的 TP/FP/FN、Precision、Recall 和至少一个具体错例。这是 Q7 已确认的验收口径：<b>总体达标为准，分类结果必须同时报告</b>。</p>
+<p>若某一类的 Precision 或 Recall 与总体相差 10 个百分点及以上，或该类正例少于 5 条，必须单列原因分析（样本不足、标注口径、门控漏报、模型偏差），不能只用总体数字下结论。</p>
+<h4>3.2 标注样本</h4>
+<ul>
+<li>标注集必须在首次正式评估前冻结，并保存标注人、日期和口径版本。</li>
+<li>样本必须包含三类正例及足够的讲解、自问自答、纪律管理负例。</li>
+<li>建议每类至少有 10 个正例；如果实际课程达不到，按实际数量报告，不伪造样本。</li>
+<li>Prompt 优化与规则改进使用同一份冻结素材做前后对比，不更换样本。</li>
+</ul>
+<h4>3.3 实时性</h4>
+<p>对至少一节完整课程按 1 倍速输入，按事件统计：</p>
+<ul>
+<li><code>t_evidence_end</code>：包含判定依据的 ASR 稳定片段结束时间。</li>
+<li><code>t_asr_done</code>：该片段到达分析器的本地时间。</li>
+<li><code>t_first_output</code>：事件首次结果写出的本地时间。</li>
+<li><code>asr_lag = t_asr_done - t_evidence_end</code>。</li>
+<li><code>model_latency = t_first_output - t_asr_done</code>。</li>
+<li><code>total_latency = t_first_output - t_evidence_end</code>。</li>
+</ul>
+<p>验收读取 <code>total_latency</code> 的 P95，要求不超过 30 秒；三类耗时全部写入运行报告。另记录音频已接收水位与已分析水位的最大差值，课程结束前必须归零；连续运行窗口内积压不得持续增长。</p>
+<h4>3.4 完整运行</h4>
+<ul>
+<li>17 节课都从原始音频开始，不允许用人工转写替代 ASR。</li>
+<li>每节课生成 <code>manifest.json</code>，列出输入路径、音频时长、ASR 调用次数、事件数、处理状态和耗时。</li>
+<li>失败课程记录阶段、错误码、原始错误信息、可重试标记和最后处理位置。</li>
+<li>课程尾部未获得 ASR 最终结果时，主动发送 <code>end</code>，等待超时后记录未处理尾段，不静默丢弃。</li>
+</ul>
+<h3>四、数据契约</h3>
+<h4>4.1 互动事件</h4>
+<pre class="code"><code>
+Event = {
+  event_id: string,                 // 稳定且可重复
+  course_id: string,
+  intent_types: list[enum],         // 至少一个；invite_hand_raise | invite_stand_answer | invite_answer_unspecified
+  intent_type: enum,                // 主类型，取 intent_types[0]，仅为兼容单标签调用方
+  start_ms: integer,                // 主区间起点，与原始音频对齐
+  end_ms: integer | null,           // 未结束为 null
+  status: enum,
+  evidence: list[Evidence],         // 至少一条
+  confidence: number,               // 0 到 1，仅用于排序和排查
+  revision: integer,
+  model_version: string,
+  prompt_version: string,
+  created_at: datetime,
+  updated_at: datetime
+}
+
+Evidence = {
+  segment_id: string,               // 课程:ASR连接:片段序号
+  start_ms: integer,
+  end_ms: integer,
+  text: string
+}
+</code></pre>
+<h4>4.2 课程运行清单</h4>
+<pre class="code"><code>
+RunManifest = {
+  course_id: string,
+  source_path: string,
+  source_sha256: string,
+  audio_duration_ms: integer,
+  status: enum,                     // pending | running | completed | failed | partial
+  last_processed_audio_ms: integer,
+  asr_connection_count: integer,
+  event_count: integer,
+  started_at: datetime,
+  ended_at: datetime | null,
+  error: ErrorInfo | null
+}
+</code></pre>
+<h4>4.3 输出目录</h4>
+<pre class="code"><code>
+data/runs/&lt;course_id&gt;/
+  manifest.json
+  state.sqlite3         # 单课程 SQLite 状态、片段、事件与修订
+  segments.jsonl        # 去重后的 ASR 片段，可追溯
+  events.jsonl          # 每个事件的当前最新修订
+  event_revisions.jsonl # 追加式修订历史
+  errors.jsonl          # 结构化失败记录
+  checkpoint.json       # 断点、开放事件和音频水位
+</code></pre>
+<p>不同课程只写自己的目录；单门课失败不得删除或覆盖其他课程结果。</p>
+<h4>4.4 查询示例契约</h4>
+<p>命令输入课程标识和举手/起立事件时间，返回时间重叠的互动事件：</p>
+<pre class="code"><code>
+python -m classroom_intent lookup --course course_01 --at-ms 132000
+python -m classroom_intent lookup --course course_01 --range 120000-150000
+</code></pre>
+<p>输出包含事件类型、互动区间、证据文本、状态和修订号；无匹配时返回空列表并以约定退出码表示“正常但无结果”，不能伪造事件。</p>
+<h3>五、技术方案</h3>
+<h4>5.1 默认技术栈（Q2 已落地为豆包网关）</h4>
+<ul>
+<li>语言：Python 3.9+（本机当前为 3.9.6），命令行单包交付。</li>
+<li>音频：源 AAC/MP4 只读。默认路径是 <code>transcode</code>：用 <code>afconvert</code> 解码为 16 kHz、单声道、16-bit little-endian 裸 PCM，<code>voice_format=PCM</code>——2026-11-10 已用 14 秒真实课堂音频实机验证通过。<code>aac_direct</code> 保留为可选优化（省解码和一次有损转换），但不作为默认，也不占工期。两条路径由 <code>SEEWO_ASR_SEND_MODE</code> 切换。按固定窗口持续发送，回放倍率可配置。</li>
+<li>ASR：WebSocket 客户端，握手前获取 5 秒有效 ticket；断线重连后用检查点续传。</li>
+<li>意图分析：规则先筛 + 最近 20 秒滑动窗口 + 结构化 JSON 输出；模型主通道走豆包网关 <code>POST /v1/chat/completions</code>（D-024），模型 <code>doubao-seed-2-0-lite-260428</code>，Bearer key 鉴权，关闭 reasoning；单句实测 1–4 秒。平台 NLP 保留为可切换兜底（D-007）。禁止逐片段调用；正向结论锁存、负结论 4 秒重试、终稿必调，结果按模型/Prompt/窗口文本缓存（D-010）。</li>
+<li>存储：Python 标准库 SQLite 保存课程状态、事件和修订；JSONL 作为可读导出，不另建数据库服务。</li>
+<li>测试：Python 标准库 <code>unittest</code>（可由 pytest 直接发现）；ASR 和 LLM 均有 fake adapter，真实接口测试在无凭据时 SKIP，且 SKIP 不计为 PASS。</li>
+</ul>
+<h4>5.2 核心流程</h4>
+<ol>
+<li>课程文件登记与哈希校验，创建独立运行目录。</li>
+<li>按 <code>SEEWO_ASR_SEND_MODE</code> 选择音频路径：默认 <code>transcode</code>，把源 AAC 解码为 16 kHz 单声道 s16le PCM 后按 200 ms 分片发送；<code>aac_direct</code> 是未默认启用的优化路径，直接把源 MP4/AAC 字节流分片发送。不得把未确认的容器或编码字节流送入 ASR。</li>
+<li>ASR WebSocket 持续发送音频，接收带起止时间的片段。</li>
+<li>片段去重并持久化，更新音频水位。</li>
+<li>滑动窗口送入意图分析器；只接受符合 JSON Schema 的结构化结果。</li>
+<li>新事件立即写出 <code>open</code> 结果；事件状态机在收口条件命中时补全 <code>end_ms</code> 和 <code>status</code>。</li>
+<li>课程结束发送 ASR <code>end</code>，处理最终结果，关闭开放事件，生成运行清单。</li>
+<li>中断后从检查点恢复，重放重叠窗口，依赖事件指纹去重。</li>
+</ol>
+<h4>5.2.1 ASR 协议硬约束（2026-11-10 确认）</h4>
+<div class="tw"><table><thead><tr><th>约束</th><th>值</th><th>对实现的要求</th></tr></thead><tbody><tr><td>ticket 有效期</td><td>5 秒</td><td>每次建连前现取，不缓存、不复用、不落盘</td></tr><tr><td>分包</td><td>200 ms/包</td><td>16 kHz 单声道 s16le 对应 6400 字节/包；发送器按音频时钟推进</td></tr><tr><td>发送速率</td><td>1:1 实时率；1 秒内最多 3 秒音频</td><td>本地节流器必须先于服务端报错生效，超速直接视为实现缺陷</td></tr><tr><td>包间隔</td><td>超过 6 秒报错</td><td>发送线程卡顿超过阈值须主动重连，不能静默等</td></tr><tr><td>空闲断连</td><td>15 秒无数据</td><td>暂停/倍速切换期间保持心跳式发送或主动重连</td></tr><tr><td>单句上限</td><td>约 60 秒强制断句</td><td><b>服务端断句不得作为互动结束依据</b>，事件跨片段由状态机合并</td></tr><tr><td>中间结果</td><td><code>slice_type</code>：0 开始、1 非稳态、2 稳态</td><td>只允许用 <code>slice_type=2</code> 切区间；<code>slice_type=1</code> 可作低延迟提示，不得写入事件区间</td></tr><tr><td>时间戳</td><td>毫秒，词级可用</td><td>统一换算为相对原始音频起点的毫秒，禁止与其他时间基准混用</td></tr><tr><td>结束包</td><td>文本帧 <code>{"type":"end"}</code></td><td>课程尾部必须发送并等待最终结果；超时记录尾段未处理</td></tr><tr><td>字段命名</td><td>请求 query 用 snake_case；响应 JSON 用 camelCase</td><td>建连与解析不得复用同一套字段名；响应只认 <code>voiceText</code> / <code>voiceId</code> / <code>startTime</code> / <code>endTime</code> / <code>index</code> / <code>sliceType</code> / <code>finalFlag</code> / <code>wordList</code></td></tr></tbody></table></div>
+<p>上述任何一条都不是可调优项。测试必须覆盖：超速发送被本地拦截、6 秒间隔触发重连、60 秒断句后事件不误收口、非稳态结果不进事件表。</p>
+<h4>5.3 失败处理</h4>
+<ul>
+<li>ticket 获取失败：不建立 WebSocket，记录 <code>auth_failed</code>，按退避重试；超过上限则课程失败。</li>
+<li>WebSocket 断连：保存最后确认的音频水位和 ASR 片段，重连后从安全水位重发；重发窗口默认回退 2–3 秒，重复片段靠指纹去重。重连原则是“宁可多传几秒被去重，也不漏掉一段造成漏报”。</li>
+<li>模型超时或返回非法 JSON：有限次重试；仍失败则记录 <code>analysis_failed</code>，保留 ASR 片段，课程标记 partial。</li>
+<li>课程尾部无 <code>finalFlag</code>：发送 <code>end</code> 后等待最终结果，超时则记录尾部未处理区间。</li>
+<li>服务端 60 秒强制断句：只作为片段边界，继续发送后续音频；不得关闭开放事件。</li>
+<li>单课失败：主进程继续下一课，最终汇总失败课程清单。</li>
+</ul>
+<p>音频格式联调记录（2026-11-10 实机）：<code>voice_format=PCM</code>、16 kHz、单声道、16-bit little-endian 已跑通——14 秒真实音频返回 27 帧、<code>code</code> 全 0、<code>finalFlag=1</code>、转录正确。因此 PCM 转码是默认路径。AAC 直推仅作为可选优化：若要做，用 10–30 秒音频依次试 <code>AAC</code> / <code>aac</code> / <code>16</code>，判定标准是首个 <code>sliceType=2</code> 且 <code>voiceText</code> 非空的片段，不是连接建立。<code>WAV</code> 是容器而不是等价于 PCM 的编码，不能把 WAV 头当作合法流式负载。</p>
+<h4>5.4 首版改进实验</h4>
+<p>首版 Prompt 固定后先跑完整标注样本，收集错例。至少完成一项改进，默认从以下方向中选择证据最多的一项：</p>
+<ul>
+<li>教师话术同义表达与反例规则；</li>
+<li>上下文窗口长度或重叠策略；</li>
+<li>结构化输出的证据约束与自校验；</li>
+<li>事件收口与去重规则；</li>
+<li>课堂事务与纪律管理的负例抑制。</li>
+</ul>
+<p>改进必须记录 <code>prompt_version</code> 或 <code>rule_version</code>，用相同冻结样本输出前后 P/R、TP/FP/FN 和典型错例，不能只写主观感受。</p>
+<h4>5.5 质量与成本策略</h4>
+<p>质量是硬门槛，成本优化不得以静默降低查全率为代价。默认按以下顺序执行：</p>
+<ol>
+<li><b>ASR 只跑一次</b>：实际 ASR 结果按课程持久化为 <code>segments.jsonl</code> 和 SQLite 片段表；Prompt 调优、规则改进和回归评估复用缓存，不重复消耗 ASR 配额。</li>
+<li><b>召回优先的候选门控</b>：先用同义表达、疑问语气和上下文规则做宽召回候选筛选，只把候选窗口和不确定窗口送入模型。门控词表必须在冻结标注集上检查漏报，不能只追求减少调用次数。</li>
+<li><b>窗口化分析</b>：当前实现用最近 20 秒上下文；规则只把候选送模型，同一片段的正向结论锁存，负结论 4 秒后再试，<code>sliceType=2</code> 终稿必调一次。</li>
+<li><b>结果缓存与去重</b>：按“模型 + Prompt 版本 + 窗口文本”写入 SQLite 缓存；换课程或重跑时复用，不重复计费。</li>
+<li><b>模型分层</b>：首轮使用低延迟、低成本模型；低置信度、结构不合法或上下文冲突的少量样本再升级到更强模型。升级次数和模型版本必须写进事件。</li>
+<li><b>结构化输出与有限重试</b>：固定 JSON Schema、低温输出、最多一次格式修复重试；仍失败则记录 <code>analysis_failed</code>，不无限重试。</li>
+<li><b>成本可观测</b>：报告 ASR 音频秒数、模型调用次数、输入/输出 token、缓存命中率、重试次数和单课程成本；质量指标与成本指标必须同表展示。</li>
+</ol>
+<p>每次降本改动都要在同一冻结标注集上对比。若 P/R 跌破验收线，或某类召回明显下降，则不采用该降本方案，先修质量。</p>
+<h4>5.6 批处理吞吐与并发</h4>
+<p>17 节课合计约 11 小时 16 分（40,560 秒）。按 ASR 协议约束，串行处理的时间下限是：</p>
+<div class="tw"><table><thead><tr><th>发送速率</th><th>串行耗时下限</th><th>说明</th></tr></thead><tbody><tr><td>1 倍速</td><td>约 11 小时 16 分</td><td>实时回放验收必须用这一档，不能并行替代</td></tr><tr><td>3 倍速（协议硬顶）</td><td>约 3 小时 46 分</td><td>实际还需加上建连、重连和尾部收口时间，按 4–5 小时估算</td></tr></tbody></table></div>
+<p>S3 全量批处理必须支持多路并发，否则无法在一天内完成。并发设计约束：</p>
+<ul>
+<li>并发度由 <code>SEEWO_ASR_CONCURRENCY</code> 配置，默认 2；实际取值受平台账号并发配额限制，未确认配额前不得盲目上调。</li>
+<li>每节课独占运行目录、SQLite 状态和 ASR 连接；并发任务之间不得共享可写状态。</li>
+<li>单个课程失败只把自己的状态标记为 failed/partial，不得中断其他课程。</li>
+<li>批处理开始前先探测并发配额：2 路同时建连成功后再增加；出现限流或鉴权错误立即降回已确认安全值。</li>
+<li>1 倍速实时性验收（S4）单独运行，不受批处理并发影响。</li>
+</ul>
+<h3>六、口径确认与默认方案</h3>
+<div class="tw"><table><thead><tr><th>#</th><th>问题</th><th>选项与代价</th><th>默认</th><th>结论</th></tr></thead><tbody><tr><td>Q1</td><td>交付形态是否定为 Python CLI</td><td>A. CLI + JSONL/SQLite，最快完成验收；B. 增加本地 Web 页面，需额外开发和界面验证</td><td>A</td><td>已确认（2026-11-09）：CLI + JSONL/SQLite，调用示例见 README</td></tr><tr><td>Q2</td><td>意图分析使用哪个模型接口</td><td>A. 接入兼容 OpenAI 的 endpoint/model/key；B. 使用本机 Ollama，速度取决于硬件；C. 先只用规则，无法满足 Prompt 优化要求</td><td>A：主通道走豆包网关 <code>doubao-seed-2-0-lite-260428</code>（OpenAI 兼容，Bearer key）；平台 NLP 保留兜底</td><td>已确认（2026-11-11，D-024；取代 D-007）</td></tr><tr><td>Q3</td><td>主区间如何定义</td><td>A. 只到教师发起语句结束，最稳定；B. 延伸到学生应答结束，语义完整但依赖停顿判定；C. 教师证据区间 + 互动主区间，满足两者但实现稍复杂</td><td>B：完整区间，证据区间继续单独保留</td><td>已确认（2026-11-10）</td></tr><tr><td>Q4</td><td>人工标注如何产生</td><td>A. 采用已标注文件；B. 生成候选标注表，逐条人工确认后冻结；C. 不标注，无法计算验收指标</td><td>B</td><td>已确认（2026-11-10）：候选表逐条人工确认后冻结（见 017 标注冻结与 008 盲审预注册）</td></tr><tr><td>Q5</td><td>ASR 使用哪个环境</td><td>A. 测试环境，使用文档中的 dev 域名和测试凭据；B. 生产环境，使用正式域名和正式凭据</td><td>A</td><td>已确认（2026-11-09）：测试环境，dev 域名 + 测试凭据</td></tr><tr><td>Q6</td><td>“请起立并举手”等复合指令如何归类</td><td>A. 按明确要求起立作答归为 <code>invite_stand_answer</code>；B. 允许一条语音同时输出多个事件类型；C. 归为未指定动作</td><td>B：一条事件多类型，不重复输出区间</td><td>已确认（2026-11-10）</td></tr><tr><td>Q7</td><td>验收达标按总体还是分类</td><td>A. 总体微平均达标，同时报告三类分类结果；B. 三类各自独立达标；C. 只报总体</td><td>A：总体达标；分类差异大时强制分析原因</td><td>已确认（2026-11-10）</td></tr></tbody></table></div>
+<h3>七、需要项目方提供</h3>
+<ol>
+<li>17 节课原始音频及其课程标识、片段顺序、分段时间（如有）。</li>
+<li>ASR 的 <code>app_id</code>、<code>user_id</code>、ticket 获取方式或可用 demo、环境选择。</li>
+<li>意图分析模型的 endpoint、model 名称和密钥；密钥只保存在本机环境变量，不写入仓库。</li>
+<li>如已有标注，提供标注文件和口径；如没有，确认 Q4 选择 B。</li>
+<li>确认 Q1、Q3 的交付与区间口径。</li>
+<li>平台 ASR 账号的并发配额（S3 批处理前置依赖）；未提供时按默认 2 路试跑并记录探测结果。</li>
+<li>确认 Q6、Q7 两项研究口径；确认前按默认值实现，确认后重标或调整统计脚本。</li>
+</ol>
+<h3>八、实施顺序</h3>
+<div class="tw"><table><thead><tr><th>阶段</th><th>产出</th><th>验证</th></tr></thead><tbody><tr><td>S0 规格冻结</td><td>本 spec、决策记录、数据契约</td><td>Q1–Q7 确认；技术项可按默认推进，研究口径确认后冻结</td></tr><tr><td>S1 可测骨架</td><td>CLI、fake ASR、fake LLM、状态机、事件存储</td><td>单元测试覆盖去重、跨片段、恢复、课程结束</td></tr><tr><td>S2 ASR 真联调</td><td>WebSocket 客户端、ticket、断线重连、尾段收口</td><td>开工门禁：ticket、appId/userId/appSecret 到位；PCM 路径已用 14 秒真实音频打通，仍需把本节 adapter 与真实服务对齐并跑一节短音频</td></tr><tr><td>S3 全量批处理</td><td>17 节课并发批处理、manifest、错误汇总</td><td>平台并发配额已确认或已实测安全值；17 课均有 completed/failed/partial 结论</td></tr><tr><td>S4 实时与标注</td><td>1 倍速回放、延迟埋点、冻结标注集</td><td>至少一节完整课程 P95 统计</td></tr><tr><td>S5 Prompt 与规则改进</td><td>前后版本及对比报告</td><td>同素材 P/R、TP/FP/FN 和案例</td></tr><tr><td>S6 验收演示</td><td>lookup 示例、README、运行报告</td><td>提供可复现命令</td></tr></tbody></table></div>
+</article>
+<article id="d-01-方案－课题全景说明-2026-11-11">
+<div class="doc-head"><span class="path">docs/01-方案/课题全景说明-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>课堂互动意图区间识别 · 任务全景说明</h2>
+<blockquote><p>文档性质：全景复盘，不是规格、不是汇报稿。用来回答三个问题——<b>这个任务是什么、我们怎么一步步做出来的、现在到哪了</b>。<br>数据基准：<b>2026-11-11 17:45</b> 实测自仓库产物（当前提交以 <code>git log -1</code> 为准；同时核对 <code>data/runs/</code>、<code>data/labels/</code>、<code>data/demo/</code>、<a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a>、<code>DECISIONS.md</code> D-001～D-025）。正文数字随进度更新，第 11 章问答按同一基准回答。<br>阅读方式：只想知道结论看第 0 章；想了解方法看第 3–5 章；想避开坑看第 6 章；想知道交什么看第 8 章。<br>时效说明：第 3–11 章保留历史过程数据（v10/v14、25 条真值等）；<b>当前模型、指标与成本以第 0 章、<code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code>、<code>docs/03-实验记录/实验记录-豆包模型-017-2026-11-11.md</code> 为准</b>。</p></blockquote>
+<hr>
+<h3>0. 一页速览</h3>
+<p><b>一句话</b>：把 17 节真实课堂录音（约 11 小时 16 分）送进流式 ASR，实时判断教师在哪些时刻发起了「请学生作答」的互动，并输出带起止时间、类型、证据和结束状态的区间。</p>
+<div class="tw"><table><thead><tr><th>维度</th><th>现状（2026-11-11 17:45）</th></tr></thead><tbody><tr><td>链路是否跑通</td><td>✅ 原始音频 → PCM → WebSocket ASR → 意图分析 → 事件区间 → 落盘/查询，全链路已用真实课堂音频跑完整课</td></tr><tr><td>实时性</td><td>✅ 017 整课 1 倍速（s4，豆包）30 条最终事件：<b>P50 3.863 s / P95 6.988 s / max 8.600 s</b>，tail=0，验收线 30 s。ASR 分项只是上界（P95 4.013 s），不是实测</td></tr><tr><td>识别质量（事件级）</td><td>❌ 017 开发口径刚过线，但 008 无偏盲审 <b>P 0% / R 0%</b>（TP 0 / FP 8 / FN 3）。017 全课（34 标注窗口）v14 为 P 96.9% / R 91.2%，豆包为 P 93.55% / R 85.29%；失败主因是事件粒度，不是意图分类。不能宣称跨课达标</td></tr><tr><td>全量 17 节</td><td>✅ 001–016 批处理 16/16 completed（12 completed + 4 续跑 skipped）、0 失败，v14 重放 <b>328 条事件</b>（批处理产物 267 条）；017 全课单独完成。豆包口径 17 课冷启动重放：1,296 次调用、395 个事件、0.656388 元、1 次 <code>degraded</code></td></tr><tr><td>工程完备度</td><td>✅ 190 项单测全绿；单课失败隔离、断点续跑、三级重连、课程级 manifest 均已实现；<code>scripts/demo.sh</code> 已跑通 001 前 3 分钟的「解码→ASR→事件→lookup 反查」端到端示例（live 5 条事件、10 个稳定片段）</td></tr><tr><td>当前唯一主线瓶颈</td><td>008 暴露的跨课事件粒度：同一学生连续追问被拆成多段、上一段总结并入下一问；017 的 1200–1800 s 仍有双类型与长片段问题；010/013 已确认英语课整类漏检（13 / 22 条），不计入中文质量分母</td></tr></tbody></table></div>
+<p><b>三句话总结</b></p>
+<ol>
+<li><b>技术路线已被真实课堂音频验证</b>：能连、能转写、能出事件、能控制延迟。</li>
+<li><b>难点不在「能不能跑」，而在「区间定义与人工标注能不能对上」</b>——这也是过去 24 小时所有指标提升的来源。</li>
+<li><b>017 的分数不能外推</b>：017 全课（34 窗口）v14 为 P 96.9% / R 91.2%，豆包为 P 93.55% / R 85.29%，但 008 冻结后的无偏盲审只有 P 0% / R 0%。失败点不是“没识别出提问”，而是事件切分粒度与人工口径不一致；下一步必须另找开发样本修切分，再选新的盲测课程。</li>
+</ol>
+<hr>
+<h3>1. 任务是什么</h3>
+<h4>1.1 背景：为什么不能只看动作</h4>
+<p>课堂里的举手和起立，并不等于「学生在参与问答」：</p>
+<ul>
+<li>举手可能是申请上厕所、反映听不清、报告设备故障；</li>
+<li>起立可能是拿东西、调座位、响应上下课问候或纪律要求；</li>
+<li>挠头、整理头发、伸懒腰，也可能被视觉算法误判成举手。</li>
+</ul>
+<p>所以<b>动作本身不能作为判据，必须先判断教师的意图</b>：他有没有在这一刻邀请学生作答、以什么方式邀请。</p>
+<p>本课题的定位因此是<b>上游信号</b>：从连续课堂语音中，识别教师的互动意图，输出时间区间，供后续的举手/起立动作分析使用。它不判断「谁举手了」，只判断「老师什么时候在要人回答」。</p>
+<h4>1.2 要解决的具体问题</h4>
+<p>识别三类互动事件，其余一律不计入：</p>
+<div class="tw"><table><thead><tr><th>类型代码</th><th>含义</th><th>正例信号</th><th>典型反例</th></tr></thead><tbody><tr><td><code>invite_hand_raise</code></td><td>明确邀请举手</td><td>「会的同学请举手」「举手的同学回答」</td><td>只问「谁会」但没要求动作</td></tr><tr><td><code>invite_stand_answer</code></td><td>明确要求起立作答</td><td>「请起立回答」「站起来说」</td><td>起立问好、起立维持纪律</td></tr><tr><td><code>invite_answer_unspecified</code></td><td>未指定动作的作答邀请</td><td>「谁来回答」「说说你的想法」</td><td>教师自问自答、讲解中的设问、仪式性反问</td></tr></tbody></table></div>
+<p>不计入的还包括：讲解、纪律管理、课堂事务（上厕所/设备/拿东西/调座位）、上下课问候。</p>
+<p>三条判定原则贯穿全程：</p>
+<ol>
+<li><b>教师意图优先于学生动作</b>——没听到学生回答，仍可输出事件；</li>
+<li><b>只认语音证据</b>——没有明确动作词，只能归入「未指定」，不能猜成举手或起立；</li>
+<li><b>复合指令允许多类型</b>——「请起立并举手回答」输出一条事件、两个标签，不拆成两条。</li>
+</ol>
+<h4>1.3 交付边界（明确不做）</h4>
+<p>不做视觉识别、不训练/微调 ASR 模型、不做说话人分离、不做直播与设备控制、不做管理后台与移动端、不做多租户与计费。结果以<b>命令行 + 机器可读文件</b>交付，不追求界面。</p>
+<p>这条边界很重要：它把项目从「课堂行为分析系统」压缩成「一个可验证的算法管道」，也是三天内能出闭环的前提。</p>
+<hr>
+<h3>2. 任务是怎么被定义下来的</h3>
+<h4>2.1 三级文档体系（各管一件事）</h4>
+<div class="tw"><table><thead><tr><th>层级</th><th>文件</th><th>管什么</th><th>谁维护</th></tr></thead><tbody><tr><td>需求原文</td><td><code>docs/00-需求/需求原文-2026-11-09.md</code></td><td>原始要求，只增不改</td><td>冻结</td></tr><tr><td>执行准则</td><td><a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a>（v0.1.4）</td><td>把需求翻译成可执行口径、数据契约、验收口径、实施顺序</td><td>变更需先改此文件</td></tr><tr><td>决策记录</td><td><code>DECISIONS.md</code>（D-001～D-025）</td><td>只收<b>已拍板、不再讨论</b>的结论，每条带作废条件与依据</td><td>决策后追加</td></tr><tr><td>过程证据</td><td><code>docs/03-实验记录/S*.md</code>、<code>docs/06-审计/parallel-*.md</code>、<code>docs/04-标注与复核/人工复核-*.md</code></td><td>每次实验的记录、对比表、错例</td><td>执行侧</td></tr></tbody></table></div>
+<p>这套结构解决了一个具体问题：<b>AI 会在上下文压缩后遗忘口头约定</b>。所以凡是「结论」必须落成文件，凡是「口径」必须能指到某一条决策。</p>
+<h4>2.2 spec 定义的六条交付目标</h4>
+<div class="tw"><table><thead><tr><th>#</th><th>目标</th><th>验收含义</th></tr></thead><tbody><tr><td>1</td><td>完整批处理</td><td>17 节课逐一跑真实 ASR，生成课程级事件、运行清单、可查询的失败记录</td></tr><tr><td>2</td><td>三类意图识别</td><td>三类都要能识别，讲解/自问自答/纪律不计入</td></tr><tr><td>3</td><td>实时首结果</td><td>至少一节整课 1 倍速，首结果 P95 ≤ 30 s，并分项记录 ASR/分析/总耗时</td></tr><tr><td>4</td><td>事件区间补全</td><td>意图成立先出 <code>open</code>，互动结束更新为 <code>closed</code>，最终只留一条</td></tr><tr><td>5</td><td>可恢复与隔离</td><td>跨片段、重复输入、中断恢复、课程结束；课程之间互不影响</td></tr><tr><td>6</td><td>质量验收与改进</td><td>冻结标注集上算 P/R；完成一次 Prompt 优化 + 至少一项工程/业务规则改进，并用同素材前后对比</td></tr></tbody></table></div>
+<h4>2.3 需求里的三处模糊，是怎么处理的</h4>
+<div class="tw"><table><thead><tr><th>模糊点</th><th>处理方式</th><th>落点</th></tr></thead><tbody><tr><td>区间到哪结束：教师说完，还是学生答完？</td><td>采用<b>完整区间</b>：延伸到学生应答结束；教师语句结束只代表意图成立</td><td>D-004（Q3）</td></tr><tr><td>复合指令怎么归类？</td><td>一条事件多标签，不拆区间、不重复计数</td><td>D-004（Q6）</td></tr><tr><td>达标按总体还是分类？</td><td>总体微平均达标，同时必须报告分类结果；差异 ≥ 10pp 要写原因</td><td>D-004（Q7）</td></tr><tr><td>「只邀请回答」能否推断为起立？</td><td>模型不能推断；但人工标注可用「点名单个学生」作为站立代理，并在报告中单独标注</td><td>D-016 + 风险表</td></tr></tbody></table></div>
+<p>最后一条是最容易被误读的：<b>模型的输出约束</b>和<b>人工标注的代理口径</b>是两件事，报告里必须分开写，否则会被理解成「模型能识别身体起立」。</p>
+<hr>
+<h3>3. 整体执行流程</h3>
+<h4>3.1 七个阶段（S0–S6）</h4>
+<div class="tw"><table><thead><tr><th>阶段</th><th>目标</th><th>关键动作</th><th>产出</th><th>门禁（不过不进下一阶段）</th><th>状态</th></tr></thead><tbody><tr><td><b>S0 规格冻结</b></td><td>把需求变成可执行口径</td><td>起草 spec、逐条确认 Q1–Q7、建立决策记录</td><td><a class="docref" href="#d-01-方案－spec"><code>spec.md</code></a> v0.1、<code>DECISIONS.md</code></td><td>研究口径（区间/多标签/达标方式）确认</td><td>✅ 完成</td></tr><tr><td><b>S1 可测骨架</b></td><td>先让流程能跑，不碰真实服务</td><td>fake ASR + fake LLM + 状态机 + SQLite 存储 + CLI</td><td><code>classroom_intent/</code> 骨架、单测</td><td>去重、跨片段、恢复、课程结束全部有测试</td><td>✅ 完成</td></tr><tr><td><b>S2 ASR 真联调</b></td><td>把 fake 换成真实流式服务</td><td>还原 ticket 鉴权 → 定 WS 协议 → 定音频格式 → 真实音频验证</td><td><code>scripts/get_ticket.py</code>、<code>asr.py</code>、联调记录</td><td>真实音频能出稳定文本，不只是握手成功</td><td>✅ 完成</td></tr><tr><td><b>S3 全量批处理</b></td><td>17 节课都跑出结论</td><td>批处理器、并发/倍速、失败隔离、续跑、manifest</td><td><code>batch.py</code>、<code>course_runner.py</code>、<code>data/runs/</code></td><td>每课都有 completed/failed/partial 结论</td><td>✅ 完成（001–016 全 completed，0 失败）</td></tr><tr><td><b>S4 实时与标注</b></td><td>证明「够快」且「有真值」</td><td>1 倍速整课回放、延迟埋点、候选标注 → 人工逐条确认 → 冻结</td><td>延迟分项、<code>017_events_frozen.csv</code>（25 条）、<code>008_blind_600-1200_events.csv</code>（3 条）</td><td>P95 ≤ 30 s；标注冻结且带口径版本</td><td>✅ 完成</td></tr><tr><td><b>S5 改进实验</b></td><td>用同素材证明「变好了」</td><td>事件终点、切分规则、类型映射、后处理过滤，逐版重放对比</td><td>v1→v14 对比表、错例归因</td><td>每版都有 TP/FP/FN 与 IO 误差，且素材不变</td><td>✅ 完成（v14；008 盲审暴露切分问题，另立任务）</td></tr><tr><td><b>S6 验收演示</b></td><td>可复现、可交付</td><td>lookup 示例、README、运行报告、证据索引</td><td><code>scripts/demo.sh</code> + 演示命令 + <a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a> + <code>docs/reports/</code></td><td>按文档可复现</td><td>✅ 完成（验证标准：可复现命令，已满足——<code>scripts/demo.sh</code> 的 live 与 replay 两条路径、README 查询示例、<a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a>）</td></tr></tbody></table></div>
+<h4>3.2 运行时数据流</h4>
+<pre class="code"><code>
+%%{init: {&quot;flowchart&quot;:{&quot;curve&quot;:&quot;basis&quot;,&quot;nodeSpacing&quot;:26,&quot;rankSpacing&quot;:48,&quot;padding&quot;:14,&quot;subGraphTitleMargin&quot;:{&quot;top&quot;:6,&quot;bottom&quot;:12}},&quot;themeVariables&quot;:{&quot;fontSize&quot;:&quot;13px&quot;,&quot;edgeLabelBackground&quot;:&quot;#FFFFFF&quot;}} }%%
+flowchart TB
+  subgraph S1[&quot;① 音频接入&quot;]
+    direction LR
+    A[&quot;data/raw/*.mp4&lt;br/&gt;16 kHz / 单声道 / AAC&quot;] --&gt; B[&quot;afconvert 解码&lt;br/&gt;16 kHz / s16le 裸 PCM&quot;]
+  end
+  subgraph S2[&quot;② 流式识别&quot;]
+    direction LR
+    C[&quot;WebSocket 发送&lt;br/&gt;200 ms/包，1:1 节流&quot;] --&gt; D[&quot;逐帧返回&lt;br/&gt;voiceText / startTime / endTime&lt;br/&gt;sliceType / finalFlag&quot;]
+  end
+  subgraph S3[&quot;③ 片段入库&quot;]
+    direction LR
+    E{&quot;sliceType&quot;} --&gt;|&quot;=1 开放候选&quot;| E1[&quot;开放候选&lt;br/&gt;低延迟，可修订&quot;]
+    E --&gt;|&quot;=2 终稿&quot;| E2[&quot;终稿&lt;br/&gt;唯一可信&quot;]
+    E1 --&gt; F[&quot;去重 + 落库&lt;br/&gt;更新音频水位&quot;]
+    E2 --&gt; F
+  end
+  subgraph S4[&quot;④ 意图判定&quot;]
+    direction LR
+    G[&quot;规则门控&lt;br/&gt;先筛再问模型&quot;] --&gt;|&quot;命中&quot;| H[&quot;豆包网关&lt;br/&gt;20 秒窗口 → 结构化 JSON&lt;br/&gt;正向锁存 / 负向 4s 重试 / 缓存&quot;]
+  end
+  subgraph S5[&quot;⑤ 事件与产出&quot;]
+    direction LR
+    I[&quot;后处理&lt;br/&gt;点名→站立 / 反问过滤&lt;br/&gt;反馈句排除 / 起点裁剪&quot;] --&gt; J[&quot;事件状态机&lt;br/&gt;合并 / 拆分 / 收口&quot;] --&gt; K[&quot;落盘&lt;br/&gt;events.jsonl&lt;br/&gt;event_revisions.jsonl&lt;br/&gt;manifest.json&lt;br/&gt;checkpoint.json&quot;] --&gt; L[&quot;事件级评估&lt;br/&gt;IoU ≥ 0.5 → P/R&quot;]
+  end
+  S1 --&gt; S2 --&gt; S3 --&gt; S4 --&gt; S5
+
+  classDef ink fill:#FFFFFF,stroke:#94A3B8,color:#334155
+  classDef asr fill:#FFFFFF,stroke:#185FA5,color:#0C447C
+  classDef ana fill:#FFFFFF,stroke:#0F6E56,color:#085041
+  classDef evt fill:#FFFFFF,stroke:#BA7517,color:#633806
+  classDef dec fill:#FFFFFF,stroke:#7F77DD,color:#3C3489
+  class A,B,L ink
+  class C,D asr
+  class E dec
+  class E1,E2,F,G,H,I ana
+  class J,K evt
+  style S1 fill:#FAFAF8,stroke:#D3D1C7
+  style S2 fill:#F3F8FE,stroke:#B5D4F4
+  style S3 fill:#F1FAF6,stroke:#9FE1CB
+  style S4 fill:#F1FAF6,stroke:#9FE1CB
+  style S5 fill:#FDF7EC,stroke:#FAC775
+</code></pre>
+<h4>3.3 三条闭环，而不是一条直线</h4>
+<p>流程看起来是直线，实际运行靠三个闭环互相牵制：</p>
+<div class="tw"><table><thead><tr><th>闭环</th><th>输入 → 输出</th><th>作用</th><th>保护机制</th></tr></thead><tbody><tr><td><b>质量闭环</b></td><td>人工标注 → 规则改动 → 同素材重放 → P/R</td><td>判断「改得对不对」</td><td>素材冻结、版本记录、错例归因</td></tr><tr><td><b>成本闭环</b></td><td>调用次数/token → 门控与缓存 → 单课成本</td><td>防止「为了准而无限调模型」</td><td>规则先筛、正向锁存、SQLite 缓存、模型分层</td></tr><tr><td><b>工程闭环</b></td><td>manifest/错误码/延迟分项 → 重连与续跑策略</td><td>保证「跑不完也能解释」</td><td>单课隔离、checkpoint、尾段记录、结构化错误</td></tr></tbody></table></div>
+<h4>3.4 每个阶段真正的「门禁」</h4>
+<p>流程之所以没有返工，是因为每个阶段都定义了什么叫做「过」：</p>
+<ul>
+<li>S1 的门禁不是「代码写完」，是<b>恢复、去重、跨片段、课程结束四类测试全绿</b>；</li>
+<li>S2 的门禁不是「握手成功」，是<b>真实音频出稳定文本</b>（<code>sliceType=2</code> 且 <code>voiceText</code> 非空）；</li>
+<li>S3 的门禁不是「目录建了」，是<b>每节课都有 manifest 结论</b>；</li>
+<li>S4 的门禁不是「跑了一次」，是<b>P95 ≤ 30 s 且有分项</b>；</li>
+<li>S5 的门禁不是「指标涨了」，是<b>同一批素材、前后对比、错例可解释</b>。</li>
+</ul>
+<hr>
+<h3>4. 各环节之间的逻辑关系</h3>
+<h4>4.1 为什么顺序不能颠倒</h4>
+<p>这五条依赖关系决定了整个排期，任何一条被跳过都会返工：</p>
+<ol>
+<li><b>口径先于代码</b>：区间定义不先定，「结束时间」写哪一行都不知道。所以 S0 的 Q3/Q6/Q7 必须先拍。</li>
+<li><b>骨架先于联调</b>：真实 ASR 有配额、有断连、有格式问题；先用 fake 把状态机跑对，联调时只需处理「协议对不对」，不必同时怀疑「逻辑对不对」。</li>
+<li><b>ASR 先于模型</b>：ASR 只跑一次并缓存片段（<code>segments.jsonl</code>）。所有 Prompt 与规则实验都在同一批 152 个片段上离线重放，<b>不重跑 ASR</b>——这既省钱，也让所有版本可比。</li>
+<li><b>标注先于调参</b>：没有冻结真值，调参就是对着模型输出自我循环，必然过拟合。所以先由人逐条判 0/1，再谈规则。</li>
+<li><b>事件级先于扩量</b>：017 的事件级不达标就跑去跑 17 节课，只会得到 17 份同样错的结论，且浪费 11 小时音频配额。</li>
+</ol>
+<h4>4.2 两个「上游决定下游」的关键量</h4>
+<div class="tw"><table><thead><tr><th>上游量</th><th>影响</th><th>当前值</th></tr></thead><tbody><tr><td><b>单次模型调用耗时</b></td><td>决定必须窗口化 + 门控 + 缓存；决定 20 秒窗口、锁存与 4 秒重试策略</td><td>平台实测 5–7 s/次；豆包关闭 reasoning 后 1–4 s/次</td></tr><tr><td><b>ASR 片段粒度</b></td><td>决定事件必须跨片段合并；决定长片段内要二次分割</td><td>单句上限约 60 s 强制断句</td></tr></tbody></table></div>
+<p>这两个数字解释了很多设计：为什么不能逐片段调模型（一句话 30 秒预算，一次调用就吃掉 1/5）；为什么长讲解片段必须裁起点（一个 60 秒片段里可能有三句话、两个问题）。</p>
+<h4>4.3 三条并行线怎么分工（不互相踩的前提）</h4>
+<div class="tw"><table><thead><tr><th>席位</th><th>角色</th><th>写权限</th><th>产出</th></tr></thead><tbody><tr><td>主开发线</td><td>唯一代码写者：算法、管道、规则、评估</td><td>全部代码</td><td>提交、run、指标</td></tr><tr><td>跑批执行位</td><td>只跑命令、只报数字</td><td>只写 <code>data/runs/</code></td><td>manifest、日志</td></tr><tr><td>只读审计位</td><td>第三方复核：标注一致性、验收口径</td><td>只写 <code>docs/06-审计/parallel-*</code> 与只读脚本</td><td>审查报告、对账表</td></tr></tbody></table></div>
+<p>硬规则：<b>一个文件同一时刻只有一个 owner；用提交做同步点；只读任务不限量，写任务排队。</b></p>
+<p>这条规则不是管理洁癖，是有代价换来的——并行写同一文件会导致改动被覆盖、提交混主题，最后无法归因。</p>
+<hr>
+<h3>5. 关键决策</h3>
+<p><b>25 条决策（D-001～D-025）</b>，按「管什么」分成四组；其中 D-019～D-023 是 11-11 新增的工程规则（并入 5.4），D-024/D-025 是当天换模型与 008 盲审后拍的板。每条都只记结论与理由，细节见 <code>DECISIONS.md</code>。</p>
+<h4>5.1 范围与口径（决定「算什么、算多少」）</h4>
+<div class="tw"><table><thead><tr><th>编号</th><th>决策</th><th>为什么这么定</th></tr></thead><tbody><tr><td>D-001</td><td><a class="docref" href="#d-01-方案－spec"><code>spec.md</code></a> 为唯一执行基线，改需求先改 spec</td><td>防止代码与文档各自演化</td></tr><tr><td>D-002</td><td>全量处理 17 节（需求原文写 10 节）</td><td>实际音频就是 17 节，少跑等于自减样本</td></tr><tr><td>D-004</td><td>完整区间 + 多标签 + 总体达标</td><td>语义完整，且避免单类样本少导致指标失真</td></tr><tr><td>D-013</td><td>仪式性提问不计入</td><td>「能口算出来了吗？可以了吧？」没有作答对象，紧跟讲解</td></tr><tr><td>D-015</td><td>017 的边界一律以人工判定为准，AI 提案只是建议</td><td>17 条里人工复核推翻了 3 条提案，AI 判设问句不如人</td></tr><tr><td>D-016</td><td>点名单个学生 → 站立作答（人工代理口径）</td><td>017 全段没有「起立」话术，只能用人可观察的代理</td></tr><tr><td>D-018</td><td>原 #3 在 168.34 s 拆分：先全班、后点名</td><td>一个长回合里其实有两种互动，不拆会同时错类型和错区间</td></tr></tbody></table></div>
+<h4>5.2 协议与格式（决定「能不能连上」）</h4>
+<div class="tw"><table><thead><tr><th>编号</th><th>决策</th><th>为什么这么定</th></tr></thead><tbody><tr><td>D-005</td><td>ticket 鉴权以 SDK 源码为准：<code>POST /api/v1/ticket/access</code>，<code>sign = md5(appId&amp;appSecret&amp;timestamp)</code> 小写，四个 <code>x-open-*</code> 头，成功判 <code>code == "200"</code></td><td>文档只写「已在 demo 中提供」，源码是唯一可核对的事实</td></tr><tr><td>D-006</td><td><code>voice_format=PCM</code> + 16 kHz/单声道/s16le，转码为默认；AAC 直推降级为可选优化</td><td>试第一个候选就通了；不为省一次解码去赌容器兼容</td></tr><tr><td>D-003</td><td>AAC 直推与转码两条路径都实现，由 <code>SEEWO_ASR_SEND_MODE</code> 切换；未确认的容器/编码不得送入 ASR</td><td>平台枚举写法当时未透出，双路径才能在联调时二选一而不返工</td></tr><tr><td>D-009</td><td>ASR 双轨：<code>sliceType=1</code> 出候选、<code>sliceType=2</code> 定稿，候选可被终稿撤回</td><td>长句必须等句末才出终稿，会顶破 30 秒延迟线</td></tr></tbody></table></div>
+<h4>5.3 模型与成本（决定「准不准、贵不贵」）</h4>
+<div class="tw"><table><thead><tr><th>编号</th><th>决策</th><th>为什么这么定</th></tr></thead><tbody><tr><td>D-007（已被 D-024 取代）</td><td>意图分析曾走平台 NLP（<code>OPENAI_GPT_35</code>，<code>GPT_4</code> 兜底），不要外部 key</td><td>切换前同一 appId 已开通；现主通道改为豆包网关</td></tr><tr><td>D-008</td><td><code>userId</code> 用固定标识 <code>classroom-intent</code></td><td>实测 ticket 与 NLP 均不校验；网关也不提供 UID 查询</td></tr><tr><td>D-010</td><td>规则门控 + 20 秒窗口 + 正向锁存 + 负向 4 秒重试 + 终稿必调 + SQLite 缓存</td><td>平台单次 5–7 s，逐片段调用必然超时；豆包 1–4 s 仍不足以逐片段调用</td></tr><tr><td>D-011</td><td>门控升 v3（任意疑问词即问模型），Prompt 升 v3</td><td>宽召回优先，漏报比多调几次更贵</td></tr><tr><td>D-012</td><td>默认保留 prompt v3，v4 只作实验</td><td>v4 修了 2 条但新增误报和幻觉，净损失</td></tr><tr><td>D-014</td><td>启用短仪式/齐说过滤 + 二遍召回</td><td>片段级 P/R 从 88.9/88.9 提到 91.7/86.8</td></tr><tr><td>D-024</td><td>主通道切豆包 <code>doubao-seed-2-0-lite-260428</code>（OpenAI 兼容、关闭 reasoning、0.48/2.88/0.12 元/百万 token）</td><td>需求指定模型，真实调用已通；平台通道保留兜底</td></tr><tr><td>D-025</td><td>008 盲审转测试集；v14/豆包均为 P 0% / R 0%，事件粒度问题另找开发样本修复</td><td>冻结后直接比较，暴露跨课切分差异，不能再用 008 调规则</td></tr></tbody></table></div>
+<h4>5.4 工程规则（决定「边界怎么切」）</h4>
+<div class="tw"><table><thead><tr><th>编号</th><th>决策</th><th>效果</th></tr></thead><tbody><tr><td>D-017</td><td>教师「请坐/坐下/回座位」收尾即闭合；多学生接力 20 s 内合并；单独点名后 5 s 内问题起点前移；群体指令后名字不继承；30 s 以上混合片段不作点名依据</td><td>事件级 P/R 从 48.1/54.2 提到 69.0/80.0，终点中位数 5.40 → 2.99 s</td></tr><tr><td>D-019</td><td>教师话语过滤（反馈、齐说、确认性追问不算邀请）+ 长片段把起点裁到最后一个提问句 +「再说一遍」跨学生仍并入</td><td>69.0/80.0 → 85.2/92.0</td></tr><tr><td>D-020</td><td>相邻问题按片段句首的新问句拆分；强确认语作为收尾边界</td><td>解决 #6/#7 被合并成一条</td></tr><tr><td>D-021</td><td>延迟分项一律以「音频包实际发出的墙钟时间」为 ASR 起点，不再拿音频时间轴当墙钟</td><td>修复 28 个事件里 24 个 ASR 分项被截断为 0</td></tr><tr><td>D-022</td><td>课堂事务（完成度示意/求助/纪律/同伴任务/齐读）子句级+片段级双重排除；点名应答统一升级为站立；长片段取尾部问句串起点</td><td>85.2/92.0 → 92.6/100.0；001–003 定向样本目标命中 3→6 条，非目标误报 8→3 条</td></tr><tr><td>D-023</td><td>任务布置（「现在开始写/拿出单行本/翻开书」）与短确认句不作为邀请；「接下来/现在+第N题」且无问号、无动作词时判题目过渡，只闭合不生成</td><td>017 全课（34 窗口）TP/FP/FN：31/6/3 → 31/1/3，P 83.8% → 96.9%，R 保持 91.2%；0–1200 s 达 100/100</td></tr></tbody></table></div>
+<h4>5.5 决策的共同特征</h4>
+<p>回头看，这 25 条有一个共同点：<b>每条都能指向一个可验证的依据</b>——要么是源码、要么是实测数据、要么是标注原话。没有一条是「业界通常这么做」。</p>
+<p>这也是这个项目能快速收敛的原因：争论不靠说服，靠跑一次。</p>
+<hr>
+<h3>6. 关键注意事项与已踩过的坑</h3>
+<p>这一章比前面都重要——<b>每一条都真实发生过，且都造成过返工或误判</b>。</p>
+<h4>6.1 环境不是「配好了就一直好」</h4>
+<p><b>现象</b>：2026-11-10 深夜批处理，9 节课在 40 秒内全部 <code>failed</code>，错误统一为 <code>HTTP 403</code>。</p>
+<p><b>排查路径</b>：取票正常（32 位）→ 测试环境握手 403（<code>Server: cagw</code>，<code>{"message":"Accessdenied!!!"}</code>）→ 生产环境 101 但业务层回 <code>code 4001 token 不归属于该 appKey</code>。</p>
+<p><b>结论</b>：应用注册在测试环境，而测试环境当时被网关整体拒绝；生产环境不认这个应用。<b>不是代码问题，也不是配额问题。</b></p>
+<p><b>教训</b>：</p>
+<ul>
+<li>夜间长跑前先做一次 15 秒探针，不要直接上 9 节课；</li>
+<li>403 属网关层、4001 属业务层，两者含义完全不同，不要混着报「连不上」；</li>
+<li>网关拒绝时不要反复重试，越试可能越长封禁。</li>
+</ul>
+<h4>6.2 <code>nohup</code> 不等于「进程能活过这一轮」</h4>
+<p><b>现象</b>：第一次启动批处理，<code>batch.log</code> 为 0 字节，没有产生任何课程目录。</p>
+<p><b>根因</b>：进程被会话回收（进程树被清理），不是业务失败。</p>
+<p><b>处理</b>：改用 <code>screen -dmS</code> 把进程挂到独立 TTY；启动后必须做<b>两次</b>水位对比（间隔约 3 分钟），确认 <code>last_processed_audio_ms</code> 在涨，而不是只看「已启动」。</p>
+<p><b>教训</b>：判断「在跑」只有一个标准——<b>水位在涨</b>。日志有第一行、pid 存在、进程列表能看到，都不算。</p>
+<h4>6.3 延迟 68 秒的真相是排队，不是模型慢</h4>
+<p><b>现象</b>：某次整课运行 P95 = 68.44 s，被当成「实时性不达标」。</p>
+<p><b>真相</b>：那次是断连失败的运行；延迟序列 4.2 → 9.5 → 176 → 195 → 220 s，是<b>队列线性堆积</b>，最后因「包间隔超过 6 秒」断连。修复发送节奏（pacer）后，同一课程 P95 = <b>5.02 s</b>。</p>
+<p><b>教训</b>：</p>
+<ul>
+<li>报告一个延迟数字，必须同时说明它来自哪次运行、那次运行成功与否；</li>
+<li>延迟线性膨胀 = 吞吐跟不上，不是单次推理慢，优化方向完全不同。</li>
+</ul>
+<h4>6.4 离线指标好看，不等于在线能跑</h4>
+<p><b>现象</b>：离线重放在 0–1200 s 找到 38 个正例，同一节课在线整课跑只输出 <b>2 个事件</b>，差 20 倍。</p>
+<p><b>根因</b>：replay 路径与 live 路径的逻辑分叉（后处理、收口、门控在两条链上不完全一致）。</p>
+<p><b>教训</b>：<b>离线 P/R 不能替代整课验证</b>。每次改完规则，除离线重放外，必须至少跑一次短程在线，确认两条链一致。</p>
+<h4>6.5 「留出集」用多了就不是留出集</h4>
+<p><b>现象</b>：017 的 600–1200 s 被反复使用（v3、v4、postfilter、refine、refine2 共 5 次以上），指标一路涨到 94.4/85.0。</p>
+<p><b>问题</b>：在同一段上反复调参再评估，本质是过拟合；这个数字已经不能代表泛化能力。</p>
+<p><b>处理</b>：文档里强制标注「已被使用 N 次」；改进到稳定后，另切一段从未参与调参的音频做盲测。</p>
+<h4>6.6 片段级和事件级是两套指标，不能混着说</h4>
+<div class="tw"><table><thead><tr><th>层级</th><th>含义</th><th>当前值</th><th>用途</th></tr></thead><tbody><tr><td>片段级</td><td>单个 ASR 片段是否含作答邀请</td><td>91.7% / 86.8%（38 正例）</td><td>只用于 Prompt/门控版本比较</td></tr><tr><td>事件级（开发）</td><td>完整区间与人工真值按 IoU ≥ 0.5 匹配</td><td>017 全课（32 事件 / 34 窗口）：v14 96.9% / 91.2%；豆包 93.55% / 85.29%</td><td><b>验收唯一口径</b></td></tr><tr><td>事件级（无偏）</td><td>冻结后第一次比，不调规则</td><td>008：0% / 0%（3 条）</td><td>决定「能不能对外说成立」</td></tr></tbody></table></div>
+<p><b>教训</b>：所有对外数字必须带「片段级/事件级」前缀。三套片段级数字（88.9 / 94.4 / 91.7）放一起已经足以让人看晕，再和事件级并列就是误导。</p>
+<h4>6.7 小样本下，一条判定就是四五个百分点</h4>
+<p>25 条真值，1 条 = 4.0pp；38 个正例，1 条 = 2.6pp；18 个正例，1 条 = 5.6pp。</p>
+<p><b>教训</b>：</p>
+<ul>
+<li>报百分比必须同时报样本量；</li>
+<li>不要在小样本上做连续参数搜索（比如把尾窗从 5 s 调到 4.5 s），一定会过拟合；</li>
+<li>要做的是<b>结构性改动</b>（分类尾窗、改判据），不是调数字。</li>
+</ul>
+<h4>6.8 标注口径一变，所有历史数字都要重算</h4>
+<p><b>现象</b>：人工复核指出原 #3 应拆成「全体回答 + 点名王一翔站立」后，真值从 24 条变 25 条。</p>
+<p><b>处理</b>：v1、v7、v8、v9 全部按 25 条同口径重评；首轮基线保留其 24 条原始口径，并明确标注「不可直接横比」。</p>
+<p><b>教训</b>：口径变更必须<b>一次性重算全部版本</b>，否则新旧数字会混在一起，谁也说不清涨的是模型还是标签。</p>
+<h4>6.9 配置项写了不等于生效</h4>
+<p><b>现象</b>：配置文件里写了 <code>SEEWO_ASR_CONCURRENCY</code>，但代码实际读的是命令行参数 <code>--concurrency</code>。</p>
+<p><b>后果</b>：改了配置以为并发变了，实际没变——这类「死配置」最容易被带进正式运行。</p>
+<p><b>教训</b>：每加一个配置项，必须有测试断言它真的被读取；否则宁可不加。</p>
+<h4>6.10 并行不等于更快</h4>
+<p><b>现象</b>：同一工作区多会话并行写代码，出现过改动被另一侧一起提交、差点互相覆盖。</p>
+<p><b>结论</b>：<b>写权限是独占资源，不是并行资源。</b> 可无限并行的是只读任务（查资料、体检、审计、指标汇总）；写任务必须排队，且一个文件只能有一个 owner。</p>
+<p><b>判断标准一句话</b>：新任务的输入如果是「文件」，可以新开窗口；如果依赖「刚才聊的隐含约定」，要么留在原会话，要么先把约定写成文件。</p>
+<h4>6.11 开发口径的分数，换一门课就归零</h4>
+<p><b>现象</b>：017 上 v14 全课做到 P 96.9% / R 91.2%（34 窗口；0–1200 s 的 25 条上 100/100），同一套规则、同一个模型，换到 008 冻结后的 3 条真值上，<b>TP 0 / FP 8 / FN 3，P 0% / R 0%</b>。</p>
+<p><b>根因不是识别，是切分</b>：系统确实识别出了「提问」和「点名」，但把一次长时间的引导作答拆成 6 段、又把上一段总结并进下一问；人工按「同一问题下的连续引导算一次互动」合并成一条长事件。在 IoU ≥ 0.5 的事件级口径下，6 段的 IoU 最高只有 0.26。</p>
+<p><b>结论</b>：① <b>片段级/意图级的改善不能自动传递到事件级</b>，两件事必须分别验证；② 只要规则是在某一门课的同一段上调出来的，那一段就不再是检验材料，必须留一门完全没碰过的课；③ 盲测要<b>先冻结人工事件表、再看系统输出</b>，顺序反了就等于又调了一次参（S12/S13 的做法）。</p>
+<hr>
+<h3>7. 当前状态（2026-11-11 17:45 实测）</h3>
+<h4>7.1 实时性（s4 豆包整课已实测，ASR 仅上界）</h4>
+<p>课程 017 整课，1 倍速，数据源 <code>data/runs/s4_latency_017_20261111</code>，30 条最终事件：</p>
+<div class="tw"><table><thead><tr><th>阶段</th><th>中位数</th><th>P95</th><th>最大</th></tr></thead><tbody><tr><td><b>总体首结果</b></td><td><b>3,863 ms</b></td><td><b>6,988 ms</b></td><td><b>8,600 ms</b></td></tr><tr><td>分析排队</td><td>1,147 ms</td><td>3,790 ms</td><td>3,957 ms</td></tr><tr><td>模型/分析</td><td>2,530 ms</td><td>4,089 ms</td><td>5,593 ms</td></tr><tr><td>落盘/发出</td><td>7 ms</td><td>15 ms</td><td>15 ms</td></tr><tr><td>ASR 上界（<code>analyze_started - audio_end</code>）</td><td>602 ms</td><td>4,013 ms</td><td>4,236 ms</td></tr></tbody></table></div>
+<p>验收线 30 s → <b>通过</b>，<code>tail_unprocessed_ms=0</code>。ASR 是上界不是实测（30/30 &gt; 0，最小 400 ms），真实值只会更小；分项 P95 不可相加得到总 P95。</p>
+<h4>7.2 识别质量（017 开发口径线内；008 无偏盲审未通过）</h4>
+<p><b>片段级</b>（只用于版本比较）：</p>
+<div class="tw"><table><thead><tr><th>样本</th><th>正例</th><th>TP</th><th>FP</th><th>FN</th><th>P</th><th>R</th></tr></thead><tbody><tr><td>开发集 0–600 s</td><td>18</td><td>16</td><td>2</td><td>2</td><td>88.9%</td><td>88.9%</td></tr><tr><td>留出集 600–1200 s</td><td>20</td><td>17</td><td>1</td><td>3</td><td>94.4%</td><td>85.0%</td></tr><tr><td>合并微平均</td><td>38</td><td>33</td><td>3</td><td>5</td><td>91.7%</td><td>86.8%</td></tr></tbody></table></div>
+<p><b>事件级</b>（验收口径，全部按 25 条真值同口径重评）：</p>
+<div class="tw"><table><thead><tr><th>版本</th><th>TP</th><th>FP</th><th>FN</th><th>P</th><th>R</th><th>终点中位数</th></tr></thead><tbody><tr><td>首轮基线（旧 24 条口径）</td><td>8</td><td>13</td><td>16</td><td>38.1%</td><td>33.3%</td><td>19.23 s</td></tr><tr><td>v1 应答闭合首版</td><td>14</td><td>13</td><td>11</td><td>51.8%</td><td>56.0%</td><td>3.64 s</td></tr><tr><td>v7 #3 拆分前</td><td>19</td><td>9</td><td>6</td><td>67.9%</td><td>76.0%</td><td>4.36 s</td></tr><tr><td>v8 #3 拆分 + 组题边界</td><td>20</td><td>9</td><td>5</td><td>69.0%</td><td>80.0%</td><td>2.99 s</td></tr><tr><td>v9 教师话语过滤 + 长片段起点/接力</td><td>23</td><td>4</td><td>2</td><td>85.2%</td><td>92.0%</td><td>2.90 s</td></tr><tr><td>v12 课堂事务排除 + 点名应答升级 + 问句串起点</td><td>25</td><td>2</td><td>0</td><td>92.6%</td><td>100.0%</td><td>—</td></tr><tr><td><b>v14 任务说明/确认语过滤 + 任务过渡边界（当前规则）</b></td><td><b>25</b></td><td><b>0</b></td><td><b>0</b></td><td><b>100.0%</b></td><td><b>100.0%</b></td><td>—</td></tr></tbody></table></div>
+<p>同规则扩到 017 全课（32 条人工事件 / 34 个标签窗口）：<b>v14 P 96.9% / R 91.2%</b>（TP 31 / FP 1 / FN 3），<b>豆包主通道口径 P 93.55% / R 85.29%</b>（TP 29 / FP 2 / FN 5）。若按 32 个唯一事件、只取主标签，v14 为 31 / 1 / 1、96.9% / 96.9%，只作补充口径。</p>
+<p><b>结论</b>：在 017 的 0–1200 s 上，事件级双线均进入验收区间（P ≥ 90%、R ≥ 85%），v14 在同 25 条上做到 100%/100%。但必须同时说明四件事：① 25 条真值已被用于多轮调参，这是<b>同一批数据上的分数</b>，不是泛化能力；② 1 条误判 = 3.7 个百分点，2 个 FP 就吃掉 7.4 个点，所以这个 100% 很脆；③ 1800–2032 s 的「题目过渡」规则是在该段上设计的，v14 的全课指标属开发口径；④ <b>到 008 的 3 条冻结事件上，v14 与豆包都是 TP 0 / FP 8 / FN 3（P 0% / R 0%），差距不在意图分类，而在事件切分粒度</b>。第 ④ 条是当前最重要的一条。</p>
+<p>同一批规则在 001–003 的定向小样本（9 目标 / 10 非目标）上：v10 命中 3 条目标，v12 命中 6 条、类型正确 5 条，非目标被覆盖从 8 条降到 3 条（D-022）。这说明规则不是只对 017 有效，但样本太小，只能当方向验证。</p>
+<h4>7.3 全量批处理（已完成）</h4>
+<p>运行目录：<code>data/runs/s3_day_001_016_1x_20261111</code></p>
+<div class="tw"><table><thead><tr><th>阶段</th><th>情况</th></tr></thead><tbody><tr><td>08:36–11:01</td><td>单路 1 倍速，跑完 001–004，004 完成时切换</td></tr><tr><td>11:01 之后</td><td>切 2 路并发（<code>--concurrency 2</code>），同一 run-root 续跑，已完成的课自动跳过</td></tr><tr><td>15:09 收尾</td><td><b>16 节全部 completed</b>（本轮 12 节 completed + 4 节续跑 skipped）、<b>0 失败、0 重连</b>，每课 1 条连接</td></tr></tbody></table></div>
+<p>全量规模与事件数：</p>
+<div class="tw"><table><thead><tr><th>指标</th><th>值</th></tr></thead><tbody><tr><td>课程</td><td><b>16 / 16 completed</b>，0 失败、0 重连，每课 1 条连接</td></tr><tr><td>累计事件（<b>v14 重放，权威口径</b>）</td><td><b>328</b> 条，逐课核对见 <a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>05-验收与交付/逐课分析结果-16课.md</code></a></td></tr><tr><td>累计事件（批处理 08:35 代码产物）</td><td>267 条</td></tr><tr><td>三类分布（v14 重放）</td><td>未指定 278 / 举手 13 / 起立 43（6 条多标签，三类之和 334=328+6）</td></tr><tr><td>单课事件数范围</td><td><b>0 ～ 41</b>（010 为 0、013 为 1、006 为 41）</td></tr><tr><td>豆包调用与费用（16 课）</td><td>1,191 次、913,352 输入 / 56,949 输出 token、<b>0.602422 元</b></td></tr><tr><td>尾部未处理</td><td>各课 manifest 合计 <b>0 ms</b></td></tr></tbody></table></div>
+<p><b>一个必须写清的口径差</b>：<b>328 条是 v14 重放口径，267 条是跑批时（08:35 代码）的 <code>events.jsonl</code> 产物</b>，差 61 条来自「实时跨片段合并」与「离线重放切分」的差异。对外讲事件数一律用 <b>328</b>（已逐课与 <code>events.jsonl</code> 行数核对），讲批处理运行状况时才用 267。另外，<code>逐课分析结果</code> 里的事件列来自 v14 重放、调用与费用列来自豆包 lite 重放，<b>两列不是同一次运行，不能相加成一条端到端链路</b>。</p>
+<p><b>这一节最该注意的不是「跑完了」，而是「分布极不均」</b>：006 有 41 条、012 有 37 条，而 010 是 0 条、013 是 1 条、004 只有 4 条。三门的异常均已定性：004、010、013 均为英语授课，分别有 13 / 22 条作答邀请未被识别，是中文门控与 Prompt 的整类失效，不是课程没有互动。<b>因此跨课质量只能按 14 门中文课计算，010/013 不计入质量分母。</b></p>
+<h4>7.4 未闭环清单</h4>
+<p>已闭环、不再列入：① 015/016 已于 15:09 跑完，16 节齐；② 盲测已于 16:46 完成（008，结果 P 0% / R 0%，见 <code>S13</code>）；③ 事件级标注已从 017 的 0–1200 s 扩到全课 32 条。</p>
+<div class="tw"><table><thead><tr><th>#</th><th>事项</th><th>性质</th><th>状态 / 谁做</th></tr></thead><tbody><tr><td>1</td><td><b>事件粒度跨课不稳</b>：008 里同一学生连续追问被拆成 6 段、上段总结并入下一问</td><td>正确性（最高）</td><td>待做：另找开发样本设计切分规则，再用新盲测课验证（D-025）</td></tr><tr><td>2</td><td><b>010 / 013 英语课整类漏检</b>：人工抽听分别发现 13 / 22 条作答邀请未被识别</td><td>覆盖范围</td><td>已定性：本版不计入中文质量分母；下一阶段补英文门控与 Prompt，见 <code>S14-010-013语言分布核查.md</code></td></tr><tr><td>3</td><td>017 的 1200–1800 s 召回只有 33.3%（双类型丢失 + 60.5 s 长片段漏检）</td><td>正确性</td><td>待做：该段已转开发集，可继续调</td></tr><tr><td>4</td><td><b>批处理 267 条 vs v14 重放 328 条</b>，差 61 条</td><td>口径</td><td>已在 7.3 写清并给出引用；报告沿用同一口径即可</td></tr><tr><td>5</td><td>举手类正例仍偏少（13 条人工复核：TP 8 / FP 5，P 61.5%，类型正确 8/9）</td><td>样本</td><td>已定稿 13 条；Recall 不可评估，需扩到 ≥30 条正例</td></tr><tr><td>6</td><td>稳定性演练只完成 2 项（ticket 过期、中断续跑），卡顿重连未跑</td><td>工程</td><td>待做：B2</td></tr><tr><td>7</td><td>事件以最终规则重放为准（批次 events 是 08:35 代码）</td><td>口径</td><td>见 11.4 Q27</td></tr><tr><td>8</td><td><b>已无干净盲测材料</b>：017 三段全部用过（1800–2032 s 参与过规则设计），008 已转测试集</td><td>评估</td><td>待做：从 001–016 另选一门未标注课做下一轮盲测</td></tr></tbody></table></div>
+<hr>
+<h3>8. 最终交付成果构成</h3>
+<h4>8.1 五类交付物</h4>
+<div class="tw"><table><thead><tr><th>类别</th><th>内容</th><th>规模/位置</th></tr></thead><tbody><tr><td><b>可运行代码</b></td><td><code>audio_decode</code>（解码）、<code>asr</code>+<code>adapters</code>（流式客户端）、<code>nlp</code>+<code>rules</code>+<code>postfilter</code>（判定）、<code>fsm</code>+<code>closings</code>+<code>boundaries</code>+<code>addressing</code>（边界与状态机）、<code>store</code>（持久化）、<code>course_runner</code>+<code>batch</code>+<code>cli</code>（编排）</td><td><code>classroom_intent/</code> 约 5,300 行</td></tr><tr><td><b>工具脚本</b></td><td>ticket 鉴权、音频质检、课程回放、片段重放、事件评估、标注冻结、延迟统计、批处理审计、端到端演示</td><td><code>scripts/</code> 约 4,100 行，<b>19 个脚本</b>（含 <code>demo.sh</code>、<code>batch_audit.py</code>）</td></tr><tr><td><b>测试</b></td><td>覆盖去重、跨片段、恢复、重连、削峰、协议约束、标注与评估</td><td><code>tests/</code> 约 4,400 行，<b>190 项全绿</b></td></tr><tr><td><b>数据产物</b></td><td>17 课音频质检、017 整课运行（28 事件 + 延迟分项）、16 课批处理（16/16、v14 重放 328 条事件）、25+3 条冻结真值、v1–v14 对比、001 前 3 分钟端到端 demo</td><td><code>data/runs/</code>、<code>data/labels/</code>、<code>data/demo/</code>、<code>data/parallel/</code></td></tr><tr><td><b>文档</b></td><td>spec、<b>25 条决策</b>、S2–S14 实验记录、<a class="docref" href="#d-05-验收与交付－最终Prompt"><code>最终Prompt.md</code></a>、<a class="docref" href="#d-05-验收与交付－演示脚本"><code>演示脚本.md</code></a>、<a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>逐课分析结果-16课.md</code></a>、标注口径、验收口径、进展汇报、证据索引</td><td><code>docs/</code> 50+ 篇</td></tr></tbody></table></div>
+<h4>8.2 对照 spec 六条目标的验收状态</h4>
+<div class="tw"><table><thead><tr><th>spec 目标</th><th>证据</th><th>状态</th></tr></thead><tbody><tr><td>1. 17 节完整批处理</td><td>音频质检 17/17 合格；001–016 全部 completed、0 失败；017 单独完成</td><td>✅ 通过</td></tr><tr><td>2. 三类意图识别</td><td>未指定类达标；站立类靠 D-016 代理口径，001–003 已有真实样本；举手类正例仍少（13 条人工复核：TP 8 / FP 5，P 61.5%，类型正确 8/9）</td><td>⚠️ 部分</td></tr><tr><td>3. 实时首结果 P95 ≤ 30 s</td><td>017 整课（s4，豆包）30 条最终事件 P95 6.988 s、tail=0；ASR 仅为上界 4.013 s</td><td>✅ 通过（ASR 分项仅上界）</td></tr><tr><td>4. 事件区间补全</td><td><code>open</code> → <code>closed_*</code> 五态，双轨候选可撤回，<code>event_revisions.jsonl</code> 可审计</td><td>✅ 通过</td></tr><tr><td>5. 可恢复与隔离</td><td>三级重连、checkpoint 续跑、单课失败隔离、课程独立目录；本批 16 节 0 失败；ticket 过期与中断续跑已演练</td><td>✅ 通过</td></tr><tr><td>6. 质量验收与改进</td><td>017 开发口径 v1→v14 同素材对比 P 38.1% → 100%，R 33.3% → 100%（25 条）；全课 34 窗口 v14 96.9/91.2、豆包 93.55/85.29；<b>008 无偏盲审 0%/0%</b></td><td>⚠️ 开发口径达标，跨课未过</td></tr></tbody></table></div>
+<h4>8.3 复现命令（关键几条）</h4>
+<pre class="code"><code>
+# 取票（验证凭据与签名）
+python3 scripts/get_ticket.py
+
+# 单课整课运行（1 倍速，真实 ASR）
+python3 -m classroom_intent run --course 001 --speed 1.0 --analyzer nlp
+
+# 批量跑课（串行、失败隔离）
+python3 -m classroom_intent batch \
+  --index data/raw/audio_index.csv --raw-dir data/raw \
+  --run-root data/runs/s3_day_001_016_1x_20261111 \
+  --seq 001,002,003 --concurrency 1 --speed 1.0 --analyzer nlp
+
+# 只跑片段重放（不重跑 ASR，用于 Prompt/规则对比）
+python3 scripts/replay_segments.py --course 017 --prompt v3
+
+# 事件级评估（IoU ≥ 0.5）
+python3 scripts/evaluate_events.py --labels data/labels/017_events_frozen.csv
+
+# 全部单测 + 自检
+python3 -m unittest discover -s tests &amp;&amp; sh scripts/verify.sh
+
+# 区间查询（交付演示）
+python3 -m classroom_intent lookup --course 017 --at-ms 132000
+
+# 端到端演示：001 前 3 分钟，解码 → 真实流式 ASR → 事件 → lookup 反查（产物在 data/demo/demo_001_3min）
+sh scripts/demo.sh
+
+# 008 无偏盲审复评（v14 / 豆包 两条命令，标签固定为 600–1200 s，3 条）
+python3 scripts/evaluate_events.py \
+  --labels data/labels/008_blind_600-1200_events.csv \
+  --events data/labels/008_blind_600-1200_v14_predictions.jsonl \
+  --out data/labels/008_blind_v14_eval.json
+</code></pre>
+<hr>
+<h3>9. 术语与数字速查</h3>
+<div class="tw"><table><thead><tr><th>术语</th><th>含义</th></tr></thead><tbody><tr><td><b>片段（segment）</b></td><td>ASR 返回的一句话结果；<code>sliceType=2</code> 才是终稿</td></tr><tr><td><b>事件（event）</b></td><td>一次完整的教师互动意图，可跨多个片段，带起止时间与结束状态</td></tr><tr><td><b>证据区间 / 主区间</b></td><td>证据区间 = 最早能判定的那句话；主区间 = 延伸到学生应答结束</td></tr><tr><td><b>门控（gate）</b></td><td>规则先筛，决定要不要问模型</td></tr><tr><td><b>锁存（latch）</b></td><td>同一片段一旦判为正向，后续候选直接复用，不再调模型</td></tr><tr><td><b>重放（replay）</b></td><td>用已保存的 ASR 片段重新跑分析，不重跑 ASR</td></tr><tr><td><b>IoU</b></td><td>区间交并比；验收要求 ≥ 0.5 才算匹配</td></tr><tr><td><b>代理口径</b></td><td>用「点名单个学生」代表「站立作答」，因为 017 全段没有起立话术</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>关键数字</th><th>值</th></tr></thead><tbody><tr><td>课程数 / 总时长</td><td>17 节 / 40,588 s（11:16:28）</td></tr><tr><td>017 音频 / 墙钟</td><td>2,032.83 s / 2,036.42 s（1 倍速，s4）</td></tr><tr><td>017 稳定片段 / 最终事件</td><td>152 / 30</td></tr><tr><td>首结果延迟 P95</td><td>6.988 s（s4 豆包整课，30 条最终事件；线 30 s；ASR 仅为上界）</td></tr><tr><td>事件级 P/R（017 开发口径）</td><td>25 条：v14 <b>100% / 100%</b>；全课 32 事件 / 34 窗口：v14 <b>96.9% / 91.2%</b>，豆包 <b>93.55% / 85.29%</b></td></tr><tr><td>事件级 P/R（008 无偏盲审）</td><td><b>0% / 0%</b>（TP 0 / FP 8 / FN 3，3 条真值）</td></tr><tr><td>片段级 P/R</td><td>91.7% / 86.8%（38 正例）</td></tr><tr><td>单次模型调用</td><td>平台 5–7 s；豆包 1–4 s</td></tr><tr><td>单测</td><td><b>190 项全绿</b></td></tr><tr><td>16 课批处理</td><td><b>16/16 completed，0 失败</b>；事件 <b>328 条</b>（v14 重放，权威）；批处理产物 267 条</td></tr><tr><td>问答模型成本</td><td>17 课 0.656388 元，0.0291 元/30 分钟</td></tr><tr><td>决策条数</td><td><b>25 条</b>（D-001～D-025）</td></tr></tbody></table></div>
+<hr>
+<h3>10. 一句话总结</h3>
+<p>这个任务的技术难点不在「接 ASR」——那部分只用一天就打通了；真正的难点是<b>把「教师在邀请学生作答」这件人类一眼能判断的事，拆成可计算、可标注、可验收的区间定义</b>，然后用同一批真实课堂音频，一轮一轮把机器的判断往人的判断上靠。</p>
+<p>到目前为止：<b>管道通了、延迟过了（平台模型）、017 上的区间对了、17 节课全部跑完</b>。但 008 的无偏盲审把真正的难点挑明了：<b>识别「老师在提问」不难，难的是把一次互动切成和人工一致的区间</b>——同一学生围绕同一道题的连续追问被拆成 6 段，上段总结又被并进下一问，IoU 全部低于 0.5，3 条真值一条也没匹配上。</p>
+<p>剩下的不是方向问题，是三件具体的事——① 另找开发样本修「连续追问合并 / 总结不并入下一问」的切分规则（008 已转测试集，不能再动）；② 010/013 已查清为英语课整类漏检，本版不纳入质量分母，英文专项留到下一阶段；③ 从 001–016 里另选一门未标注课做下一轮盲测。这三件事没有一件是「写更多代码」能解决的。</p>
+<hr>
+<h3>11. 问答：别人会怎么问，我们怎么答</h3>
+<blockquote><p>本章按「拿着需求原文来提意见的人」最可能问的 <b>27 个问题</b>整理应答口径。11.1–11.4 为 27 问（其中 11.1 的 Q8.1 为 2026-11-11 后补，编号不重排，避免正文交叉引用失效），11.5 是三个关于工作方式的追问。<br>回答原则：<b>先给结论，再给数字，最后主动说局限。</b> 任何一处只报喜不报忧，后面都会被追问穿。</p></blockquote>
+<h4>提问者类型与应答口径</h4>
+<div class="tw"><table><thead><tr><th>提问者</th><th>关注点</th><th>一句话口径</th></tr></thead><tbody><tr><td>导师 / 验收方</td><td>达标了没有、证据在哪</td><td>「平台模型延迟 P95 5.0 秒过了；017 全课 v14 是 96.9%/91.2%，豆包是 93.55%/85.29%，但 008 无偏盲审是 0%，卡在事件切分粒度」</td></tr><tr><td>工程同事</td><td>会不会崩、能不能复现</td><td>「16 节 0 失败、每课 1 条连接，190 项单测，断线能续跑，ticket 过期和中断续跑都演练过」</td></tr><tr><td>算法同行</td><td>你这指标是不是调出来的</td><td>「017 是同一批 25 条上调出来的，所以我另取了 008 做盲测——结果 0 TP」</td></tr><tr><td>管理者</td><td>还要多久、卡在哪</td><td>「卡在一件事：事件切分规则跨课不成立。修它得先有开发样本，不是加人加时间」</td></tr></tbody></table></div>
+<hr>
+<h4>11.1 目标与口径（一定会先问这些）</h4>
+<p><b>Q1：这个课题一句话说清要做什么？</b><br>从连续课堂语音里，判断教师在哪些时刻发起了「请学生作答」的互动，输出带起止时间、类型、证据和结束状态的区间。它不识别谁举手，只识别「老师什么时候在要人回答」，作为后续动作分析的上游信号。</p>
+<p><b>Q2：为什么不直接检测举手/起立？</b><br>因为动作和意图不是一回事：举手可能是上厕所、听不清、设备故障；起立可能是拿东西、调座位、上下课问候；挠头伸懒腰还会被视觉误判成举手。<b>同一个动作，可能完全不是教学互动。</b> 所以必须先判教师的意图，动作才有意义。</p>
+<p><b>Q3：三类怎么分？边界在哪？</b><br><code>invite_hand_raise</code>（明确邀请举手）、<code>invite_stand_answer</code>（明确要求起立）、<code>invite_answer_unspecified</code>（只邀请回答、没指定动作）。边界原则是<b>只认语音证据</b>：没有动作词，就只能归「未指定」，不能猜成举手或起立。讲解、自问自答、纪律管理、课堂事务都不计入。</p>
+<p><b>Q4：一个事件从哪开始、到哪结束？</b><br>起点 = 最早能判定教师意图的那句稳定文本（证据起点）；终点 = <b>学生应答结束</b>，不是教师说完。因为「老师问完」只代表意图成立，互动还在继续。没有应答时，按「被新问题取代 / 无应答超时 / 课程结束」三种方式收口。</p>
+<p><b>Q5：没听到学生回答，算不算互动？</b><br>算。<b>教师意图优先于学生动作</b>——只要教师明确发起了邀请，即使学生没答、或答了但 ASR 没抓到，也要输出事件，只是结束状态标 <code>closed_no_response</code>。</p>
+<p><b>Q6：「请起立并举手回答」怎么算？</b><br>一条事件、两个类型标签（<code>intent_types</code> 列表），只输出一条区间，不拆成两条、不重复计数。这条是 D-004 拍板的，理由是拆开会让 P/R 双重计数。</p>
+<p><b>Q7：为什么是 17 节课，需求写的是 10 节？</b><br>需求原文写 10 节，但实际交付的音频有 17 节（约 11 小时 16 分）。多跑 7 节不会降低质量，只会增加样本，所以按 17 节全量执行（D-002），并在报告里注明这是扩展而非原文条款。</p>
+<p><b>Q8：你们不做什么？</b><br>不做视觉识别、不做说话人分离、不训练 ASR、不做直播/后台/移动端、不做多租户。<b>结果以命令行 + 机器可读文件交付。</b> 这条边界是把项目压进三天可验证范围的关键。</p>
+<p><b>Q8.1：人工复查是为了实现什么？结果怎么样？</b></p>
+<p><b>为了什么</b>（三件事，顺序不能反）：</p>
+<ol>
+<li><b>造验收的尺子。</b> 需求要 P/R，P/R 必须有真值；模型输出「这段算不算作答邀请」如果没有人工判过，指标就是自说自话。所以流程是：模型出候选 → 人工逐条 <code>1 / 0 / 拆 / ?</code> → 判完再单独问结束点 → 冻结。</li>
+<li><b>把「人的口径」翻成规则。</b> 复查不是打分，是把「哪算一次互动、到哪儿结束」写成可执行判据。今天 9 条合并/闭合/hand 规则全部是复查时定下来的，后来直接落到 <code>postfilter.py</code> / <code>fsm.py</code>。</li>
+<li><b>防自己当裁判。</b> 自己冻的标注必须有人独立复查，否则一条错标会被当成「模型不行」或「模型很行」，两种都会把后面的方向带偏。</li>
+</ol>
+<p><b>怎么做的</b>（五批，全部留档）：</p>
+<div class="tw"><table><thead><tr><th>批次</th><th>对象</th><th>做法</th><th>落档</th></tr></thead><tbody><tr><td>017 事件级</td><td>候选事件（0–1200 s）</td><td>逐条 1/0/拆，判完再问结束点，冻结 25 条</td><td><code>017_events_frozen.csv</code>、<code>标注口径-017-人工判定.md</code></td></tr><tr><td>001 短事件</td><td>8 条候选</td><td>逐条听音频判定，含区间延长</td><td><code>人工复核-001短事件-2026-11-11.md</code></td></tr><tr><td>001–003 hand</td><td>12 条候选</td><td>只判「是否举手类」，同场定 4 条规则</td><td><code>人工复核-hand候选-001-003-2026-11-11.md</code></td></tr><tr><td>017 第三方复查</td><td>冻结集 + 12 条站立事件</td><td>只读审计，逐条找判据来源，不下「应该改成什么」</td><td><code>parallel-标注一致性审查-017.md</code>、<code>sensitivity_naming/</code></td></tr><tr><td>008 盲审</td><td>600–1200 s</td><td>先听写、边听边记，冻结 3 条后才看系统输出</td><td><code>008_blind_600-1200_events.csv</code>、<code>S13</code></td></tr></tbody></table></div>
+<p><b>结果怎么样</b>（只说数字和后果）：</p>
+<ol>
+<li><b>真值规模</b>：017 冻结 25 条（0–1200 s），扩到全课 <b>32 条 / 34 个标签窗口</b>；008 冻 <b>3 条</b>（未指定 2、站立 1、举手 0）。</li>
+<li><b>001 短事件</b>：8 条候选 → <b>4 条目标 + 4 条非目标</b>；#1 判 1 并把区间延到 0:41.6 s，#8 按「同一问题连续追问合并」延到本轮结束（30:42.0–31:50.4 s）；与「任务二 #1」去重后只保留一条。</li>
+<li><b>hand 候选</b>：001–003 的 12 条 → <b>5 目标 + 7 非目标</b>。后续又完成 hand16 的 13 条人工复核：TP 8 / FP 5，P 61.5%，类型正确 8/9；样本仍不足以计算有意义的 Recall。</li>
+<li><b>规则产出</b>：5 条合并/闭合规则 + 4 条 hand 规则 = <b>9 条可执行判据</b>，落地到 <code>fsm.py</code> / <code>addressing.py</code>。更直接的收益是对「什么不算互动」的定性——001 复核里被判 0 的 4 条（课堂确认、维持秩序、教师复述、任务说明）正是后来 v14 过滤器（D-023）要消掉的类别；S10–S11 里 v12 的 6 条 FP，有 5 条属于这几类。</li>
+<li><b>复查抓出的问题</b>：第三方审计列了 <b>11 条疑点</b>，其中 R3/R4/R5/R7 指向同一个偏差——「姓名继承过宽，点名之后的全班问题被误判为站立」。量化结果是：严格规则只命中 <b>3 条 = 12 条站立事件的 25%</b>，翻转后事件级 P/R 仍是 <b>38.10% / 33.33%，一条匹配都没变</b>。所以这个偏差<b>不影响已发布的数字，但必须写进标注口径</b>——否则下一门课会把它放大。</li>
+<li><b>代价与遗留</b>：D-016 允许用「点名单个学生」代理站立，复查确认其中 1 条学生实际是坐着答的（hand #9），因此预留 1 次已知类型误报；更关键的是——<b>人工复查解决不了切分粒度</b>。008 的 0 TP 恰恰是人工把长引导算成一次互动、系统拆成了 6 段，这不是标注错，是口径没变成规则。</li>
+</ol>
+<p><b>一句话答</b>：人工复查的产出不是「一批标注」，是<b>一套能和人对齐的区间定义</b>——它把 017 全课的 P/R 从 38.1%/33.3% 推到 v14 的 96.9%/91.2%（34 标注窗口；0–1200 s 的 25 条上是 100%/100%），但同一套定义换到 008 就只剩 0%，所以它是<b>必要条件，不是达标证明</b>。</p>
+<h5>审稿反馈问答（2026-11-12）</h5>
+<blockquote><p>对应 2026-11-12 审稿意见第一部分的 14 条（第 15 条为空）。其中第 2、3、5、6、7、8、9、10、12 条是<b>问题</b>，答在 R1–R9；第 1、4、11、13、14 条<b>不是问答</b>（一条前提有误、两条是修改指令、一条是仓库整理、一条是核对任务），单列在本节末。</p></blockquote>
+<p><b>R1（对应第 2 条）：上下文长度是多少？互动区间怎么划分？Prompt 是什么、怎么调的？</b></p>
+<p>上下文是<b>20 秒滑动窗口、最多 5 句</b>（当前句 + 4 条历史），实现在 <code>classroom_intent/nlp.py</code> 的 <code>build_window()</code>：以当前片段结束时间往前 20 秒，取与之相交的历史片段，再截尾 4 条。区间<b>不是模型切的</b>，是状态机切的：起点取最早能判定意图的那句稳定文本，终点取「学生应答结束」（最后证据 + 5 秒尾窗），没有应答时按「被下一问取代 / 30 秒超时 / 课程结束」三种方式收口。Prompt 当前默认 v3（要求输出结构化 JSON），另有一版二遍召回用的聚焦 Prompt，全文见 <a class="docref" href="#d-05-验收与交付－最终Prompt"><code>05-验收与交付/最终Prompt.md</code></a>。调法固定为「同一批冻结片段重放 → 看 TP/FP/FN → 只改一处 → 再重放」，v1 到 v14 都是这么比的。详见 <code>docs/03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md</code>、<a class="docref" href="#d-05-验收与交付－最终Prompt"><code>05-验收与交付/最终Prompt.md</code></a>。</p>
+<p><b>R2（对应第 3 条）：怎么区分目标事件和非目标事件？</b></p>
+<p>两道关加一道后处理。第一道是<b>规则门控</b>：算确定性话术（三类意图词 + 排除词 + 疑问句判定），命中的直接给规则结论、不调模型。第二道是<b>模型判定</b>：门控命中但语义模糊、或命中疑问句型的，送豆包做结构化输出。最后是<b>后处理过滤</b>：教师反馈句、齐说、确认性追问、仪式性提问（问完立刻自答或带全班齐说）会被剔除。非目标包括讲解、自问自答、纪律管理、课堂事务、上下课问候、全班朗读。详见 <code>classroom_intent/rules.py</code>、<code>classroom_intent/postfilter.py</code>、<code>docs/03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md</code>。</p>
+<p><b>R3（对应第 5 条）：现在是实时还是非实时？换供应商对音频接入有什么影响，还能接着跑吗？</b></p>
+<p>是<b>准实时</b>：按 1 倍速把音频流式推给 ASR，不是麦克风直播，但发送节奏与真实课堂一致（2032.83 秒音频 / 2033.86 秒墙钟），首结果 P95 6.988 秒。换供应商要改的只有 ASR 适配层（<code>classroom_intent/asr.py</code>）四件事：ticket 鉴权方式、WebSocket 地址与 query 参数名、<code>voice_format</code> 取值、响应字段映射。<b>下游全部不受影响</b>，因为 <code>segments.jsonl</code>（稳定片段）是中间契约，门控、模型、状态机、评估都只吃片段，不吃原始协议。换厂商相当于只重跑 S2 一次。详见 <code>docs/90-归档/阻塞清单-ASR接入.md</code> 第六节（协议约束）、<code>classroom_intent/asr.py</code>。</p>
+<p><b>R4（对应第 6 条）：是否对所有音频都做了处理？哪些做了人工审核、审核了什么？其余音频的批处理用来干什么？</b></p>
+<p><b>17 节课全部做了处理</b>：001–016 走批处理（16 门全部 completed、0 失败、尾部 0），017 单独整课跑。人工审核只覆盖其中一部分：017 全课 32 条事件（34 个标签窗口）、008 的 600–1200 秒 3 条盲审、001 前 3 分钟的 8 条短事件、hand 类候选 12 条 + hand16 的 13 条、010/013 通扫出的 35 条漏检。审核的是三件事：算不算互动、属于哪一类、区间起止对不对。其余音频（001–016 未审核部分）的批处理用于四件事：验证跨课稳定性、算逐课成本、发现英语课整类失效、给下一阶段挑开发样本。详见 <a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>05-验收与交付/逐课分析结果-16课.md</code></a>、<a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a>、<code>docs/03-实验记录/S14-010-013语言分布核查.md</code>。</p>
+<p><b>R5（对应第 7 条）：需求分析和方案设计在哪？</b></p>
+<p>需求分析在《实时问答分析方案》第一章（1.1 课题目标 / 1.2 目标互动定义 / 1.3 输入与输出 / 1.4 功能要求 / 1.5 验收指标），方案设计在第二章（设计原则 / 总体架构 / 处理流程 / 模块设计 / 事件边界 / 实时性设计 / 数据与可追溯）。但要强调一句：<b><a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 才是执行基线</b>，那份是唯一带验收口径和决策编号的；方案文档是叙事版，两者冲突时以 spec 为准（D-001）。需求原文在 <code>docs/00-需求/需求原文-2026-11-09.md</code>。</p>
+<p><b>R6（对应第 8 条）：2.2 音频接入、第二步识别、第三步门控、第四步后处理/状态机/持久化分别是怎么做的？为什么 20 秒窗口？缓存干什么？区间查询和事件级评估是什么？</b></p>
+<ul>
+<li><b>音频接入</b>：<code>afconvert</code> 把源 AAC/MP4 解码成 16 kHz / 单声道 / s16le 裸 PCM。选它的原因是腾讯侧的硬约束就是这三项（16k、单声道、16bit），PCM 是所有服务商都吃的公共底座；换厂商时这层不用动。</li>
+<li><b>语音识别</b>：WebSocket 流式，200 ms 一包、1 倍速发送。<b>稳不稳定不看我们，看服务商字段 <code>sliceType</code></b>：1 = 非稳态（还会改），2 = 稳态（这一句定稿）。我们只把 2 当终稿，1 只用于早期候选。</li>
+<li><b>规则门控</b>：命中 = 确定性话术直接判类型（如「请起立回答」），不花模型钱；未命中但含疑问/模糊信号的才送模型；两类都不沾的直接判 <code>none</code>。</li>
+<li><b>20 秒窗口的原因</b>：单次模型调用实测 5–7 秒，逐片段调用必然顶破 30 秒延迟线（D-010）。20 秒 / 5 句是「覆盖一个完整问答回合」的最小上下文——再短会把点名和提问切开，再长会把上一个回合混进来。</li>
+<li><b>缓存</b>：SQLite，键是模型 + Prompt 版本 + 窗口内容。作用是跨课、跨重放复用同一段判定的结论，直接把重复调用降到 0。</li>
+<li><b>后处理</b>：点名映射（把「点名」映射成站立代理）、教师话语过滤、长片段起点裁剪、接力合并。</li>
+<li><b>状态机</b>：管 <code>open</code> → 合并 → 关闭 → 修订 → 去重五种动作，解决「同一问的多个片段怎么拼成一条事件」。</li>
+<li><b>持久化选型</b>：SQLite 负责事务与断点续跑，JSONL 负责可读与可 diff，两者分工而非二选一；<code>manifest.json</code> 记课程级状态。这套不是理论最优，但满足「可恢复 + 可审计 + 可人工比对」三个硬要求。</li>
+<li><b>区间查询</b>：<code>lookup</code> 输入课程标识和时间点，返回覆盖该时刻的事件（类型、证据、状态）。<b>事件级评估</b>：把系统事件和人工标注按 IoU ≥ 0.5 一对一匹配，算 TP/FP/FN。</li>
+</ul>
+<p>详见 <a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 第四、五章、<code>classroom_intent/</code> 各模块、<a class="docref" href="#d-05-验收与交付－最终Prompt"><code>05-验收与交付/最终Prompt.md</code></a>。</p>
+<p><b>R7（对应第 9 条）：成本怎么算、怎么控、怎么优化？</b></p>
+<p><b>算</b>：意图模型按「调用次数 × 输入/输出 token × 单价」计（缓存命中不计费），ASR 按音频秒数计（固定支出，重跑一次就再付一遍）。17 课实测 <b>0.656388 元，折合 0.0291 元/30 分钟</b>。<b>控</b>：门控先把大部分片段挡在模型外、缓存复用结论、模型选 lite 档。<b>优化</b>：提高缓存命中率（窗口归一化，让同一回合的多片段命中同一键）、把二遍召回限制在终稿片段、避免为长片段重复付费。详见 <code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code>。</p>
+<p><b>R8（对应第 10 条）：为什么非稳定片段也走候选事件？「规则命中」是什么意思？流程图每一块干什么？</b></p>
+<p>这是<b>双轨设计</b>（D-009）：<code>sliceType=1</code>（非稳态）时输出的是<b>可修订、可撤回的候选事件</b>，作用是让界面/下游尽早看到「这里可能有互动」，但不写终稿；<code>sliceType=2</code> 才落最终区间。好处是延迟低、又不至于反复改已发布结果——如果不做这一轨，长句要等到 60 秒断句才第一次出结果，必然顶破 30 秒线。「规则命中」指门控用确定性词表直接判定了类型，此时<b>不调用模型</b>，直接用规则结论，既省钱也避免模型把明确话术判错。流程图四块依次是：接收片段 → 判稳定（1 走候选 / 2 走终稿）→ 规则门控（命中给规则结论，未命中且为疑问才进模型）→ 收编（后处理 → 状态机合并/关闭 → 持久化 → 查询与评估）。详见 <a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 2.3.1、<code>classroom_intent/fsm.py</code>。</p>
+<p><b>R9（对应第 12 条）：哪个问题在哪个 md 里有详细说明？</b></p>
+<div class="tw"><table><thead><tr><th>问题</th><th>详细文档</th></tr></thead><tbody><tr><td>上下文窗口与 Prompt</td><td><a class="docref" href="#d-05-验收与交付－最终Prompt"><code>05-验收与交付/最终Prompt.md</code></a>、<code>classroom_intent/nlp.py</code></td></tr><tr><td>区间起点与终点</td><td><code>docs/03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md</code>、<code>docs/03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md</code></td></tr><tr><td>目标/非目标判定</td><td><a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 2.1–2.2、<code>docs/03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md</code></td></tr><tr><td>ASR 协议与换厂商</td><td><code>docs/90-归档/阻塞清单-ASR接入.md</code> 第六节、<code>docs/03-实验记录/S2-联调记录.md</code></td></tr><tr><td>17 课运行与尾部</td><td><a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>05-验收与交付/逐课分析结果-16课.md</code></a>、<code>docs/03-实验记录/S3-批处理记录.md</code></td></tr><tr><td>人工审核范围与结论</td><td><code>docs/04-标注与复核/标注口径-017-人工判定.md</code>、<a class="docref" href="#d-03-实验记录－S13-008无偏验证结果"><code>03-实验记录/S13-008无偏验证结果.md</code></a>、<code>docs/03-实验记录/S14-010-013语言分布核查.md</code></td></tr><tr><td>实时性与分项</td><td><code>docs/03-实验记录/S4-延迟统计.md</code>（当前口径见文末 s4 节）</td></tr><tr><td>成本</td><td><code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code></td></tr><tr><td>双轨候选与状态机</td><td><a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 2.3.1、<code>classroom_intent/fsm.py</code></td></tr><tr><td>指标与限制</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a></td></tr></tbody></table></div>
+<h5>非问答条目（说明，不是回答）</h5>
+<ul>
+<li><b>第 1 条「哪一块怎么做的去识别是老师在说话提问」——前提需要纠正</b>：本系统<b>不做说话人分离</b>，也不判断「这句话是不是老师在说」。它判断的是「这句话是不是一次作答邀请」。课堂音频里学生齐答、教师复读都会进来，靠的是文本语义与上下文窗口，不是声纹。这一点在 <a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 1.2 与「不做什么」里已写明；如果评审期望「先分谁在说、再看说了什么」，那是另一条技术路线，需要单独评估。</li>
+<li><b>第 4 条（1.3 不必写字段详细解释）、第 11 条（2.7 不要罗列字段）——是修改指令，不是问题</b>：已按意见处理，1.3 收敛为「输入一句话 / 输出一句话 + 指向 2.7」，字段逐个说明只在 2.7 出现一次。</li>
+<li><b>第 13 条（md 分类）</b>：已按用途分九类（需求、方案、决策与约定、实验记录、标注与复核、验收与交付、审计、归档），每类一个目录；<a class="docref" href="#d-README"><code>README.md</code></a> 为总索引，逐份标明「现行 / 历史」。所有交叉引用已统一为「类别/文件名」写法，任意一份文档里的引用都能直接打开。</li>
+<li><b>第 14 条（需求逐条确认在哪保存）——是核对任务</b>，产出见 <a class="docref" href="#d-05-验收与交付－需求对照-交付物索引"><code>05-验收与交付/需求对照-交付物索引.md</code></a>。</li>
+<li><b>第 15 条为空</b>，无内容。</li>
+</ul>
+<hr>
+<h4>11.2 方法与工程</h4>
+<p><b>Q9：为什么先写假 ASR 和假模型？</b><br>为了把两类问题分开。真 ASR 有配额、断连、格式、鉴权四类不确定性；先用 fake 把状态机、去重、恢复、课程结束跑对，联调时就只剩「协议对不对」一个问题要查。骨架阶段测试从 7 项涨到 14 项，全是这类边界。</p>
+<p><b>Q10：ASR 怎么接的？ticket 5 秒过期怎么处理？</b><br>WS 握手前现取 ticket：<code>POST /api/v1/ticket/access</code>，签名是 <code>md5("appId=..&amp;appSecret=..&amp;timestamp=毫秒")</code> 小写，四个 <code>x-open-*</code> 头，成功判 <code>code == "200"</code>（字符串）。<b>每次建连前重新取，不缓存、不复用、不落盘</b>，因为只有 5 秒有效期。</p>
+<p><b>Q11：断线了会不会漏一段？</b><br>分三级恢复：① 重发最近 2–3 秒 → ② 重建连接 → ③ 整课重跑。原则是<b>宁可多传几秒被去重，也不漏一段造成漏报</b>，因为漏报扣的是召回，而去重是幂等的。片段按 <code>(voiceId, index, 文本指纹)</code> 去重。</p>
+<p><b>Q12：课程尾部没说完怎么办？</b><br>主动发 <code>{"type":"end"}</code>，等待最终结果；超时就把未处理尾段<b>明确写进 manifest 的 <code>tail_unprocessed_ms</code></b>，不静默丢弃。017 的两次成功运行尾部都是 0 ms。</p>
+<p><b>Q13：一节课失败会不会拖垮整批？</b><br>不会。单课异常被转成 <code>failed</code> 结果，线程池继续跑其他课；每课独立目录、独立 SQLite；批处理最后汇总 <code>batch_manifest.json</code>。本批 16 节 0 失败。</p>
+<p><b>Q14：为什么坚持 1 倍速？</b><br>因为验收的实时性是用 1 倍速测的，而且 1 倍速是唯一被整课验证过的配置。<b>提速到 2–3 倍会让前半批和后半批配置不一致，17 节就不能放在一张表里比。</b> 真正的提速手段是并发（同时跑几节），不是加速（每节跑多快）。</p>
+<p><b>Q15：16 节课的结果可复现吗？</b><br>部分可复现，要说清楚：<b><code>segments.jsonl</code> 是可信产物</b>（ASR 只跑一次，可按哈希核对）；<b><code>events.jsonl</code> 不是终态</b>——批次跑的是 08:35 的代码，之后规则改到 v12，事件需要用最终规则重放（重放不消耗 ASR 配额）。报告里必须写「事件以最终重放为准」。</p>
+<hr>
+<h4>11.3 指标（最容易被追问）</h4>
+<p><b>Q16：P/R 现在多少？</b><br>017 开发口径、34 个标签窗口、IoU ≥ 0.5：v14 为 <b>P 96.9% / R 91.2%</b>（TP 31 / FP 1 / FN 3）；豆包为 <b>P 93.55% / R 85.29%</b>（TP 29 / FP 2 / FN 5）。豆包分段：0–1200 s 96.0% / 96.0%；1200–1800 s 66.7% / 33.3%；1800–2032 s 100% / 100%。<b>但 008 冻结后的无偏盲审为 P 0% / R 0%</b>（TP 0 / FP 8 / FN 3），说明 017 的分数不能外推。</p>
+<p><b>Q17：为什么有片段级和事件级两个数？</b><br>它们回答不同问题。片段级（91.7/86.8，38 个正例）问「这句话是不是邀请」，只用于 Prompt/门控的版本比较；事件级问「这个区间对不对」，才是验收口径。<b>两个数不能互相替代，也不能并列展示不加说明。</b></p>
+<p><b>Q18：32 条真值够吗？</b><br>不够，但它能回答一个问题：「规则有没有可能做对」。32 条里 1 条约 3 个百分点，2 个 FP 就吃掉 6 个点，所以不把它当泛化结论。补法<b>已经做完</b>：用未参与调参的 008 <code>10:00–20:00</code> 做了盲测，2026-11-11 16:46 冻结 3 条真值后评估，结果是 <b>TP 0 / FP 8 / FN 3</b>。所以这 32 条的作用现在很明确——<b>证明「规则能拟合 017」，不能证明「规则能跨课」</b>。</p>
+<p><b>Q19：召回 85.29% 可信吗？</b><br>不可外推。017 全课刚过 85%，但 008 无偏盲审只有 0%：同一学生围绕同一道题的连续追问被系统拆成多段，人工合并成一次长互动，IoU 全部低于 0.5。017 内部也有 1200–1800 s 只有 33.3% 的问题。<b>在修完切分规则并用新的盲测课程验证之前，不把 85.29% 当成跨课泛化结论。</b></p>
+<p><b>Q20：延迟怎么算的？P95 多少？</b><br>按事件算四项：<code>asr_lag</code>（片段结束→到达分析器）、<code>queue_wait</code>（排队）、<code>model_latency</code>（分析）、<code>post</code>（落盘）。s4 豆包整课 30 条最终事件的实测 <b>P95 = 6.988 s</b>（P50 3.863 s，max 8.600 s），线是 30 s。注意：<b>分项 P95 不能相加得到总 P95</b>。ASR 分项这次只能给上界（P95 4.013 s），不是实测。</p>
+<p><b>Q21：成本多少？怎么算的？</b></p>
+<p>先划口径：按需求 3.2，<b>只算问答与互动意图分析的模型费用，不含 ASR</b>（ASR 按音频秒数另计，17 课合计 40,588 秒）。主通道已切到需求指定的豆包 <code>doubao-seed-2-0-lite-260428</code>，走 OpenAI 兼容网关，关闭 reasoning；单价按网关 <code>/pricing/api/rules</code>：输入 <b>0.48 元/百万 token</b>、输出 <b>2.88 元/百万 token</b>、缓存命中输入 <b>0.12 元/百万 token</b>。公式：<code>（非缓存输入 × 0.48 ＋ 缓存输入 × 0.12 ＋ 输出 × 2.88）÷ 1,000,000</code>；token 取响应 <code>usage</code>，不按字数估。</p>
+<p>实测（全新缓存冷启动，不是外推）：<b>17 课合计 1,296 次调用、995,492 输入 token、61,997 输出 token、0.656388 元，折 0.0291 元/30 分钟</b>。其中 017 单课 <b>105 次调用、82,140 输入 / 5,048 输出 token、0.053965 元，折 0.0478 元/30 分钟</b>；008 为 0.0473、012 为 0.0469。<b>17 课合计达标（&lt;0.04），但 017、008、012 三课单课超线</b>，不能只报平均数。</p>
+<p>成本结构：输入 token 占 94.1%、输出占 5.9%；费用上输入占 72.8%、输出占 27.2%。平均每次输入 768 token、输出 48 token。降本只能压调用次数（门控、锁存、只对空结论做二遍）和做缓存复用；压缩输入会伤召回。</p>
+<p>三条边界：① <b>这是模型费用，不是 ASR 账单</b>；② <b>007 有 1 次 <code>degraded</code></b>，失败后回退规则，该次未计 token 费用；③ <b>010、013 的低费用不是降本成果</b>，两节是英语主课，中文 Prompt 覆盖不足，门控把大量片段挡在模型外。逐课明细、复现命令和“两轮实验账 vs 最终配置冷启动”见 <code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code>。</p>
+<p><b>Q22：三类事件都能算指标吗？</b><br>还不能。未指定类有充分正例；站立类有 13 条「点名代理」样本；hand 类已有 13 条人工复核（<code>data/labels/hand16_frozen.csv</code>）：TP 8 / FP 5，<b>Precision 61.5%</b>，类型正确 8/9；但没有全量 hand 真值，<b>Recall 不可评估</b>。报告里只能报 Precision 与误报类型，不能编一个 Recall，也不能把 61.5% 当作整类达标。</p>
+<p><b>Q23：17 节都验证了吗？</b><br>分两层说。<b>跑完 ≠ 验证</b>：001–016 已全部 <code>completed</code>（0 失败、0 重连、v14 重放 <b>328 条事件</b>、尾部 0 ms），017 全课单独完成，但<b>只有 017 和 008 有人工事件级真值</b>；其余 15 节只能做结构核查（事件数、类型分布、失败与尾部），不能算召回。谁把 16 节说成「已验收」，那是过度表述。</p>
+<hr>
+<h4>11.4 质疑（答不好会被认为在包装）</h4>
+<p><b>Q24：你这套是不是过拟合 017 的前 20 分钟？</b><br><b>是，而且已经被盲测证实了。</b> 两条证据：① 001–003 的定向小样本（9 目标/10 非目标）上，v12 命中 6 条目标、把非目标误报从 8 条压到 3 条，说明规则不只对 017 的句子有效；② 但真正的盲测（008 的 600–1200 s，冻结后直接比）给出 <b>TP 0 / FP 8 / FN 3</b>。所以现在的结论不是「有风险」，而是：<b>意图分类这部分可以迁移，事件切分这部分不能</b>。下一步必须换开发样本重做切分规则，再用新课程验证。</p>
+<p><b>Q25：「点名=站立」是标注代理，模型真能识别起立吗？</b><br>不能，而且我没这么宣称。模型只看到文本，它做的是「这句话是否点名某个学生」；人工标注把「点名」当作「站立作答」的可观察代理（D-016），因为 017 全段没有「起立」话术。报告里必须分栏写「代理站立 13 条」，不能让读者以为模型识别了身体动作。</p>
+<p><b>Q26：010 一节 46 分钟零事件，怎么解释？</b><br>已能解释：010、013 均为英语授课，人工抽听分别发现 13 / 22 条作答邀请未被识别；这是中文门控与 Prompt 的整类失效，不是课程没有互动。因此跨课质量只能按 14 门中文课计算，010/013 不计入质量分母。</p>
+<p><b>Q27：中途换过代码、换过并发，结果还可比吗？</b><br>要分开说：<b>ASR 层（segments）一致</b>，所以片段可比；<b>事件层不一致</b>——001–004 是单路 + 08:35 代码，005–016 是双路 + 新提交。补充两点现状：① v14 已对 001–016 做过统一重放，产出 <b>328 条</b>事件；② 但重放口径和批处理产物（<b>267 条</b>）差 61 条，来自「实时跨片段合并」与「离线重放切分」的差异。所以报告口径是：<b>segments + manifest 为证据，events 要么用重放、要么用批处理，必须二选一并注明</b>，不能混着报。</p>
+<p><b>Q28：平台挂了、配额不够怎么办？</b><br>经历过一次：夜间 9 课全部 <code>HTTP 403</code>，排查后是测试环境网关整体拒绝（<code>Server: cagw</code>），不是我们的代码问题；切生产又回 <code>code 4001</code>（应用不归属该 appKey）。处理方式是<b>先用 15 秒探针确认恢复，再上批量</b>，绝不直接起 9 节课。配额未知时的策略是：先用 1 路跑通，再小步升到 2 路并验证，一旦出现限流特征立刻退回。</p>
+<p><b>Q29：如果重来一次，你会改什么？</b><br>三件：① <b>先切盲测集再调参</b>，而不是调完再想盲测；② <b>manifest 里记录代码 commit</b>，现在的批次结果追不到版本；③ <b>把「片段级/事件级」两个口径在第一天就写进模板</b>，避免中途出现「拿 91.7% 当验收」的误读。</p>
+<hr>
+<h4>11.5 关于工作方式的三问</h4>
+<p><b>Q30：多个窗口并行是为了实现什么？怎么真实去做的？达到什么效果？有什么感悟？</b></p>
+<p><b>为了什么</b>：不是为了「更快写代码」，是为了两件具体的事——① 有一个 10 小时的长跑批任务时，人和主线程不能干等；② 执行和审计必须分开，不能让同一个会话既当运动员又当裁判（今天的 <code>S4-延迟统计</code> 就只报了 68.44 s，没写这个数来自一次断连失败的运行）。</p>
+<p><b>怎么做的</b>：三个席位 + 一条硬规则。主开发线是<b>唯一代码写者</b>；跑批执行位<b>只跑命令、只写 <code>data/runs/</code></b>；只读审计位<b>不碰代码，只写 <code>docs/06-审计/parallel-*</code></b>。规则是「一个文件同一时刻只有一个 owner、用提交做同步点、每个席位必须有可验收产出」。</p>
+<p><b>达到了什么</b>：几件具体的事——① 抓出「离线重放 38 个正例、在线整课只出 2 个事件」的链路分叉；② 判定 68.44 s 的延迟是队列堆积（4.2→9.5→176→195→220 s），不是模型慢，修复后降到 5.02 s；③ 403 事故 40 分钟内定位到网关层而非代码；④ 只读审计出了 11 条标注疑点，其中 2 条直接影响数值；⑤ 批次从 19:15 提前到 15:09 收尾（改 2 路并发后）。</p>
+<p><b>感悟</b>：<b>写权限是独占资源，不是并行资源。</b> 加会话不会让一条串行依赖的链变快，只会让多人改同一份文件。真正被占满的应该是机器（跑批、压测），而瓶颈往往是人——今天最关键的 20 分钟，是你听那 8 条短事件和 12 条 hand 候选，那一步没有并行方案。</p>
+<p><b>Q31：并行的时候有没有为了执行任务而制造任务？怎么避免的？</b></p>
+<p><b>有，而且不止一次。</b> 具体三种：① 提出过「并发压测、成本表、实时性 A/B」这类在批次还没跑通时并不紧迫的建议；② 准备派「hand 候选预筛」给主线程，结果它 10 分钟前已经自己做完并提交了；③ 一度想为跑批单开一个会话，实际上它只需要两条消息（启动、次日核对），中间 4 小时那个会话什么也做不了。</p>
+<p><b>怎么避免</b>，现在用四个问题过滤：① 产出物是哪个文件、哪个数字？② 谁会消费它——没人消费就不做；③ 会不会和正在写的席位撞同一个文件？④ 不做会怎样——不痛就不做。再加一条顺序原则：<b>派活前先读 <code>git log</code> 和工作区</b>，避免重复劳动。</p>
+<p><b>效果</b>：砍掉了「另开窗口做成本表」「单开跑批会话」等三项，把时间让给了标注和盲测准备。判断标准其实只有一句：<b>这件事是在减少不确定性，还是在增加文档数量。</b></p>
+<p><b>Q32：这几个窗口分别负责什么，分别实现了什么？</b></p>
+<div class="tw"><table><thead><tr><th>席位</th><th>职责</th><th>实际产出</th></tr></thead><tbody><tr><td>课题开发（主）</td><td>唯一代码写者：算法、规则、评估、埋点</td><td>S1 骨架→v14 规则；190 项单测；延迟埋点根因修复；017 事件级 38.1%→100%（25 条口径）；017 全课/008 两轮标注冻结与评估；<code>demo.sh</code> 端到端示例</td></tr><tr><td>跑批执行</td><td>只跑命令、只报数字</td><td>16 课批处理（16/16 completed、0 失败；产物 267 条事件，v14 重放 328 条）；2 路并发切换；ticket 过期与中断续跑两项演练；403 事故的现场材料</td></tr><tr><td>并行开发（只读审计）</td><td>第三方复核，不写代码</td><td>标注一致性审查 11 条疑点；17 节验收核对口径 + <code>batch_audit.py</code>；姓名继承敏感性分析（翻转 3 条但匹配数不变）</td></tr><tr><td>我（外部核查位）</td><td>查资料、把关口径、独立验算</td><td>从 SDK 源码还原 ticket 鉴权；独立复算 91.7/86.8 命中；发现「批次跑的是旧代码」「两进程争用同一缓存」等风险</td></tr></tbody></table></div>
+<p>四个席位的共同点：<b>没有一个是「为了显得在干活」而存在的</b>，每个都能指到一份具体产物。反过来说，如果某个席位说不出「我最近交付了什么文件」，它就该被关掉。</p>
+<hr>
+<h4>如果只记三句</h4>
+<ol>
+<li><b>实时性过了（s4 豆包整课 P95 6.988 s，30 条最终事件，tail=0），质量只在 017 上过线</b>：017 全课 v14 为 P 96.9% / R 91.2%，豆包为 93.55% / 85.29%（34 窗口；0–1200 s 的 25 条上 v14 是 100%/100%），但 008 无偏盲审是 <b>TP 0 / FP 8 / FN 3</b>。所以「达标」这两个字只能写在 017 后面。</li>
+<li><b>工程是硬的</b>：16 节 0 失败、190 项单测、断线能续、尾段不丢、ticket 过期与中断续跑都演练过、demo 一条命令可复现。</li>
+<li><b>下一件事不是写代码</b>：把切分规则从「对 017 成立」推到「跨课成立」——另找开发样本改规则、再拿一门未标注课做盲测；010/013 已查清为英语授课课，中文门控与 Prompt 整类失效（人工抽听 13/22 条作答邀请未识别），本版不计入质量分母。这三件事没有一件能靠加人加时间解决。</li>
+</ol>
+</article>
+<article id="d-03-实验记录－S13-008无偏验证结果">
+<div class="doc-head"><span class="path">docs/03-实验记录/S13-008无偏验证结果.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>S13：008 无偏验证结果（2026-11-11）</h2>
+<blockquote><p>预注册文件为 <code>S12-008无偏验证预注册.md</code>（未纳入本材料包，可向项目方索取）。盲审区间固定为 <code>600.0–1200.0 s</code>，人工事件表在查看系统事件前冻结。<br>本文只报告结果，不在 008 上新增或调整规则。</p></blockquote>
+<h3>1. 冻结的人工事件</h3>
+<p>文件：<code>data/labels/008_blind_600-1200_events.csv</code></p>
+<div class="tw"><table><thead><tr><th>#</th><th>类型</th><th>开始</th><th>结束</th><th>判定依据</th></tr></thead><tbody><tr><td>1</td><td><code>invite_answer_unspecified</code></td><td>11:12.8</td><td>11:24.0</td><td>教师问“Dog 也有问题，问题在哪里”；学生原话未听清，依据教师反馈“有叉有点不要紧”判定有应答</td></tr><tr><td>2</td><td><code>invite_stand_answer</code></td><td>15:06.5</td><td>18:28.0</td><td>教师点名张远读题干并继续引导其推导方程式；18:27.9“3份氢氧化钠，很好，坐下吧”</td></tr><tr><td>3</td><td><code>invite_answer_unspecified</code></td><td>18:43.7</td><td>19:03.6</td><td>教师问“生成几种盐”，学生答“两种”；追问“分别是哪两种”，学生继续答氯化钠、氯化铵</td></tr></tbody></table></div>
+<p>合计 3 条：<code>invite_answer_unspecified</code> 2 条，<code>invite_stand_answer</code> 1 条，<code>invite_hand_raise</code> 0 条。</p>
+<h3>2. 评估口径</h3>
+<ul>
+<li>只比较开始时间落在 <code>600000–1200000 ms</code> 内的系统事件；结束时间截到 1200000 ms。</li>
+<li>事件级 IoU ≥ 0.5；按 <code>course_id + intent_type</code> 分组一对一匹配。</li>
+<li>多标签事件在每个类型组内各参与一次。</li>
+<li>系统事件取最终 <code>events.jsonl</code>，不含已撤回事件。</li>
+</ul>
+<h3>3. 结果</h3>
+<div class="tw"><table><thead><tr><th>系统版本</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td>v14（预注册主版本）</td><td>0</td><td>8</td><td>3</td><td>0.0%</td><td>0.0%</td></tr><tr><td>豆包当前配置（补充对照）</td><td>0</td><td>8</td><td>3</td><td>0.0%</td><td>0.0%</td></tr></tbody></table></div>
+<p>分类型：</p>
+<div class="tw"><table><thead><tr><th>类型</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td><code>invite_answer_unspecified</code></td><td>0</td><td>7</td><td>2</td><td>0.0%</td><td>0.0%</td></tr><tr><td><code>invite_stand_answer</code></td><td>0</td><td>1</td><td>1</td><td>0.0%</td><td>0.0%</td></tr><tr><td><code>invite_hand_raise</code></td><td>0</td><td>0</td><td>0</td><td>无正例，不可评估</td><td>无正例，不可评估</td></tr></tbody></table></div>
+<h3>4. 逐条误差</h3>
+<h4>事件 1：系统起点过早，区间不重叠到 IoU 0.5</h4>
+<ul>
+<li>人工：11:12.8–11:24.0，11.2 秒，<code>invite_answer_unspecified</code>。</li>
+<li>系统：<code>evt_dc739ad41a05e3c5</code>，9:49.5–11:23.7，约 94 秒，<code>invite_answer_unspecified</code>。</li>
+<li>该事件起点在 10:00 之前，按“开始时间落在盲审区间内”的口径不计入预测；即使计入，IoU 约 0.13，仍不能匹配。</li>
+<li>结果：人工事件 FN；系统事件不计 FP（边界规则），但说明系统把教师前面的讲解并入了这次提问。</li>
+</ul>
+<h4>事件 2：人工合并为一次引导作答，系统拆成 6 段</h4>
+<ul>
+<li>人工：15:06.5–18:28.0，约 201.5 秒，<code>invite_stand_answer</code>。</li>
+<li>系统事件：</li>
+<li class="sub">15:06.0–15:19.1，<code>invite_answer_unspecified</code></li>
+<li class="sub">15:19.1–15:43.2，<code>invite_stand_answer</code></li>
+<li class="sub">15:56.2–16:24.7，<code>invite_answer_unspecified</code></li>
+<li class="sub">16:26.6–17:14.1，<code>invite_answer_unspecified</code></li>
+<li class="sub">17:33.8–18:25.2，<code>invite_answer_unspecified</code></li>
+<li class="sub">18:27.9–18:49.8，<code>invite_answer_unspecified</code></li>
+<li>每个系统片段与人工长事件的 IoU 都远低于 0.5：最大的 17:33.8–18:25.2 也只有约 0.26。</li>
+<li>结果：人工站立事件 FN；系统 6 段中 1 段站立 + 5 段未指定，均成为 FP。</li>
+<li>根因不是“没识别出点名”或“没识别出提问”，而是 <b>FSM 把同一学生围绕同一道题的连续追问拆成了多个事件</b>；人工按“同一问题下的连续引导算一次互动”合并。</li>
+</ul>
+<h4>事件 3：系统跨在上一段总结和下一段讲解之间</h4>
+<ul>
+<li>人工：18:43.7–19:03.6，19.9 秒，<code>invite_answer_unspecified</code>。</li>
+<li>系统：</li>
+<li class="sub">18:27.9–18:49.8，<code>invite_answer_unspecified</code></li>
+<li class="sub">18:52.6–20:00.0，<code>invite_answer_unspecified</code>（原始终点 20:26.1，截到 20:00）</li>
+<li>两段与人工事件的 IoU 分别约 0.17 和 0.12，均不能匹配。</li>
+<li>结果：人工事件 FN，系统 2 段 FP。系统没有把“生成几种盐→两种→分别是哪两种”收成一个以学生回答结束为终点的区间。</li>
+</ul>
+<h3>5. 结论</h3>
+<ol>
+<li><b>008 盲审未通过。</b> v14 与豆包当前配置都是 TP 0 / FP 8 / FN 3，P 0% / R 0%。</li>
+<li><b>失败主因是事件粒度，不是意图分类。</b> 系统确实识别出了“提问/点名”，但把一次长引导作答拆成多段，又把上一段总结并进下一段提问；在 IoU ≥ 0.5 的事件级口径下全部不匹配。</li>
+<li><b>017 的 P 93.55% / R 85.29% 不能外推到 008。</b> 017 的标注和规则经过多轮对齐，008 是第一次在冻结后直接比较，暴露了跨课的事件切分差异。</li>
+<li><b>样本量小，但信号明确。</b> 3 条事件里 1 条 = 33 个百分点；即使考虑样本波动，0 TP 也足以说明当前切分规则不具备跨课稳健性。</li>
+<li><b>不在 008 上调规则。</b> 008 已转为测试集；若要修“同一学生连续追问合并”和“上一段总结不并入下一问”，必须另找开发样本设计规则，再选新的盲测课程验证。</li>
+</ol>
+<h3>6. 复现</h3>
+<pre class="code"><code>
+cd &quot;课题：基于实时语音的课堂互动意图区间识别&quot;
+
+python3 scripts/evaluate_events.py \
+  --labels data/labels/008_blind_600-1200_events.csv \
+  --events data/labels/008_blind_600-1200_v14_predictions.jsonl \
+  --out data/labels/008_blind_v14_eval.json
+</code></pre>
+<p>豆包对照：</p>
+<pre class="code"><code>
+python3 scripts/evaluate_events.py \
+  --labels data/labels/008_blind_600-1200_events.csv \
+  --events data/labels/008_blind_600-1200_doubao_predictions.jsonl \
+  --out data/labels/008_blind_doubao_eval.json
+</code></pre>
+</article>
+<article id="d-05-验收与交付－最终Prompt">
+<div class="doc-head"><span class="path">docs/05-验收与交付/最终Prompt.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>最终 Prompt 与后处理规则</h2>
+<p>本文记录代码中实际生效的 Prompt、模型输出契约和确定性后处理规则。规则引用 <code>DECISIONS.md</code> 的 D 编号；本文不新增口径。</p>
+<h3>1. 生效配置</h3>
+<div class="tw"><table><thead><tr><th>项</th><th>生效值</th><th>来源</th></tr></thead><tbody><tr><td>模型通道</td><td>OpenAI 兼容网关 <code>https://narrows-gateway.test.seewo.com/v1/chat/completions</code></td><td>D-024</td></tr><tr><td>模型</td><td><code>doubao-seed-2-0-lite-260428</code></td><td>D-024</td></tr><tr><td>reasoning</td><td><code>reasoning_effort=none</code></td><td>D-024</td></tr><tr><td>首判 Prompt</td><td><code>nlp-intent-v3</code>（<code>SYSTEM_PROMPT_V3</code>）</td><td>D-011、D-012</td></tr><tr><td>二遍召回 Prompt</td><td><code>REFINE_PROMPT</code>，缓存键前缀 <code>refine-v2:&lt;model&gt;</code></td><td>D-014、D-024</td></tr><tr><td>门控</td><td><code>v3</code>（任意疑问词 + 少于 4 个汉字的残句过滤）</td><td>D-011、D-012</td></tr><tr><td>上下文窗口</td><td>最近 20,000 ms</td><td>D-010</td></tr><tr><td>单次输出上限</td><td>300 token</td><td><code>DEFAULT_MAX_TOKENS</code></td></tr><tr><td>二遍召回开关</td><td>默认开启；<code>SEEWO_LLM_REFINE=0</code> 关闭</td><td>D-014</td></tr><tr><td>模型计费</td><td>输入 0.48、输出 2.88、缓存命中 0.12 元/百万 token</td><td>D-024</td></tr></tbody></table></div>
+<p>默认版本由 <code>DEFAULT_PROMPT_VERSION = "nlp-intent-v3"</code> 决定。环境变量 <code>SEEWO_LLM_PROMPT_VERSION</code> 未设置时使用 v3；只有显式设置 <code>SEEWO_LLM_PROMPT_VERSION=nlp-intent-v4</code> 才切到 v4。<code>classroom_intent/nlp.py</code> 中的 <code>SYSTEM_PROMPT = SYSTEM_PROMPT_V4</code> 只是模块级别名，实际选择走 <code>PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)</code>，未知版本回退 v3。</p>
+<h3>2. 系统 Prompt（实际生效：<code>nlp-intent-v3</code>）</h3>
+<pre class="code"><code>
+你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
+
+目标类型（intent_types 只能使用这些值）：
+- invite_hand_raise：明确邀请学生举手，如“会的同学请举手回答”
+- invite_stand_answer：明确要求学生起立作答，如“请起立回答”
+- invite_answer_unspecified：邀请学生作答/读/说，但没有指定举手或起立，如“谁来回答”“你来说”“谁会读这个词”“说说你的想法”
+
+判定规则：
+1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面紧接学生回答、教师继续讲解或教师自己补话而否定前面的邀请。
+2. “谁会读这个词”“先来读一读”“你来说”“谁来说说”属于 invite_answer_unspecified。
+3. “一起读”“跟我读”“预备走”属于全班朗读或教学指令，不算作答邀请。
+4. 点名后追问属于作答邀请，例如“王一翔，我问你，你的 4+2 算的是什么？”“严文俊，对还是不对？”“陈卓林，你 103×6 能口算出来吗？”，输出 invite_answer_unspecified。
+5. “对还是不对”“是不是”“有没有”“可不可以”“能口算出来吗”等核实性追问，如果教师在等待学生回应（点名、面向全班、停顿后继续追问），算 invite_answer_unspecified；如果明确是教师自问自答或仅用于讲解衔接，不算。
+6. “听清楚了吗”“明白了吗”只是教学确认，不是作答邀请；除非同一句同时点名或明确邀请学生回答。
+7. 复合指令可多标签，如“请起立并举手回答”同时输出起立和举手。
+8. 没有动作词时不得补猜举手或起立，只能输出 invite_answer_unspecified。
+9. 纯讲解、自问自答、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
+10. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
+
+输出格式：
+{&quot;intent_types&quot;: [&quot;invite_hand_raise&quot;], &quot;confidence&quot;: 0.92, &quot;reason&quot;: &quot;简短依据&quot;}
+没有目标意图时输出：
+{&quot;intent_types&quot;: [], &quot;confidence&quot;: 0.0, &quot;reason&quot;: &quot;讲解/纪律/非作答邀请&quot;}
+</code></pre>
+<h3>3. 二遍召回 Prompt（<code>REFINE_PROMPT</code>）</h3>
+<p>触发条件：门控命中、首判为空、片段为稳定终稿。每个窗口最多追加一次调用；二遍仍为空则维持空结论。</p>
+<pre class="code"><code>
+你是二遍判定器。输入仍是课堂 ASR 时间窗口，请判断最后一个片段（target）中教师是否发起并保留了面向学生的作答机会。ASR 会把教师和学生的话混在同一段里，不能只因为后文出现解释、答案、纪律或任务安排就否定前面的互动。
+
+判为 yes（任一即可）：
+1. 有点名、“你/大家/同学/谁来/请”等明确作答对象；
+2. 有需要学生补全的问题，如“什么/怎么/为什么/多少/哪/哪些/谁/对不对/有没有/可以吗”；
+3. 教师明确要求学生说、读、写、算、回答、判断。
+4. 教师问题后出现学生短答、齐答或复述，如“对/是的/有/没有/300/可以”等；即使只是很短一句，也算学生已回应；
+5. 长片段中至少有一次“教师提问 + 学生回应”，后文即使转入纪律、作业或下一题，仍判 yes。
+
+判为 no：
+- 教师提问后没有任何学生回应，紧接着由教师自己解释、演算或给出答案；
+- 整段只有齐读、齐说、复述定义、全班朗读；
+- 只有仪式性确认且没有作答对象或学生回应；
+- 整段只有纪律管理、设备/上厕所/问候/拿物品/调座位、任务布置。
+
+只输出 JSON，不要 Markdown：
+{&quot;intent_types&quot;: [&quot;invite_answer_unspecified&quot;], &quot;confidence&quot;: 0.8, &quot;reason&quot;: &quot;简短依据&quot;}
+或
+{&quot;intent_types&quot;: [], &quot;confidence&quot;: 0.0, &quot;reason&quot;: &quot;无学生回应/纯事务&quot;}
+</code></pre>
+<h3>4. 实际发送的消息模板</h3>
+<p>首判：</p>
+<pre class="code"><code>
+system: &lt;SYSTEM_PROMPT_V3 全文&gt;
+user:
+窗口片段按时间排序，i 是窗口内序号；请判断最后一个片段（target）的教师意图。
+{
+  &quot;window&quot;: [
+    {&quot;i&quot;: 0, &quot;start_ms&quot;: 0, &quot;end_ms&quot;: 4140, &quot;text&quot;: &quot;……&quot;}
+  ],
+  &quot;target&quot;: 0
+}
+</code></pre>
+<p>二遍召回：</p>
+<pre class="code"><code>
+system: &lt;REFINE_PROMPT 全文&gt;
+user:
+窗口片段按时间排序，i 是窗口内序号；target 是最后一个片段。
+[
+  {&quot;i&quot;: 0, &quot;start_ms&quot;: 0, &quot;end_ms&quot;: 4140, &quot;text&quot;: &quot;……&quot;}
+]
+</code></pre>
+<h3>5. 输出契约</h3>
+<h4>5.1 模型输出</h4>
+<p>首判与二遍召回使用同一 JSON 形状：</p>
+<pre class="code"><code>
+{&quot;intent_types&quot;: [&quot;invite_answer_unspecified&quot;], &quot;confidence&quot;: 0.92, &quot;reason&quot;: &quot;简短依据&quot;}
+</code></pre>
+<p>无目标意图：</p>
+<pre class="code"><code>
+{&quot;intent_types&quot;: [], &quot;confidence&quot;: 0.0, &quot;reason&quot;: &quot;讲解/纪律/非作答邀请&quot;}
+</code></pre>
+<p>允许的 <code>intent_types</code> 只有：</p>
+<ul>
+<li><code>invite_hand_raise</code></li>
+<li><code>invite_stand_answer</code></li>
+<li><code>invite_answer_unspecified</code></li>
+</ul>
+<p>解析器兼容以下情况：Markdown ``<code>json 围栏会被剥离；外层可包 </code>{"decision": {...}}<code>；</code>intent_types<code> 可写成 </code>intents<code>；字符串会转成单元素列表；未知类型丢弃并去重；</code>confidence<code> 截断到 0–1；</code>reason` 缺失时为空字符串。</p>
+<h4>5.2 事件输出（<code>events.jsonl</code>）</h4>
+<pre class="code"><code>
+{
+  &quot;event_id&quot;: &quot;evt_...&quot;,
+  &quot;course_id&quot;: &quot;0aa...&quot;,
+  &quot;intent_types&quot;: [&quot;invite_answer_unspecified&quot;],
+  &quot;intent_type&quot;: &quot;invite_answer_unspecified&quot;,
+  &quot;start_ms&quot;: 0,
+  &quot;end_ms&quot;: 32500,
+  &quot;status&quot;: &quot;closed_superseded&quot;,
+  &quot;evidence&quot;: [
+    {&quot;segment_id&quot;: &quot;...&quot;, &quot;start_ms&quot;: 0, &quot;end_ms&quot;: 4140, &quot;text&quot;: &quot;...&quot;}
+  ],
+  &quot;confidence&quot;: 1.0,
+  &quot;revision&quot;: 1,
+  &quot;model_version&quot;: &quot;nlp:doubao-seed-2-0-lite-260428&quot;,
+  &quot;prompt_version&quot;: &quot;nlp-intent-v3&quot;,
+  &quot;created_at&quot;: &quot;2026-11-11T08:52:29.914Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-11-11T08:52:29.914Z&quot;
+}
+</code></pre>
+<p><code>intent_type</code> 是 <code>intent_types[0]</code> 的向后兼容字段；新调用方应读 <code>intent_types</code> 多标签数组（D-004）。</p>
+<h3>6. 后处理规则</h3>
+<div class="tw"><table><thead><tr><th>#</th><th>规则</th><th>代码位置</th><th>决策</th></tr></thead><tbody><tr><td>1</td><td>规则先筛，非候选不调模型；窗口 20 秒；正向锁存；负结论至少间隔 4 秒重试；<code>sliceType=2</code> 终稿必调；结果按模型 + Prompt 版本 + 窗口文本写 SQLite 缓存；模型失败回退规则并记 <code>degraded</code></td><td><code>classroom_intent/nlp.py</code>、<code>classroom_intent/rules.py</code></td><td>D-010</td></tr><tr><td>2</td><td>门控 v3：任意疑问词即调用模型；少于 4 个汉字的残句过滤；默认 Prompt 为 v3</td><td><code>classroom_intent/rules.py</code>、<code>classroom_intent/nlp.py</code></td><td>D-011、D-012</td></tr><tr><td>3</td><td>30 字以内、整段为齐说或仪式性反问的片段排除；首判为空的稳定终稿做一次二遍召回</td><td><code>classroom_intent/rules.py</code>、<code>classroom_intent/nlp.py</code>、<code>classroom_intent/postfilter.py</code></td><td>D-014</td></tr><tr><td>4</td><td>点名或指定单个学生回答规范为 <code>invite_stand_answer</code>；面向全体为 <code>invite_answer_unspecified</code>；只有明确说“举手”才是 <code>invite_hand_raise</code>；同一被点名学生的连续追问沿用站立类型</td><td><code>classroom_intent/addressing.py</code>、<code>classroom_intent/postfilter.py</code></td><td>D-016</td></tr><tr><td>5</td><td>“请坐 / 坐下 / 回座位”在片段尾部时闭合事件（<code>closed_completed</code>），后面紧跟新问题则不闭合；多学生接力提示在 20 秒内并入同一事件；单独点名后 5 秒内的问题把起点前移到点名片段并改站立；群体指令后不再继承旧姓名；超过 30 秒的混合片段不作点名依据；“还可以怎么说”等强规则证据不被模型空结论覆盖</td><td><code>classroom_intent/fsm.py</code>、<code>classroom_intent/addressing.py</code>、<code>classroom_intent/closings.py</code></td><td>D-017</td></tr><tr><td>6</td><td>教师反馈（“啊对啊 / 对了 / 嗯”）、确认性追问（“理解了吗 / 明白了吗”）、课堂齐说（“我们一起来 / 预备起 / 跟我读”）在无明确邀请词时排除；长片段起点裁到片段内最后一个提问句（仅当位于 20%–80%）；“再说一遍”在同类型 20 秒接力窗口内并入；内容型核对问句在模型为空时补召回</td><td><code>classroom_intent/postfilter.py</code>、<code>classroom_intent/fsm.py</code></td><td>D-019</td></tr><tr><td>7</td><td>相邻同类型候选：新片段第一句带问号且句首 8 字内出现“多少/什么/怎么/为什么/哪/谁/几”时另起事件；句首承接语或“这个题/这道题/本题”仍并入；片段以“对了/对啊/啊对/是的/没错”等强确认语开场时上一事件收在片段起点；“不太确定，我们来看一下”判过渡</td><td><code>classroom_intent/boundaries.py</code>、<code>classroom_intent/fsm.py</code>、<code>classroom_intent/postfilter.py</code></td><td>D-020</td></tr><tr><td>8</td><td>完成度示意、求助邀请、纪律要求、同伴任务排除；齐读指令排除，但同片段含“谁来/你来/请你/举手/起立/站起来”时放行；“我请某某你来读/说/回答”升级为站立；同一片段两次以上“你来说/你说/请你来”不继承姓名；下课仪式在片段起点闭合；长片段取尾部连续问句串起点，问句串起点早于片段 20% 时退回最后一个问句</td><td><code>classroom_intent/postfilter.py</code>、<code>classroom_intent/addressing.py</code>、<code>classroom_intent/fsm.py</code>、<code>classroom_intent/boundaries.py</code></td><td>D-022</td></tr><tr><td>9</td><td>任务布置（“现在开始写/拿出单行本/翻开书/根据……写出……第一个”）排除；短确认句（无“你/谁/大家/同学/请”且 ≤26 字）排除；“接下来/现在 + 第 N 题”且无问号、无作答动作时判题目过渡；题目过渡在片段起点闭合上一事件</td><td><code>classroom_intent/postfilter.py</code>、<code>classroom_intent/fsm.py</code></td><td>D-023</td></tr><tr><td>10</td><td>模型切到豆包网关；关闭 reasoning；响应取 <code>choices[0].message.content</code>；token 取 <code>usage.prompt_tokens</code> / <code>completion_tokens</code>；缓存键带 <code>refine-v2:&lt;model&gt;</code>；保留 v3 Prompt</td><td><code>classroom_intent/nlp.py</code></td><td>D-024</td></tr><tr><td>11</td><td>候选→终稿双轨：<code>sliceType=1</code> 先开候选事件，<code>sliceType=2</code> 同 ID 修订；终稿不再命中则从最终事件流撤回，只在 <code>event_revisions.jsonl</code> 留 <code>retracted</code> 审计记录</td><td><code>classroom_intent/fsm.py</code>、<code>classroom_intent/store.py</code></td><td>D-009</td></tr><tr><td>12</td><td>事件支持多标签；区间为完整互动区间；同一事件不重复输出</td><td><code>classroom_intent/models.py</code>、<code>classroom_intent/fsm.py</code></td><td>D-004</td></tr><tr><td>13</td><td>017 标注以人工判定为准；设问句、仪式性提问不因模型高置信而改判</td><td><code>docs/04-标注与复核/标注口径-017-人工判定.md</code></td><td>D-013、D-015、D-018</td></tr><tr><td>14</td><td>008 只作测试集，禁止在 008 上新增或调整规则</td><td><a class="docref" href="#d-03-实验记录－S13-008无偏验证结果"><code>03-实验记录/S13-008无偏验证结果.md</code></a></td><td>D-025</td></tr></tbody></table></div>
+<h3>7. 默认版本与 v3/v4 差异</h3>
+<p>v4 与 v3 的差异全部在系统 Prompt 内：改写第 1、9 条，并新增第 10–12 条；输出格式不变。逐字 diff 如下：</p>
+<pre class="code"><code>
+-1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面紧接学生回答、教师继续讲解或教师自己补话而否定前面的邀请。
++1. 只要窗口内教师话语中有任何一句明确邀请学生作答，就输出对应类型；不要因为后面紧接学生回答、学生齐答、教师继续讲解或教师自己补话而否定前面的邀请。
+...
+-9. 纯讲解、自问自答、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
+-10. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
++9. 纯讲解、纪律管理、上厕所/设备/听不清/问候/拿物品/调座位，输出空。
++10. 自问自答不算：教师提问后自己给出答案、继续演算或直接解释，例如“等于多少？……等于 150”“对吧？好，我们把它算出来”，输出空；但后面如果是学生回答、学生齐答或点名后学生开口，前面的邀请仍然算。
++11. “对吧/是吗/可以吧/扎实一点吗”等句末附和、评价、寒暄，不单独算邀请；必须有明确问题内容（什么/怎么/为什么/多少/哪/谁）或作答对象。
++12. ASR 可能把教师和学生的话混在同一片段；不要仅因为片段里出现学生答案，就否定前面的教师提问。
++13. 只输出 JSON 对象，不要 Markdown 围栏，不要解释文字。
+</code></pre>
+<p>选择结果：<b>默认仍是 v3</b>。</p>
+<ul>
+<li>017 开发集 0–600 秒：v3 为 P 88.9% / R 88.9%，v4 为 P 84.2% / R 88.9%。</li>
+<li>017 留出集 600–1200 秒（当时标签未冻结）：v3 为 P 78.9% / R 71.4%，v4 为 P 88.9% / R 76.2%。</li>
+<li>017 门控 v3 的整课事件级重放：v4 为 P 78.1% / R 73.5%，低于 v3，未采用。</li>
+<li>结论与作废条件见 D-012；v4 仅通过 <code>SEEWO_LLM_PROMPT_VERSION=nlp-intent-v4</code> 显式启用。</li>
+</ul>
+<h3>8. 源文件</h3>
+<ul>
+<li><code>classroom_intent/nlp.py</code>：Prompt 常量、模型调用、解析、缓存、二遍召回。</li>
+<li><code>classroom_intent/rules.py</code>：门控与短残句过滤。</li>
+<li><code>classroom_intent/postfilter.py</code>：教师话语、任务说明、短确认、齐说与内容核对过滤。</li>
+<li><code>classroom_intent/addressing.py</code>：点名、群体指令与站立类型规范。</li>
+<li><code>classroom_intent/boundaries.py</code>：新问句、接力与事件起点。</li>
+<li><code>classroom_intent/fsm.py</code>：事件合并、闭合、撤回与状态机。</li>
+<li><code>DECISIONS.md</code>：D-004 至 D-025。</li>
+</ul>
+</article>
+<article id="d-05-验收与交付－汇总报告">
+<div class="doc-head"><span class="path">docs/05-验收与交付/汇总报告.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>汇总报告</h2>
+<p>本报告汇总首版到当前版本的变化、已有指标和未解决问题。所有数字来自现有实验记录与决策文件，不新增实验、不重跑 ASR、不调整规则。</p>
+<h3>1. 首版 vs 最终版</h3>
+<p>首版取 <code>docs/03-实验记录/S4-门控对比-017.md</code> 的版本 A（v1 门控 + prompt v2）；最终版取当前默认（v3 门控 + <code>nlp-intent-v3</code> + 二遍召回 + 豆包 lite）。</p>
+<div class="tw"><table><thead><tr><th>维度</th><th>首版（版本 A）</th><th>最终版</th></tr></thead><tbody><tr><td>策略</td><td>只有规则 <code>analyze_text()</code> 判为候选才调用模型</td><td>任意疑问词即进入模型；20 秒窗口；正向锁存；终稿必调；空结论二遍召回；SQLite 缓存</td></tr><tr><td>Prompt</td><td><code>nlp-intent-v2</code></td><td><code>nlp-intent-v3</code> + <code>REFINE_PROMPT</code>（<code>refine-v2</code>）</td></tr><tr><td>规则</td><td>规则前置过滤，后处理很少</td><td>短仪式/齐说过滤、点名站立映射、收尾词闭合、接力合并、长片段起点裁剪、新问句拆分、课堂事务与任务说明过滤</td></tr><tr><td>模型</td><td>平台 <code>OPENAI_GPT_35</code>，失败回退 <code>OPENAI_GPT_4</code></td><td>豆包 <code>doubao-seed-2-0-lite-260428</code>，<code>reasoning_effort=none</code></td></tr><tr><td>017 事件数</td><td>2 条预测</td><td>v14 32 条预测（31 TP + 1 FP）；豆包 31 条预测（29 TP + 2 FP）；人工 32 条事件 / 34 个标签窗口</td></tr><tr><td>017 调用</td><td>4 次</td><td>105 次（最终配置冷启动）</td></tr><tr><td>017 模型耗时</td><td>8.0 秒</td><td>单次 1–4 秒；017 冷启动总费用 0.05396544 元</td></tr><tr><td>017 指标</td><td>首版未冻结人工真值，未计算 P/R</td><td>按 34 个标注窗口：v14 P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）；豆包 P 93.55% / R 85.29%（TP 29 / FP 2 / FN 5）。按 32 个唯一事件、只取主标签：v14 为 31 / 1 / 1、96.9% / 96.9%，仅作补充口径</td></tr></tbody></table></div>
+<p>说明：首版的 2 条事件不能与最终版的 32 条预测直接比较为“识别质量提升”，因为首版没有同口径人工真值；可比较的是调用量和事件覆盖范围的变化。</p>
+<h3>2. 各项改动效果（D-019～D-024）</h3>
+<div class="tw"><table><thead><tr><th>决策</th><th>改动前</th><th>改动后</th><th>口径/说明</th></tr></thead><tbody><tr><td>D-019 教师话语过滤与长片段起点/接力边界</td><td>P 69.0% / R 80.0%（TP 20 / FP 9 / FN 5）</td><td>P 85.2% / R 92.0%（TP 23 / FP 4 / FN 2）</td><td>017 课程 0–1200s，同一批 152 个稳定片段、同一 25 条真值</td></tr><tr><td>D-020 相邻问题拆分与强确认语收尾</td><td>P 85.2% / R 92.0%（TP 23 / FP 4 / FN 2）</td><td>P 92.6% / R 100.0%（TP 25 / FP 2 / FN 0）</td><td>017 课程 0–1200s，同一批片段与真值</td></tr><tr><td>D-021 延迟分项以实际发包时间为 ASR 起点</td><td>28 条事件中 24 条 ASR 分项被截断为 0</td><td>新增 <code>asr_latency_from_send_ms</code>、<code>total_latency_from_send_ms</code> 等字段；P/R 不变</td><td>计时口径修正；正式 1 倍速分项数值尚未用新代码重测</td></tr><tr><td>D-022 课堂事务排除、点名应答升级与问句串起点</td><td>001–003 定向样本：目标命中 3 条、类型正确 3 条、非目标被覆盖 8 条</td><td>目标命中 6 条、类型正确 5 条、非目标被覆盖 3 条</td><td>001–003 定向样本（9 目标 / 10 非目标）；017 0–1200s 保持 P 92.6% / R 100.0%，无回归</td></tr><tr><td>D-023 任务说明/确认语过滤与任务过渡边界</td><td>017 全课 P 83.8% / R 91.2%（TP 31 / FP 6 / FN 3）；1200–1800s P 50.0% / R 50.0%</td><td>017 全课 P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）；1200–1800s P 75.0% / R 50.0%；0–1200s 100.0% / 100.0%</td><td>v12 → v14；34 个标注窗口口径。32 唯一事件主标签口径见下方说明</td></tr><tr><td>D-024 问答模型切到豆包网关并计费</td><td>v14：P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）</td><td>豆包：P 93.55% / R 85.29%（TP 29 / FP 2 / FN 5）</td><td>017 全课，34 个标注窗口；费用 017 冷启动 0.05396544 元，16 课合计 0.60242208 元</td></tr></tbody></table></div>
+<h3>3. 指标现状</h3>
+<div class="tw"><table><thead><tr><th>集合/区间</th><th>Precision</th><th>Recall</th><th>事实</th></tr></thead><tbody><tr><td>017 前 20 分钟（0–1200s，v14）</td><td>100.0%</td><td>100.0%</td><td>TP 25 / FP 0 / FN 0（v12 为 92.6% / 100.0%，TP 25 / FP 2）</td></tr><tr><td>017 全课（v14）</td><td>96.9%</td><td>91.2%</td><td>TP 31 / FP 1 / FN 3；34 个标注窗口口径</td></tr><tr><td>017 全课（豆包重放）</td><td>93.55%</td><td>85.29%</td><td>TP 29 / FP 2 / FN 5；与 v14 不是同一模型口径</td></tr><tr><td>008 无偏盲审（600–1200s）</td><td>0%</td><td>0%</td><td>人工冻结 3 条：2 条未指定、1 条站立；系统 TP 0 / FP 8 / FN 3</td></tr></tbody></table></div>
+<p><b>适用边界</b>：识别质量仅对 14 门中文授课课程成立；004/010/013 为英语课，整类未覆盖。</p>
+<p><b>017 全课口径</b>：统一使用 <code>scripts/evaluate_events.py</code> 的 34 个“课程 + 意图”标注窗口，多标签事件在每个类型组各参与一次。<code>data/labels/017_doubao_labels_all.jsonl</code> 共 32 个唯一事件，其中 2 个双标签事件展开为 34 个窗口；按“每个唯一事件只取主标签”会得到 v14 的 31 / 1 / 1、96.9% / 96.9%，该结果只作补充，不能与豆包行或 008 混算。</p>
+<h4>三类分开（spec 3.1）</h4>
+<p>数据源：017 全课 v14 冻结事件级评估（<code>data/labels/017_doubao_labels_all.jsonl</code>，34 个“课程 + 意图”窗口，IoU ≥ 0.5）；hand 行来自 <code>data/labels/hand16_frozen.csv</code> 的 13 条人工复核。两类分母不同，不能相加。</p>
+<div class="tw"><table><thead><tr><th>类型</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>正例/口径</th></tr></thead><tbody><tr><td><code>invite_answer_unspecified</code></td><td>18</td><td>0</td><td>1</td><td>100.0%</td><td>94.7%</td><td>19 个标注窗口</td></tr><tr><td><code>invite_stand_answer</code></td><td>13</td><td>1</td><td>2</td><td>92.9%</td><td>86.7%</td><td>15 个标注窗口；均为 D-016 点名代理正例</td></tr><tr><td><code>invite_hand_raise</code></td><td>8</td><td>5</td><td>—</td><td>61.5%</td><td>不可评估</td><td>13 条复核；人工判 1 共 9 条，无全量真值</td></tr></tbody></table></div>
+<p><b>具体错例</b></p>
+<ul>
+<li><code>invite_answer_unspecified</code> FN：22:39.0–22:50.4，原话“这个相不相等相等相等相等吗？……”。该提问位于 22:21.2–23:21.7 的 60.5 秒长混合片段内，模型整段判 <code>none</code>，未生成事件。</li>
+<li><code>invite_stand_answer</code> FN：20:06.6–21:27.2，原话“……为什么会付雨辰，你说。”。系统只输出 <code>invite_answer_unspecified</code>，未追加 <code>invite_stand_answer</code>，漏掉“集体回答后点名单个学生”的站立标签。</li>
+<li><code>invite_stand_answer</code> FP：29:36.5–29:49.4，原话“还个人前面，你觉得这这结果吗？但是你非不。”。ASR 噪声短句被误判为作答邀请，实际没有明确点名或起立要求。</li>
+<li><code>invite_hand_raise</code> FP：15:03.6–15:33.9，原话“好了，这两个方法你们赞成，这两个方法都比较简单的，请举手。”。“请举手”用于表态赞成，不是举手作答，系统只按关键词命中。</li>
+</ul>
+<p>008 的失败主因是切分粒度，不是意图分类：人工标为 1 条 201.5 秒的事件，系统拆成 6 段。008 自 D-025 起只作测试集，不能用于调规则；017 的指标也不能外推为跨课结论。</p>
+<h4>实时性</h4>
+<p>首结果延迟 P50 3,863ms / P95 6,988ms / max 8,600ms，低于 30 秒验收线。</p>
+<div class="tw"><table><thead><tr><th>总体首结果 P95</th><th>分析排队 P95</th><th>模型/分析 P95</th><th>落盘/发出 P95</th><th>ASR 上界 P95</th></tr></thead><tbody><tr><td>6,988ms</td><td>3,790ms</td><td>4,089ms</td><td>15ms</td><td>4,013ms</td></tr></tbody></table></div>
+<p>边界：ASR 是上界不是实测（30/30 &gt; 0，最小 400ms）；分项 P95 不可相加。证据与复算过程见 <code>docs/03-实验记录/S4-延迟统计.md:157-175</code>。</p>
+<h4>分类型指标（hand）</h4>
+<p>13 条人工复核（<code>data/labels/hand16_frozen.csv</code>）：TP 8、FP 5、Precision 61.5%（8/13）；判 1 共 9 条，其中类型正确 8 条（8/9）。Recall 不可评估（无全量 hand 真值），不以 0%/100% 代替。</p>
+<p>口径：TP = <code>verdict=1</code> 且 <code>human_types</code> 含 <code>invite_hand_raise</code>；FP = <code>verdict=0</code> 或 <code>verdict=1</code> 但 <code>human_types</code> 不含 hand。第 9 行判 1 但类型为站立，计 FP。第 7、11 行 <code>human_end_raw</code> 为 <code>39:s</code>/<code>38:s</code>，按规则留空并在 note 标 <code>parse_error</code>。</p>
+<p>典型误报：007「同意的举手」、014「举手表示赞成」。</p>
+<p>hand 类 Precision 61.5%，建议作为下一阶段专项，本版不作为达标项。</p>
+<h3>4. 未解决问题</h3>
+<ul>
+<li><b>008 切分粒度</b>：同一学生围绕同一道题的连续追问被系统拆成多条；人工 1 条 201.5s 被拆成 6 段。当前没有干净的开发样本设计修复，也不能在 008 上调规则。</li>
+<li><b>英语授课课程系统性漏检（010 13 条 / 013 22 条）</b>：中文门控与 Prompt 对英语课整类失效；下一阶段需英文门控与英文 Prompt，不在本版范围。</li>
+<li><b>hand 类已有 13 条人工真值</b>：<code>data/labels/hand16_frozen.csv</code>，TP 8 / FP 5 / P 61.5%；样本量仍小，作为下一阶段专项推进。</li>
+<li><b>stand 类缺独立冻结正例</b>：017 的 15 个 stand 窗口全部是 D-016 代理正例——“点名/指定单个学生”后默认映射为站立，没有逐条冻结“教师明确要求起立作答”的独立正例。本版无法补齐：017 已参与规则设计、008 已作为测试集消耗，补标样本不能再当作独立冻结正例；按 spec 3.2 必须先冻结再评估，不能事后追加到已用样本。下一阶段从尚未建立 stand 人工冻结的课程中选 2 门（优先 004、012），逐条听音只标“明确要求起立作答”，每门目标至少 5 条、合计至少 10 条；先冻结 <code>data/labels/stand_events_frozen.csv</code> 再评估，不足 10 条按实际数量报告。</li>
+<li><b>ASR 片段切分不稳定</b>：同一课程在不同时段重跑，平均片段长度在 11.6–44.6 秒之间波动（017 四次测量：152 / 104 / 2 / 45 段），导致事件数在 30–13 之间变化，而 tail=0、0 错误，属静默质量波动。实时性与其他质量指标的可复现性受此影响，需在报告中注明测点时间。</li>
+<li><b>断连后整课重放</b>：三级重连仍以整课重跑为兜底；断连发生在课程后段时，会重复处理已完成的音频，尚未做到片段级续跑。</li>
+<li><b>007 的 degraded=1 原因未落盘，属不可追溯的已知降级</b>。</li>
+</ul>
+<h3>5. 后续建议与合规声明</h3>
+<p>后续工作按优先级分四步：</p>
+<ol>
+<li><b>补齐英文课</b>：004、010、013 三门为英语授课——010 / 013 经人工抽听，各有 13 / 22 条作答邀请未被识别；004 经英文占比核实（中位 0.51）。004 的事件密度为 0.11，除 010（0.00）、013（0.02）外最低。这三门暂不纳入中文质量分母，下一阶段补英文门控与 Prompt。</li>
+<li><b>事件切分</b>：为“同一学生同一道题的连续追问”另找开发样本，设计切分粒度规则；008 只用于最终盲测，不参与调参。</li>
+<li><b>标注扩样</b>：增加 hand 类人工标注课程，单独统计 hand 的 P/R，避免总体指标掩盖小类问题。</li>
+<li><b>工程兜底</b>：在断连路径补片段级检查点续跑；整课重放保留为最后兜底，并记录重复处理范围。</li>
+</ol>
+<p><b>口径声明</b>：三类口径分开报告——017 开发/留出、008 无偏、豆包模型；单课指标不外推为跨课结论。</p>
+<p><b>数据合规</b>：课堂音频仅用于本课题测试，不用于其他用途；模型调用凭据只保存在本机环境变量，未写入代码、日志或报告。</p>
+</article>
+<article id="d-05-验收与交付－演示脚本">
+<div class="doc-head"><span class="path">docs/05-验收与交付/演示脚本.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>演示脚本：001 前 180 秒</h2>
+<p>演示以 live 为主路径，replay 为兜底。live 使用真实 ASR；replay 使用 <code>batch_v14/001</code> 已存稳定片段与逐片段判定，不调用 ASR 或模型。</p>
+<h3>1. 结论</h3>
+<ul>
+<li><b>live 新跑</b>：5 条事件，命令为 <code>./scripts/demo.sh</code>，真实 ASR、1 倍速、只发送前 180 秒。</li>
+<li><b>replay 兜底</b>：5 条事件；前 4 条与 <code>batch_v14/001</code> 一致，第 5 条终点按 180 秒截到 <code>179.9s</code>。</li>
+<li><b>live 与 replay 数量一致，但第 3–5 条区间不同</b>。差异来自 live 与全课重放的 ASR 分段、逐片段模型判定不同，不是 P2 的点名合并规则。</li>
+<li>ASR 分段存在波动：本轮 live 返回 10 个自然稳定片段，得到 5 条事件；另外两次 fresh live 返回 5 个长片段（首段 <code>0–60.22s</code>，片段间无 5 秒空隙），只能形成 1 条事件。遇到后者时使用 replay 兜底，并在报告中注明“回放演示”。</li>
+</ul>
+<p>live 实际事件（<code>data/demo/demo_001_3min/live/events_print.txt</code> 的 <code>event_count=5</code>）：</p>
+<div class="tw"><table><thead><tr><th>#</th><th>区间</th><th>类型</th><th>结束状态</th></tr></thead><tbody><tr><td>1</td><td>0–32.5s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_superseded</code></td></tr><tr><td>2</td><td>33.74–41.28s</td><td><code>invite_stand_answer</code></td><td><code>closed_superseded</code></td></tr><tr><td>3</td><td>67.576–89.6s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_superseded</code></td></tr><tr><td>4</td><td>89.6–166.36s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_superseded</code></td></tr><tr><td>5</td><td>166.36–180s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_course_end</code></td></tr></tbody></table></div>
+<p>lookup 反查第一条事件中点：<code>lookup_at_ms=16250</code>，命中第 1 条 <code>0–32.5s</code>。</p>
+<h3>2. 附：演示路径对应的两处修复（不影响复现，可跳过）</h3>
+<p>P2 处理实时路径的两个问题，没有新增规则参数。</p>
+<h4>2.1 点名片段合并前检查间隔</h4>
+<p><code>classroom_intent/fsm.py</code> 的 <code>_apply_addressee_policy()</code> 调用处新增间隔判断：</p>
+<pre class="code"><code>
+if (
+    segment.start_ms - active.last_evidence_end_ms
+    &lt;= self.config.merge_gap_ms
+):
+    return self._apply_addressee_policy(active, segment)
+self.close_active(
+    &quot;superseded&quot;,
+    self._superseded_end_ms(active, segment.start_ms),
+)
+active = None
+self._pending_addressee = segment
+</code></pre>
+<p>阈值复用 <code>RunConfig.merge_gap_ms</code>（默认 5000ms）。间隔超限时先闭合当前事件，把点名片段留作 pending，再由后续候选片段另起事件。</p>
+<h4>2.2 终稿修订允许拆回独立事件</h4>
+<p>实时路径先用候选片段（<code>sliceType=1</code>）建事件。候选文本不完整时，模型可能把新问题误判成上一问的追问并并入；终稿到达后如果意图与旧证据完全不相交，原实现无法撤销这次合并，导致一条事件吞掉后续多个问答。</p>
+<p>修复后，<code>revise_segment()</code> 在终稿满足以下条件时，先把该片段从旧事件摘出，闭合旧事件，再按正常边界逻辑另起事件：</p>
+<ul>
+<li>片段已稳定（<code>stable=True</code>）；</li>
+<li>终稿意图与旧事件中其他证据的意图完全不相交；</li>
+<li>终稿内部的提问起点晚于旧证据终点。</li>
+</ul>
+<p>同时，修订时事件起点改为按最早证据重新计算 <code>event_start_ms(first_evidence)</code>，不再直接用证据原始起点，避免把已经定位到片段内部提问的事件起点重置回讲解开头。</p>
+<h4>2.3 单测</h4>
+<p>新增 3 条单测：</p>
+<ul>
+<li><code>test_name_only_after_large_gap_closes_previous_and_starts_new</code>：6.24s 间隔，点名片段另起事件；</li>
+<li><code>test_name_only_within_merge_gap_still_merges</code>：2.2s 间隔，点名片段仍并入；</li>
+<li><code>test_stable_revision_detaches_new_question_and_keeps_start</code>：候选误并入后，终稿拆回独立事件，并保持 <code>67.576s</code> 起点。</li>
+</ul>
+<p>全套单测：<b>190 项通过</b>。</p>
+<h3>3. live 主路径</h3>
+<p>命令：</p>
+<pre class="code"><code>
+./scripts/demo.sh
+</code></pre>
+<p>本次真实 ASR 运行摘要（<code>data/demo/demo_001_3min/live/run.log</code> 中的 <code>run_summary</code> 行原文）：</p>
+<pre class="code"><code>
+{&quot;type&quot;: &quot;run_summary&quot;, &quot;course_id&quot;: &quot;0aa4115fc0c7487080afd5a47c979363&quot;, &quot;status&quot;: &quot;completed&quot;, &quot;processed_new_segments&quot;: 10, &quot;revised_segments&quot;: 68, &quot;event_count&quot;: 5, &quot;run_limit_ms&quot;: 180000, &quot;first_partial_audio_ms&quot;: 1740, &quot;first_stable_audio_ms&quot;: 27500, &quot;partial_count&quot;: 68, &quot;stable_count&quot;: 10, &quot;first_event_evidence_end_ms&quot;: 4140, &quot;first_result_latency_ms&quot;: 1038, &quot;analyzer&quot;: &quot;nlp&quot;, &quot;nlp_calls&quot;: 2, &quot;nlp_cache_hits&quot;: 47, &quot;manifest_path&quot;: &quot;data/demo/demo_001_3min/live/0aa4115fc0c7487080afd5a47c979363/manifest.json&quot;, &quot;elapsed_ms&quot;: 180824, &quot;error&quot;: &quot;&quot;}
+</code></pre>
+<p>本次 live 的 NLP 统计为 2 次模型调用、47 次缓存命中；缓存只复用相同窗口的判定，不改变 ASR 输入。ASR 连接 1 次，尾部未处理 0ms。</p>
+<h3>4. 与 batch_v14/001 同段对比</h3>
+<p><code>batch_v14/001</code> 前 180 秒的 5 条事件为：</p>
+<pre class="code"><code>
+0–32.5s
+33.74–41.28s
+67.576–83.78s
+131.56–147.68s
+166.36–245.38s
+</code></pre>
+<p>对比：</p>
+<div class="tw"><table><thead><tr><th>#</th><th>live 0–180s</th><th>replay 0–180s</th><th>batch_v14 同段</th><th>差异原因</th></tr></thead><tbody><tr><td>1</td><td>0–32.5s</td><td>0–32.5s</td><td>0–32.5s</td><td>一致</td></tr><tr><td>2</td><td>33.74–41.28s</td><td>33.74–41.28s</td><td>33.74–41.28s</td><td>一致；P2 点名间隔修复生效</td></tr><tr><td>3</td><td>67.576–89.6s</td><td>67.576–83.78s</td><td>67.576–83.78s</td><td>live 的片段 5（79.46–89.2s，“以生年糕……来，许新元”）被模型判为 <code>candidate</code> 并入；batch 同段判为 <code>none</code>，在 83.78s 闭合</td></tr><tr><td>4</td><td>89.6–166.36s</td><td>131.56–147.68s</td><td>131.56–147.68s</td><td>live 的片段 6（89.6–131.56s）被判为 <code>candidate</code>，随后片段 7–9 连续并入；batch 的片段 6 判为 <code>none</code>，只保留片段 7 的事件</td></tr><tr><td>5</td><td>166.36–180s</td><td>166.36–179.9s</td><td>166.36–245.38s</td><td>演示只输入 180 秒，live/replay 在 180 秒截断；batch 是整课事件，继续到 245.38s</td></tr></tbody></table></div>
+<p>结论：live 与 replay 都是 5 条，前两条逐毫秒一致；第 3–5 条的差异来自 ASR 分段与逐片段模型判定，不是 P2 规则。与全课重放<b>不一致</b>的部分已在表中逐条标注。</p>
+<h3>5. 兜底适用条件</h3>
+<p>以下情况使用 <code>./scripts/demo.sh replay</code>，并在报告中注明“回放演示”：</p>
+<ol>
+<li>live 运行返回的事件数 &lt;3，且 ASR 稳定片段是长片段、片段之间没有 ≥5 秒空隙，无法形成独立事件；</li>
+<li>ASR 凭据、网络或平台接口不可用，但需要复现同一段结果；</li>
+<li>需要与 <code>batch_v14/001</code> 做确定性对比，排除 ASR 分段与模型判定的非确定性。</li>
+</ol>
+<p>兜底回放不重跑 ASR、不调用模型，不能替代 live 实时性验收；它只验证事件切分与后处理逻辑。live 是主路径，replay 只在上述条件下使用。</p>
+<h3>6. 归档</h3>
+<ul>
+<li><code>data/demo/demo_001_3min/live/</code>：本次 fresh live 真实 ASR 证据，5 条事件。</li>
+<li><code>data/demo/demo_001_3min/replay/</code>：兜底回放，5 条事件。</li>
+<li><code>data/demo/demo_001_3min/live_capture_replay/</code>：首次 live 采集的真实 ASR 片段 + 修复后 FSM 重放，5 条事件。</li>
+<li><code>data/demo/demo_001_3min/live_before_stable_split/</code>：只修点名间隔、未修终稿拆分时的 live 采集，2 条事件；仅作对照。</li>
+<li><code>data/demo/demo_001_3min/live_asr/</code>：ASR 返回 5 个长片段时的 live 采集，1 条事件；仅作对照。</li>
+</ul>
+</article>
+<article id="d-05-验收与交付－逐课分析结果-16课">
+<div class="doc-head"><span class="path">docs/05-验收与交付/逐课分析结果-16课.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>逐课分析结果（16 课）</h2>
+<p>事件来自 v14 重放。本表只汇总现有结果，不重跑 ASR、不调整规则、不调用模型。</p>
+<h3>数据口径</h3>
+<ul>
+<li>事件数与三类分布：<code>data/replay/batch_v14/&lt;seq&gt;/summary.json</code> 的 <code>fsm_event_count</code> 与 <code>fsm_events[].intent_types</code>；已用同目录 <code>fsm/&lt;course_id&gt;/events.jsonl</code> 逐行核对，行数与 <code>fsm_event_count</code> 一致。</li>
+<li>调用次数、输入/输出 token、费用：<code>data/replay/doubao_lite_20261111/&lt;seq&gt;/summary.json</code> 的 <code>nlp_stats</code>；费用按 D-024 的 0.48 / 2.88 / 0.12 元每百万 token 计算。</li>
+<li>音频时长与尾部未处理：<code>data/runs/s3_day_001_016_1x_20261111/&lt;course_id&gt;/manifest.json</code> 的 <code>audio_duration_ms</code>、<code>tail_unprocessed_ms</code>。<code>batch_v14</code> 与 <code>doubao_lite</code> 的 summary 不含尾部字段，因此尾部列取同课程 1 倍速原始运行的 manifest；本表没有为此重跑音频。</li>
+<li>事件统计与费用统计不是同一次运行：事件列来自 v14 重放，调用/token/费用列来自豆包 lite 重放。两列不可相加成同一条链路的端到端指标。</li>
+<li>三类分布按事件标签计数；6 条事件为多标签，因此三类之和（334）比事件总数（328）多 6。</li>
+<li>007 的豆包 summary 记录 <code>degraded=1</code>，即有一次模型失败回退；其调用数与费用仍按已记录值汇总。</li>
+</ul>
+<h3>14 门已定性课程</h3>
+<div class="tw"><table><thead><tr><th>课程</th><th>时长(min)</th><th>事件数</th><th>未指定</th><th>举手</th><th>起立</th><th>NLP调用</th><th>输入token</th><th>输出token</th><th>费用(元)</th><th>尾部(ms)</th></tr></thead><tbody><tr><td>001</td><td>36.2</td><td>24</td><td>20</td><td>1</td><td>4</td><td>77</td><td>61,316</td><td>3,943</td><td>0.040788</td><td>0</td></tr><tr><td>002</td><td>37.4</td><td>19</td><td>19</td><td>0</td><td>0</td><td>84</td><td>63,663</td><td>3,982</td><td>0.042026</td><td>0</td></tr><tr><td>003</td><td>38.9</td><td>24</td><td>15</td><td>1</td><td>9</td><td>79</td><td>60,082</td><td>3,677</td><td>0.039429</td><td>0</td></tr><tr><td>004</td><td>35.7</td><td>4</td><td>4</td><td>0</td><td>0</td><td>45</td><td>32,132</td><td>2,032</td><td>0.021276</td><td>0</td></tr><tr><td>005</td><td>34.5</td><td>27</td><td>23</td><td>1</td><td>3</td><td>86</td><td>65,471</td><td>4,211</td><td>0.043554</td><td>0</td></tr><tr><td>006</td><td>40.2</td><td>41</td><td>30</td><td>4</td><td>10</td><td>89</td><td>71,344</td><td>4,605</td><td>0.047508</td><td>0</td></tr><tr><td>007</td><td>41.7</td><td>25</td><td>21</td><td>4</td><td>1</td><td>84</td><td>61,599</td><td>4,047</td><td>0.041223</td><td>0</td></tr><tr><td>008</td><td>42.8</td><td>30</td><td>28</td><td>0</td><td>2</td><td>134</td><td>103,229</td><td>6,237</td><td>0.067512</td><td>0</td></tr><tr><td>009</td><td>35.5</td><td>12</td><td>11</td><td>0</td><td>1</td><td>49</td><td>35,310</td><td>2,244</td><td>0.023412</td><td>0</td></tr><tr><td>011</td><td>45.8</td><td>15</td><td>13</td><td>0</td><td>2</td><td>70</td><td>53,698</td><td>3,413</td><td>0.035604</td><td>0</td></tr><tr><td>012</td><td>40.6</td><td>37</td><td>31</td><td>0</td><td>6</td><td>122</td><td>96,780</td><td>5,923</td><td>0.063513</td><td>0</td></tr><tr><td>014</td><td>35.0</td><td>13</td><td>11</td><td>1</td><td>1</td><td>66</td><td>48,767</td><td>2,890</td><td>0.031731</td><td>0</td></tr><tr><td>015</td><td>46.0</td><td>28</td><td>26</td><td>0</td><td>2</td><td>99</td><td>80,803</td><td>4,730</td><td>0.052408</td><td>0</td></tr><tr><td>016</td><td>41.0</td><td>28</td><td>25</td><td>1</td><td>2</td><td>89</td><td>67,219</td><td>4,281</td><td>0.044594</td><td>0</td></tr></tbody></table></div>
+<h3>010、013：英语授课，系统性漏检</h3>
+<p>16 课中 010、013 为英语授课，事件数不代表识别能力。</p>
+<p>人工抽听分别发现 13 / 22 条未被识别的作答邀请，结论是中文门控与 Prompt 对英语课整类失效，不是课程本身没有互动。事件列仍按本表统一口径取 v14。</p>
+<div class="tw"><table><thead><tr><th>课程</th><th>时长(min)</th><th>事件数</th><th>未指定</th><th>举手</th><th>起立</th><th>NLP调用</th><th>输入token</th><th>输出token</th><th>费用(元)</th><th>尾部(ms)</th></tr></thead><tbody><tr><td>010</td><td>46.2</td><td>0（英语授课；人工抽听 13 条作答邀请未识别，系统性漏检）</td><td>0</td><td>0</td><td>0</td><td>14</td><td>9,281</td><td>564</td><td>0.006079</td><td>0</td></tr><tr><td>013</td><td>45.1</td><td>1（英语授课；人工抽听 22 条，同上）</td><td>1</td><td>0</td><td>0</td><td>4</td><td>2,658</td><td>170</td><td>0.001765</td><td>0</td></tr></tbody></table></div>
+<h3>16 课合计</h3>
+<div class="tw"><table><thead><tr><th>课程数</th><th>总时长(min)</th><th>事件数</th><th>未指定</th><th>举手</th><th>起立</th><th>NLP调用</th><th>输入token</th><th>输出token</th><th>费用(元)</th><th>尾部(ms)</th></tr></thead><tbody><tr><td>16</td><td>642.6</td><td>328</td><td>278</td><td>13</td><td>43</td><td>1191</td><td>913,352</td><td>56,949</td><td>0.602422</td><td>0</td></tr></tbody></table></div>
+<ul>
+<li>16 课事件合计：<b>328 条</b>（事件来自 v14 重放）。</li>
+<li>16 课豆包调用合计：1191 次；输入 913,352 token、输出 56,949 token；费用 <b>0.602422 元</b>。</li>
+<li>16 课尾部未处理合计：0 ms（各课 manifest 均为 0）。</li>
+</ul>
+</article>
+<article id="d-05-验收与交付－需求对照-交付物索引">
+<div class="doc-head"><span class="path">docs/05-验收与交付/需求对照-交付物索引.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>需求对照：每一条落在哪、是否具备</h2>
+<blockquote><p>目的：逐条核对需求原文的每一点落在哪个文件、是否具备，便于按需查阅。<br>依据：<code>docs/00-需求/需求原文-2026-11-09.md</code>（逐字对照）、<a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a>、仓库实际文件。<br>核对时间：2026-11-12。<br>说明：<b>「具备」指仓库里能找到可打开的文件或可运行的代码</b>；「部分」指有能力但缺某个子项；「缺」指确实没有。</p></blockquote>
+<h3>一、第 2 节「需求」逐条</h3>
+<div class="tw"><table><thead><tr><th>#</th><th>需求原文（摘要）</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>1</td><td>使用现有 <b>10 节课</b>原始音频</td><td><code>data/raw/</code> 实际 17 节；扩展依据 D-002；<code>data/raw/audio_index.csv</code></td><td>✅ 具备（17 节，已在报告注明是扩展）</td></tr><tr><td>2</td><td>通过<b>指定的 ASR 接口</b>完成识别</td><td><code>classroom_intent/asr.py</code>；ticket 鉴权 <code>scripts/get_ticket.py</code>；协议见 <code>docs/90-归档/阻塞清单-ASR接入.md</code></td><td>✅ 具备</td></tr><tr><td>3</td><td>音频<b>持续输入时</b>进行问答与意图分析</td><td>流式发送 + 后台生产者/前台消费者（<code>docs/03-实验记录/S4-延迟统计.md</code> 节拍修复）；1 倍速整课实测</td><td>✅ 具备</td></tr><tr><td>4</td><td>区分<b>三类互动</b></td><td><a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 1.2 / <code>classroom_intent/models.py</code> 的 <code>intent_types</code> 多标签</td><td>✅ 具备</td></tr><tr><td>5</td><td>讲解、自问自答、纪律管理<b>不计入</b></td><td>规则门控 + 后处理过滤：<code>rules.py</code>、<code>postfilter.py</code>；判例见 <code>docs/04-标注与复核/标注口径-017-人工判定.md</code></td><td>✅ 具备</td></tr><tr><td>6</td><td>没听到学生回答<b>不代表</b>教师没发起互动</td><td>事件仍输出，状态标 <code>closed_no_response</code>；<a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 2.2</td><td>✅ 具备</td></tr><tr><td>7</td><td>只邀请回答<b>不能推断</b>为举手/起立</td><td>类型只认语音证据；D-004、D-016（站立用点名代理，且报告单列）</td><td>✅ 具备</td></tr><tr><td>8</td><td>每个事件输出：课程标识、类型、起止时间、识别依据、结束状态</td><td><a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 4.1 数据契约；<code>events.jsonl</code> 字段</td><td>✅ 具备</td></tr><tr><td>9</td><td>时间与原始音频<b>对齐</b></td><td>毫秒时间戳、相对音频起点；<code>manifest.json</code> 记音频时长</td><td>✅ 具备</td></tr><tr><td>10</td><td>同一事件<b>不重复输出</b></td><td>去重与修订：<a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 2.3；<code>event_revisions.jsonl</code></td><td>✅ 具备</td></tr><tr><td>11</td><td>识别到意图<b>先给结果</b>，结束后<b>补全区间</b></td><td>双轨候选（D-009）：<code>sliceType=1</code> 出候选、<code>2</code> 定稿；<a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 2.3.1</td><td>✅ 具备</td></tr><tr><td>12</td><td>处理<b>跨音频片段</b>的互动</td><td>跨片段合并：<code>fsm.py</code> 合并窗口 + 接力合并</td><td>✅ 具备</td></tr><tr><td>13</td><td>处理<b>重复输入</b></td><td>片段指纹去重；单测覆盖</td><td>✅ 具备</td></tr><tr><td>14</td><td>处理<b>中断恢复</b></td><td>checkpoint 续跑；<code>docs/03-实验记录/S3-批处理记录.md</code>；演练见 <code>data/runs/drill_20261111/kill_resume/</code></td><td>✅ 具备</td></tr><tr><td>15</td><td>处理<b>课程结束</b></td><td>主动发 <code>{"type":"end"}</code> + 尾部收口；tail 全课为 0</td><td>✅ 具备</td></tr><tr><td>16</td><td>不同课程数据<b>互不影响</b></td><td>每课独立目录 + 单课失败隔离；<code>batch.py</code></td><td>✅ 具备</td></tr><tr><td>17</td><td><b>失败原因可查到</b></td><td><code>errors.jsonl</code> + <code>manifest.json</code> 的 <code>error</code>/<code>interruption_reason</code></td><td>✅ 具备</td></tr><tr><td>18</td><td><b>调用示例</b>：输入举手/起立时间，找到对应区间</td><td><code>python3 -m classroom_intent lookup</code>；<a class="docref" href="#d-README"><code>README.md</code></a> 查询示例</td><td>✅ 具备</td></tr><tr><td>19</td><td><b>不要求</b>实现视觉识别</td><td>边界已写明：<a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a> 1.2、<a class="docref" href="#d-01-方案－课题全景说明-2026-11-11"><code>01-方案/课题全景说明-2026-11-11.md</code></a> Q8</td><td>✅ 明确不做</td></tr><tr><td>20</td><td>在首个可运行版本上<b>优化 Prompt</b></td><td>v3 默认 / v4 实验；<a class="docref" href="#d-05-验收与交付－最终Prompt"><code>05-验收与交付/最终Prompt.md</code></a>；<code>docs/03-实验记录/S5-*.md</code> 逐版对比</td><td>✅ 具备</td></tr><tr><td>21</td><td>完成<b>至少一项工程或业务规则改进</b></td><td>D-019～D-025 共 7 条规则改进，每条带前后数字（<a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a> §2）</td><td>✅ 具备</td></tr><tr><td>22</td><td>用<b>相同素材</b>对比改动前后</td><td>同一批冻结片段重放；v1→v14 对比表</td><td>✅ 具备</td></tr><tr><td>23</td><td>说明<b>解决了什么问题、效果如何</b></td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a> §1–§2</td><td>✅ 具备</td></tr></tbody></table></div>
+<h3>二、第 3.1 节「验收目标」逐条</h3>
+<div class="tw"><table><thead><tr><th>#</th><th>要求</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>24</td><td>完整运行：全部课程从原始音频开始、实际调用 ASR、完成分析与区间输出</td><td>16 门批处理（12 completed + 4 续跑 skipped）+ 017 单跑；<code>data/runs/s3_day_001_016_1x_20261111/</code></td><td>✅ 具备</td></tr><tr><td>25</td><td>列出<b>处理失败</b></td><td><code>batch_manifest.json</code> 的 <code>failures</code>；本批 0 失败</td><td>✅ 具备（无失败可列）</td></tr><tr><td>26</td><td>列出<b>数据缺失</b></td><td><code>batch_plan.json</code> 的 <code>missing</code>；本批 0 缺失</td><td>✅ 具备（无缺失可列）</td></tr><tr><td>27</td><td>列出<b>课程尾部未处理</b></td><td><code>manifest.json</code> 的 <code>tail_unprocessed_ms</code>；17 课全为 0</td><td>✅ 具备</td></tr><tr><td>28</td><td>识别质量：Precision ≥ 90%、Recall ≥ 85%</td><td>017 全课 v14：P 96.9% / R 91.2%（34 标注窗口）；豆包 93.55% / 85.29%</td><td>⚠️ <b>仅 017 达标</b>；008 无偏盲审 0/0</td></tr><tr><td>29</td><td><b>三类分别统计</b>正确/误报/漏报</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a> §3「三类分开」：unspecified 18/0/1、stand 13/1/2、hand 8/5</td><td>✅ 具备</td></tr><tr><td>30</td><td>附<b>具体案例</b></td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a> §3 四个错例（含时间 + 原话 + 原因）</td><td>✅ 具备</td></tr><tr><td>31</td><td>实时性：至少一节完整课程 <b>1 倍速</b>输入</td><td>017 整课：音频 2032.83 s / 墙钟 2033.86 s</td><td>✅ 具备</td></tr><tr><td>32</td><td>首次结果 <b>P95 ≤ 30 秒</b></td><td>P95 6.988 s（30 个最终事件）；<code>docs/03-实验记录/S4-延迟统计.md</code> 文末节</td><td>✅ 具备</td></tr><tr><td>33</td><td>从「能判断意图的那段语音结束」开始计时</td><td><code>total_latency = output_wall - evidence_end</code>；口径见 <code>docs/03-实验记录/S4-延迟统计.md</code></td><td>✅ 具备</td></tr><tr><td>34</td><td>分别记录 <b>ASR、模型、整体</b>耗时</td><td>排队 3,790 / 模型 4,089 / 落盘 15 / 总体 6,988 ms；ASR 为上界 4,013（已标注）</td><td>⚠️ <b>ASR 是上界，非实测</b></td></tr><tr><td>35</td><td>待处理数据<b>不应持续堆积</b></td><td>队列高水位 2–3；<code>tail_unprocessed_ms=0</code></td><td>✅ 具备</td></tr></tbody></table></div>
+<h3>三、第 4 节「约束」</h3>
+<div class="tw"><table><thead><tr><th>#</th><th>约束</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>36</td><td>3 天目标窗口</td><td><code>docs/05-验收与交付/执行计划-2026-11-11.md</code>（排期与执行记录）</td><td>✅ 已完成</td></tr><tr><td>37</td><td>不实现视觉识别</td><td>同 #19</td><td>✅</td></tr><tr><td>38</td><td>指定的 ASR 文档（inner-cloud 链接）</td><td>该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 <code>docs/90-归档/阻塞清单-ASR接入.md</code></td><td>⚠️ 原始链接不可用，已用替代依据</td></tr></tbody></table></div>
+<h3>四、结论</h3>
+<p><b>38 条里：33 条完全具备，4 条部分具备，1 条原始依据不可用。</b></p>
+<p>四类"部分具备"及原因：</p>
+<div class="tw"><table><thead><tr><th>条目</th><th>缺口</th><th>性质</th></tr></thead><tbody><tr><td>#28 识别质量</td><td>跨课不达标（008 为 0/0）</td><td>研究问题，非执行缺失</td></tr><tr><td>#34 ASR 耗时</td><td>只有上界，无实测</td><td>计时口径已修，未重跑；上界已标注</td></tr><tr><td>#38 ASR 文档链接</td><td>原件打不开</td><td>已用 SDK 源码 + 接口页替代，等价</td></tr></tbody></table></div>
+<p><b>没有「该做没做」的项</b>，只有「做到了但没达到理想值」和「原始依据失效、已用替代」两类。</p>
+</article>
+<article id="d-README">
+<div class="doc-head"><span class="path">docs/README.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>答辩材料包</h2>
+<blockquote><p>从项目全部文档中选出的答辩材料，外加一份讲解用 PPT。<b>从上往下读即可</b>，不必通读全部。</p></blockquote>
+<h3>怎么读（五步）</h3>
+<div class="tw"><table><thead><tr><th>顺序</th><th>文件</th><th>内容</th><th>用时</th></tr></thead><tbody><tr><td>①</td><td><b><code>答辩-课堂互动意图区间识别.pptx</code></b></td><td>答辩讲解主线（28 页），从需求 → 结果 → 边界 → 方法</td><td>15 分钟</td></tr><tr><td>②</td><td><b>本 README</b></td><td>材料位置 + 结论摘要 + 三个边界</td><td>2 分钟</td></tr><tr><td>③</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>05-验收与交付/汇总报告.md</code></a></td><td>指标、三类分开、实时性、未解决问题</td><td>15 分钟</td></tr><tr><td>④</td><td><a class="docref" href="#d-01-方案－课题全景说明-2026-11-11"><code>01-方案/课题全景说明-2026-11-11.md</code></a></td><td>全景说明 + 常见问题 32 问 + 方案答疑 R1–R9</td><td>30 分钟</td></tr><tr><td>⑤</td><td><a class="docref" href="#d-复盘与心得-2026-11-13"><code>复盘与心得-2026-11-13.md</code></a></td><td>四个阶段遇到的问题、怎么定位与解决、代价与五条心得</td><td>10 分钟</td></tr></tbody></table></div>
+<p>其余材料按需查阅。</p>
+<h3>目录</h3>
+<pre class="code"><code>
+答辩-课堂互动意图区间识别.pptx     讲解主线（28 页）；页内所有数字都能在这份包里找到出处
+01-方案/
+├── spec.md                          验收口径、数据契约、技术方案（执行基线）
+├── 实时问答分析方案.md               需求分析 + 方案设计 + 结果（四章）
+└── 课题全景说明-2026-11-11.md        全景说明 + 32 问 + 方案答疑
+03-实验记录/
+├── S11-017精度修复-v12到v14.md       同素材前后对比（改进效果证据）
+└── S13-008无偏验证结果.md            008 无偏验证结果（诚实记录）
+05-验收与交付/
+├── 汇总报告.md                       指标权威源
+├── 进展汇报.md                       阶段汇报
+├── 需求对照-交付物索引.md            需求 38 条逐条落位
+├── 演示脚本.md                       四步命令 + 真实输出
+├── 逐课分析结果-16课.md              16 课事件数、类型、费用
+└── 最终Prompt.md                     Prompt、输出 schema、后处理规则
+复盘与心得-2026-11-13.md              四个阶段的问题 / 定位 / 解法 / 代价 + 五条心得
+</code></pre>
+<h3>结论摘要</h3>
+<p><b>工程链路、17 课全量运行、实时性、成本都已跑通；识别质量在 017 上过线（P 96.9% / R 91.2%），换一门课（008）为 0/0，原因是事件切分粒度，不是意图分类。</b></p>
+<h3>三个需要说明的边界</h3>
+<ol>
+<li><b>识别质量仅对 14 门中文授课课程成立</b>——004、010、013 为英语课，中文门控与 Prompt 整类失效（人工抽听分别发现 13 / 22 条作答邀请未被识别），不计入质量分母。</li>
+<li><b>008 无偏验证 P 0% / R 0%</b>——在未参与调参的课程上，人工 1 条 201.5 秒的事件被系统拆成 6 段。这是切分粒度问题，已定位。</li>
+<li><b>ASR 耗时是上界，不是实测</b>——首结果 P95 6,988 ms 达标（线 30 s）；ASR 分项因计时口径限制只给上界 4,013 ms，已在报告中标注。</li>
+</ol>
+<h3>现场演示</h3>
+<p><a class="docref" href="#d-05-验收与交付－演示脚本"><code>05-验收与交付/演示脚本.md</code></a> 提供从音频输入到区间输出的完整命令，可当场复现；PPT 里另有一页「现场演示」把四步与兜底路径写在明面上。若网络不可用，可改用已存片段重放，文档内含降级路径。</p>
+<h3>文中提到的其他文档</h3>
+<p>本包内引用已按同名文件夹结构改写（如 <a class="docref" href="#d-01-方案－spec"><code>01-方案/spec.md</code></a>），打开对应文件夹即可找到。少量 <code>docs/…</code> 前缀的引用指向未纳入本包的材料（成本逐课明细、需求原文、三轮可视化报告等），需要时可向项目方索取。</p>
+</article>
+<article id="d-复盘与心得-2026-11-13">
+<div class="doc-head"><span class="path">docs/复盘与心得-2026-11-13.md</span><a href="#top">↑ 回到导航</a></div>
+<h2>复盘与心得（2026-11-13）</h2>
+<blockquote><p>范围：2026-11-09 至 11-13，从零到 17 课全量、再到一次盲测把自己否掉。<br>写法：每个阶段只回答四件事——遇到什么、怎么定位、怎么解决、代价是什么。不做感想体。</p></blockquote>
+<h3>一、四个阶段</h3>
+<h4>1. 联调：先把协议钉死（11-09 ~ 11-10）</h4>
+<p><b>遇到什么</b>：ticket 有效期只有 5 秒，建连前现取，缓存下来就过期；请求参数用 snake_case、响应体用 camelCase，字段名对不上；音频必须是 16 kHz / 单声道 / 16 bit PCM，格式不对整条链路无声。</p>
+<p><b>怎么定位</b>：平台文档页是客户端渲染、接口返回 404，只能以 SDK 源码为准，逐字段比对请求与响应。</p>
+<p><b>怎么解决</b>：建连前现取 ticket、不缓存不落盘；音频统一用 afconvert 转码；协议以源码为唯一依据（D-005）。</p>
+<p><b>代价</b>：这一层走了两轮返工。但换来一个好处——下游只吃 <code>segments.jsonl</code>，换 ASR 厂商只改一个适配层。</p>
+<h4>2. 规则迭代：从 32% 到 96.9%（11-10 ~ 11-11）</h4>
+<p><b>遇到什么</b>：v3 基线在 017 全课只有 P 32.00% / R 23.53%，站立类直接 0%。</p>
+<p><b>怎么定位</b>：人工逐条复查 25 条事件，把错例归成九类：话术误判、长片段把两问并成一问、点名继承过宽、仪式性提问被当成邀请。</p>
+<p><b>怎么解决</b>：D-019、D-020、D-022、D-023 四条规则，每条都对着一条具体错例；同一批片段、同一份真值重放对比（D-021 修的是计时口径，D-024 是模型切换）。017 前 20 分钟：38.1% / 33.3% → 100% / 100%（25 条）；全课：32.00% / 23.53% → 96.9% / 91.2%（34 个标注窗口）。</p>
+<p><b>代价</b>：规则越贴 017，越像给 017 量身定做——这件事在下个阶段被直接验证。</p>
+<h4>3. 盲测与批处理：一个 0/0，一次全线失败（11-11）</h4>
+<p><b>遇到什么（盲测）</b>：008 先冻结 3 条人工事件，再看系统输出：TP 0 / FP 8 / FN 3。</p>
+<p><b>怎么定位</b>：不是分类错——系统 6 段每一段都判对了「在提问」；但人工把同一道题的连续追问算一次互动（201.5 秒），最大 IoU 只有 0.26，阈值是 0.5，全部不匹配。</p>
+<p><b>怎么解决</b>：定位为事件切分粒度问题，不是意图分类；008 转为测试集，不再在它上面调规则。</p>
+<p><b>遇到什么（批处理）</b>：16 课批处理启动后全线 403。</p>
+<p><b>怎么解决</b>：立即停批、不重试，确认是 ticket 与测试环境的问题；次日重跑 16/16 完成，批次比计划提前 4 小时 06 分收尾。</p>
+<p><b>代价</b>：一夜等待加一次空跑。换来两条纪律：失败即停、长跑先算预算。</p>
+<h4>4. 交付收口：把「说得对」变成「查得到」（11-12 ~ 11-13）</h4>
+<p><b>遇到什么</b>：文档从平铺搬进九类目录后，118 处交叉引用还指着旧路径；同一批数字在多份文档里写岔（15 门 / 14 门、31 条 / 32 条、密度 0.91 / 0.94）；答辩正文里混进了内部话术。</p>
+<p><b>怎么定位</b>：人眼核对 100 处以上必然漏，只能让脚本查。</p>
+<p><b>怎么解决</b>：路径统一为「类别/文件名」并加校验脚本与单测；数字收敛到单一出处；答辩材料另加一道内部话术检查。</p>
+<p><b>代价</b>：返工三次。换来一条可复用做法——凡是「指引、清单、口径」，都配一条机械检查。</p>
+<h3>二、五条心得</h3>
+<ol>
+<li><b>结论要先设计好怎么被证伪。</b> 008 的标注在调参之前就冻结，所以那个 0 是真的；如果先看结果再标，永远不会出现 0。</li>
+<li><b>AI 让结论变便宜，也让假结论变便宜。</b> 本项目最耗时的不是写代码，是核对一个数字有没有在别处写岔。</li>
+<li><b>人的时间应该花在判断，不是搬运。</b> 最关键的 20 分钟是听那 8 条短事件和 12 条 hand 候选——这一步没有并行方案。</li>
+<li><b>规则要带退役条件。</b> D-007 被 D-024 取代后明确标注作废，否则半年后没人知道哪条还算数。</li>
+<li><b>没做成的比做成的更该写在前面。</b> 008 的 0/0 放在结论页而不是附录，反而让 96.9% 更可信。</li>
+</ol>
+<h3>三、如果重来一次</h3>
+<ol>
+<li><b>先切盲测集，再调参</b>——而不是调完再找一门课验证。</li>
+<li><b>manifest 里记录代码版本</b>，任何一次跑批都能追到当时的规则。</li>
+<li><b>「片段级 / 事件级」两个口径第一天就写进模板</b>，后期不用逐份回改。</li>
+</ol>
+<p>真正可复用的不是某条规则，而是这个顺序：<b>先冻结、再验证、最后用脚本兜住。</b></p>
+</article>
+<script type="application/json" id="doc-manifest">{"README.md": "f6d7339f8f0a", "复盘与心得-2026-11-13.md": "ff21f12f8782", "01-方案/课题全景说明-2026-11-11.md": "37b8042b8dbd", "05-验收与交付/汇总报告.md": "46f596271c00", "01-方案/spec.md": "4410575a128c", "05-验收与交付/演示脚本.md": "3c603e18c70e", "03-实验记录/S13-008无偏验证结果.md": "19df0bdf5109", "05-验收与交付/最终Prompt.md": "2430225b0e0b", "05-验收与交付/需求对照-交付物索引.md": "63095825dee5", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a"}</script>
+<footer>
+「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>
+本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 <code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，共内嵌 10 份。索引或正文更新后重跑即可同步。<br>
+单文件、无外部依赖：拷给任何人，双击就能看，链接不会失效。
+</footer></div>
+<script>
+const DOC_CSS = "\n:root{--blue:#1E4FA8;--blue-l:#E8EFF8;--ink:#1A2230;--mid:#4A5568;--dim:#8B97A8;--line:#E5E7EB;--red:#D9534F;--amber:#B8860B}\n*{box-sizing:border-box}\nbody{margin:0;background:#F7F9FC;color:var(--ink);font:15px/1.65 -apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}\nheader{background:#fff;border-bottom:1px solid var(--line);padding:26px 0 18px;margin-bottom:20px}\nh1{margin:0 0 6px;font-size:27px}\n.sub{color:var(--mid);margin:0}\n.meta{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}\n.meta div{font-size:13px;color:var(--dim)}\n.meta b{display:block;font-size:20px;color:var(--blue);font-family:Arial}\n.search{position:sticky;top:0;z-index:9;background:#F7F9FC;padding:10px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}\n.search input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}\n.search span{font-size:13px;color:var(--dim);white-space:nowrap}\nh2.sec{font-size:20px;margin:32px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}\n.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}\n.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}\n.card h3{margin:0 0 4px;font-size:17px}\n.card .no{display:inline-block;background:var(--blue);color:#fff;font:bold 13px Arial;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:2px}\n.card .req{color:var(--mid);font-size:13.5px;margin:8px 0 12px}\n.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}\n.card dt{color:var(--dim);white-space:nowrap}\n.card dd{margin:0}\n.card .links{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}\n.card .flag{margin-top:10px;font-size:12.5px;color:var(--red)}\ntable{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}\nth{background:var(--blue-l);color:var(--blue);text-align:left;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}\ntd{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}\ntd.n{color:var(--dim);font-family:Arial;width:38px}\ntd.st{width:100px}\na{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.25)}\na:hover{background:var(--blue-l)}\ncode{font-family:\"SF Mono\",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}\n.b-ok{color:#1F7A46}.b-warn{color:var(--amber)}.b-skip{color:var(--dim)}\n.asks{background:#fff;border:1px solid var(--line);padding:6px 20px}\n.asks div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}\n.asks div:last-child{border-bottom:none}\narticle{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 34px;margin:18px 0;scroll-margin-top:60px}\narticle:target{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,79,168,.08)}\n.doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}\n.doc-head .path{font:12.5px \"SF Mono\",Menlo,monospace;color:var(--dim)}\n.doc-head a{font-size:13px;white-space:nowrap}\narticle h2{margin:22px 0 10px;font-size:21px}\narticle h3{margin:20px 0 8px;font-size:17px;color:#14356F}\narticle h4{margin:16px 0 6px;font-size:15.5px;color:var(--mid)}\narticle p{margin:10px 0}\narticle ul,article ol{margin:10px 0;padding-left:24px}\narticle li{margin:3px 0}\narticle li.sub{margin-left:18px;list-style:circle}\narticle blockquote{margin:12px 0;padding:8px 14px;background:var(--blue-l);border-left:3px solid var(--blue);color:var(--mid);font-size:14px}\narticle blockquote p{margin:4px 0}\narticle hr{border:none;border-top:1px solid var(--line);margin:22px 0}\n.tw{overflow-x:auto;margin:12px 0}\narticle table{font-size:13.5px}\narticle th,article td{padding:7px 10px}\npre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55}\npre.code code{background:none;color:inherit;padding:0}\n.section-hint{color:var(--dim);font-size:13px;margin:26px 0 0}\n.tip{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--mid)}\n.tip b{color:var(--blue)}\n.doc-head .open-new{font-size:13px;color:var(--blue);margin-right:14px}\n#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1A2230;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;z-index:99;pointer-events:none}\n/* 单篇阅读窗口：去掉卡片边框，正文居中，窄边距 */\nbody.solo{background:#fff}\nbody.solo .wrap{max-width:900px;padding:28px 34px 80px}\nbody.solo article{border:none;border-radius:0;margin:0;padding:0}\nbody.solo .doc-head a{display:none}\nbody.solo .doc-head{position:sticky;top:0;background:#fff;padding-top:6px}\nfooter{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}\n@media (max-width:900px){.cards{grid-template-columns:1fr}article{padding:18px}}\n@media print{.search{display:none}}\n";
+
+/* 把某篇文章拼成一个可独立打开的完整 HTML（用于新窗口阅读） */
+function docHTML(id){
+  const art=document.getElementById(id);
+  if(!art) return null;
+  const h=art.querySelector('h2');
+  const title=(h?h.textContent:id).slice(0,60);
+  const inner=art.innerHTML;
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
+    + '<title>'+title+'</title><style>'+DOC_CSS+'</style></head>'
+    + '<body class="solo"><div class="wrap">'+inner+'</div>'
+    + '<script>document.addEventListener("click",function(e){'
+    + 'var a=e.target.closest(\'a[href^="#d-"]\');if(!a)return;'
+    + 'if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;'
+    + 'var id=a.getAttribute("href").slice(1);'
+    + 'var html=window.opener&&window.opener.docHTML?window.opener.docHTML(id):null;'
+    + 'if(!html)return;e.preventDefault();'
+    + 'document.open();document.write(html);document.close();window.scrollTo(0,0);'
+    + '});<\/script></body></html>';
+}
+
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(window.__t); window.__t=setTimeout(()=>{t.style.opacity='0';},2600);
+}
+
+/* 打开某篇：优先独立窗口；被拦截就开新标签页定位；都不行才让浏览器走页内锚点 */
+function openDoc(id){
+  const html=docHTML(id);
+  if(!html) return false;
+  let w=null;
+  try{ w=window.open('','_blank'); }catch(e){ w=null; }
+  if(w){
+    try{
+      w.document.open(); w.document.write(html); w.document.close();
+      return true;
+    }catch(e){ try{ w.close(); }catch(_){} }
+  }
+  try{
+    const a=document.createElement('a');
+    a.href=location.href.split('#')[0]+'#'+id;
+    a.target='_blank'; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('已在新标签页打开（浏览器拦截了独立窗口）');
+    return true;
+  }catch(e){ return false; }
+}
+
+document.addEventListener('click',function(e){
+  const a=e.target.closest('a[href^="#d-"]');
+  if(!a) return;
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;   // 用户想自己开标签页
+  if(openDoc(a.getAttribute('href').slice(1))) e.preventDefault();
+});
+
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{
+  const k=q.value.trim().toLowerCase();
+  let hit=0;
+  document.querySelectorAll('[data-kw]').forEach(el=>{
+    const on = !k || el.dataset.kw.toLowerCase().includes(k);
+    el.style.display = on?'':'none';
+    if(on) hit++;
+  });
+  document.getElementById('hit').textContent = k ? ('命中 '+hit+' 条') : '';
+});
+</script></body></html>

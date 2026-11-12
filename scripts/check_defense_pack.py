@@ -37,10 +37,20 @@ DENY = [
 ]
 
 
+def _plain(path: Path) -> str:
+    """HTML 先剥标签再看文字，否则内容藏在 <p> 里查不到。"""
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    if path.suffix == ".html":
+        text = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", text, flags=re.S)
+        text = re.sub(r"<[^>]+>", "\n", text)
+    return text
+
+
 def scan(pack: Path = PACK):
     hits = []
-    for path in sorted(pack.rglob("*.md")):
-        text = path.read_text(encoding="utf-8", errors="ignore")
+    targets = sorted(pack.rglob("*.md")) + sorted(pack.rglob("*.html"))
+    for path in targets:
+        text = _plain(path)
         for lineno, line in enumerate(text.splitlines(), 1):
             for pat, why, how in DENY:
                 m = re.search(pat, line)
@@ -55,8 +65,8 @@ def scan(pack: Path = PACK):
 
 def main() -> int:
     hits = scan()
-    files = len(list(PACK.rglob("*.md")))
-    print(f"检查 {files} 份答辩文档")
+    files = len(list(PACK.rglob("*.md"))) + len(list(PACK.rglob("*.html")))
+    print(f"检查 {files} 份答辩材料（md + html）")
     if not hits:
         print("✅ 未发现内部话术")
         return 0

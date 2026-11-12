@@ -32,6 +32,8 @@ DOCS = ROOT / "docs"
 SRC = DOCS / "05-验收与交付" / "需求对照-交付物索引.md"
 OUT = DOCS / "需求导航图.html"
 
+PACK_ONLY = False   # True = 只收当前 DOCS 目录内的文档（生成答辩包版本时打开）
+
 TITLE = "需求导航图"
 SUBTITLE = "38 条需求 ＋ 4 条验收口径 → 落到哪份文档，点了就看"
 
@@ -374,6 +376,8 @@ def build() -> str:
             f"<style>{CSS}</style></head><body id='top'>",
             '<header><div class="wrap">',
             f'<h1>{TITLE}</h1><p class="sub">{SUBTITLE}</p>',
+            ('<p class="sub" style="margin-top:6px;font-size:13.5px">配套 PPT：答辩-课堂互动意图区间识别.pptx（28 页）。'
+             '本页只收答辩包内的文档，标灰的路径属于完整仓库、未随包发放。</p>' if PACK_ONLY else ''),
             '<div class="meta">',
             "<div><b>38</b>条需求逐条落位</div>",
             "<div><b>4</b>条验收口径（spec §3）</div>",
@@ -397,6 +401,8 @@ def build() -> str:
             page.append(f"<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>")
         page.append('</dl><div class="links">')
         for rel in c["links"]:
+            if PACK_ONLY and anchor(rel) is None:
+                continue
             page.append(link(rel))
         page.append("</div>")
         page.append(f'<div class="flag">边界：{html.escape(c["flag"])}</div></div>')
@@ -428,6 +434,8 @@ def build() -> str:
 
     page.append('<h2 class="sec">五、常被追问的十个问题</h2><div class="asks">')
     for q_, rel in ASK:
+        if PACK_ONLY and anchor(rel) is None:
+            continue
         page.append(f'<div data-kw="{html.escape(q_)}"><span>{html.escape(q_)}</span>{link(rel)}</div>')
     page.append("</div>")
 
