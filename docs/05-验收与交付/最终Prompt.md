@@ -17,7 +17,7 @@
 | 二遍召回开关 | 默认开启；`SEEWO_LLM_REFINE=0` 关闭 | D-014 |
 | 模型计费 | 输入 0.48、输出 2.88、缓存命中 0.12 元/百万 token | D-024 |
 
-默认版本由 `DEFAULT_PROMPT_VERSION = "nlp-intent-v3"` 决定。`.env` 未设置 `SEEWO_LLM_PROMPT_VERSION` 时使用 v3；只有显式设置 `SEEWO_LLM_PROMPT_VERSION=nlp-intent-v4` 才切到 v4。`classroom_intent/nlp.py` 中的 `SYSTEM_PROMPT = SYSTEM_PROMPT_V4` 只是模块级别名，实际选择走 `PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)`，未知版本回退 v3。
+默认版本由 `DEFAULT_PROMPT_VERSION = "nlp-intent-v3"` 决定。环境变量 `SEEWO_LLM_PROMPT_VERSION` 未设置时使用 v3；只有显式设置 `SEEWO_LLM_PROMPT_VERSION=nlp-intent-v4` 才切到 v4。`classroom_intent/nlp.py` 中的 `SYSTEM_PROMPT = SYSTEM_PROMPT_V4` 只是模块级别名，实际选择走 `PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)`，未知版本回退 v3。
 
 ## 2. 系统 Prompt（实际生效：`nlp-intent-v3`）
 

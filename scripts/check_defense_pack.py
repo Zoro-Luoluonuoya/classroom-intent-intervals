@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""答辩材料体检：拦住「不该给评审看」的内部话术与实现细节。
+
+为什么要有这个脚本：
+    答辩包里放过「建议按以下顺序推进」「汇报时分开写」「凭据只在本机 .env」
+    这类句子——它们在项目内部完全正常，但对着评审念就会显得没交付完、
+    甚至暴露内部流程。人工通读 11 份文档必然会漏，所以做成机械检查。
+
+检查范围：`答辩/**/*.md`
+判定口径：命中下列任一模式即失败，附原因与定位；修复后重跑应为 0。
+
+用法：
+    python3 scripts/check_defense_pack.py
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PACK = ROOT / "答辩"
+
+# (模式, 原因, 建议改法)
+DENY = [
+    (r"\.env\b", "暴露本机环境文件", "改成「本机环境变量」"),
+    (r"汇报时", "对内汇报指令，不是结论", "改成口径陈述，如「三类口径分开报告」"),
+    (r"建议按以下顺序|按以下顺序推进|建议按优先级", "对内工作安排的口吻", "改成「后续工作按优先级分四步」并写成陈述句"),
+    (r"内部排期|内部使用|内部资料|仅限内部|内部版", "出现「内部」字样", "删掉内部限定词"),
+    (r"用户下达|本助手|给我看|不要发给|别发给", "协作内部话术", "删掉，改成对读者的陈述"),
+    (r"你第一句|你该|你要先", "对读者的教学口吻", "改成中性表述，如「一句话口径」"),
+    (r"待定|待确认", "未决状态，读起来像没做完", "改成「已确认（日期）」并给出依据"),
+    (r"gitignore|\.bak\b", "仓库整理细节，评审不关心", "只说结果，不写工具与备份"),
+    (r"\bTODO\b|\bFIXME\b|待填|待补|占位符|XXX", "未完成占位", "补全内容或删除该行"),
+    (r"不要写进|不能给|别放进去", "内部提醒", "删掉"),
+]
+
+
+def scan(pack: Path = PACK):
+    hits = []
+    for path in sorted(pack.rglob("*.md")):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for pat, why, how in DENY:
+                m = re.search(pat, line)
+                if m:
+                    try:
+                        shown = str(path.relative_to(ROOT))
+                    except ValueError:      # 单测传入临时目录
+                        shown = str(path)
+                    hits.append((shown, lineno, m.group(0), why, how, line.strip()[:110]))
+    return hits
+
+
+def main() -> int:
+    hits = scan()
+    files = len(list(PACK.rglob("*.md")))
+    print(f"检查 {files} 份答辩文档")
+    if not hits:
+        print("✅ 未发现内部话术")
+        return 0
+    print(f"❌ {len(hits)} 处：\n")
+    for f, ln, word, why, how, ctx in hits:
+        print(f"  {f}:{ln}  「{word}」 — {why}")
+        print(f"      {ctx}")
+        print(f"      → {how}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

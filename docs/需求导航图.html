@@ -428,11 +428,11 @@ P95 6.988 s（30 个最终事件）；
 </tbody></table>
 <h2 class="sec">四、约束（#36–#38）</h2>
 <table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
-<tr data-kw="363 天目标窗口`docs/05-验收与交付/执行计划-2026-11-11.md`（内部排期）">
+<tr data-kw="363 天目标窗口`docs/05-验收与交付/执行计划-2026-11-11.md`（排期与执行记录）">
 <td class="n">36</td><td>3 天目标窗口</td><td>
 
 <a href="#d-05-验收与交付－执行计划-2026-11-11">05-验收与交付/执行计划-2026-11-11.md</a>
-（内部排期）
+（排期与执行记录）
 </td>
 <td class="st"><span class="b-ok">具备</span><br><span style="font-size:12px;color:#8B97A8">已完成</span></td></tr>
 <tr data-kw="37不实现视觉识别同 #19">
@@ -776,12 +776,12 @@ python -m classroom_intent lookup --course course_01 --range 120000-150000
 <li>1 倍速实时性验收（S4）单独运行，不受批处理并发影响。</li>
 </ul>
 <h3>六、待拍板问题</h3>
-<div class="tw"><table><thead><tr><th>#</th><th>问题</th><th>选项与代价</th><th>默认</th><th>结论</th></tr></thead><tbody><tr><td>Q1</td><td>交付形态是否定为 Python CLI</td><td>A. CLI + JSONL/SQLite，最快完成验收；B. 增加本地 Web 页面，需额外开发和界面验证</td><td>A</td><td>待定</td></tr><tr><td>Q2</td><td>意图分析使用哪个模型接口</td><td>A. 用户提供兼容 OpenAI 的 endpoint/model/key；B. 使用本机 Ollama，速度取决于硬件；C. 先只用规则，无法满足 Prompt 优化要求</td><td>A：主通道走豆包网关 <code>doubao-seed-2-0-lite-260428</code>（OpenAI 兼容，Bearer key）；平台 NLP 保留兜底</td><td>已确认（2026-11-11，D-024；取代 D-007）</td></tr><tr><td>Q3</td><td>主区间如何定义</td><td>A. 只到教师发起语句结束，最稳定；B. 延伸到学生应答结束，语义完整但依赖停顿判定；C. 教师证据区间 + 互动主区间，满足两者但实现稍复杂</td><td>B：完整区间，证据区间继续单独保留</td><td>已确认（2026-11-10）</td></tr><tr><td>Q4</td><td>人工标注如何产生</td><td>A. 用户提供已标注文件；B. 我生成候选标注表，用户逐条确认后冻结；C. 不标注，无法计算验收指标</td><td>B</td><td>待定</td></tr><tr><td>Q5</td><td>ASR 使用哪个环境</td><td>A. 测试环境，使用文档中的 dev 域名和测试凭据；B. 生产环境，使用正式域名和正式凭据</td><td>A</td><td>待定</td></tr><tr><td>Q6</td><td>“请起立并举手”等复合指令如何归类</td><td>A. 按明确要求起立作答归为 <code>invite_stand_answer</code>；B. 允许一条语音同时输出多个事件类型；C. 归为未指定动作</td><td>B：一条事件多类型，不重复输出区间</td><td>已确认（2026-11-10）</td></tr><tr><td>Q7</td><td>验收达标按总体还是分类</td><td>A. 总体微平均达标，同时报告三类分类结果；B. 三类各自独立达标；C. 只报总体</td><td>A：总体达标；分类差异大时强制分析原因</td><td>已确认（2026-11-10）</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>#</th><th>问题</th><th>选项与代价</th><th>默认</th><th>结论</th></tr></thead><tbody><tr><td>Q1</td><td>交付形态是否定为 Python CLI</td><td>A. CLI + JSONL/SQLite，最快完成验收；B. 增加本地 Web 页面，需额外开发和界面验证</td><td>A</td><td>已确认（2026-11-09）：CLI + JSONL/SQLite，调用示例见 README</td></tr><tr><td>Q2</td><td>意图分析使用哪个模型接口</td><td>A. 用户提供兼容 OpenAI 的 endpoint/model/key；B. 使用本机 Ollama，速度取决于硬件；C. 先只用规则，无法满足 Prompt 优化要求</td><td>A：主通道走豆包网关 <code>doubao-seed-2-0-lite-260428</code>（OpenAI 兼容，Bearer key）；平台 NLP 保留兜底</td><td>已确认（2026-11-11，D-024；取代 D-007）</td></tr><tr><td>Q3</td><td>主区间如何定义</td><td>A. 只到教师发起语句结束，最稳定；B. 延伸到学生应答结束，语义完整但依赖停顿判定；C. 教师证据区间 + 互动主区间，满足两者但实现稍复杂</td><td>B：完整区间，证据区间继续单独保留</td><td>已确认（2026-11-10）</td></tr><tr><td>Q4</td><td>人工标注如何产生</td><td>A. 用户提供已标注文件；B. 我生成候选标注表，用户逐条确认后冻结；C. 不标注，无法计算验收指标</td><td>B</td><td>已确认（2026-11-10）：候选表逐条人工确认后冻结（见 017 标注冻结与 008 盲审预注册）</td></tr><tr><td>Q5</td><td>ASR 使用哪个环境</td><td>A. 测试环境，使用文档中的 dev 域名和测试凭据；B. 生产环境，使用正式域名和正式凭据</td><td>A</td><td>已确认（2026-11-09）：测试环境，dev 域名 + 测试凭据</td></tr><tr><td>Q6</td><td>“请起立并举手”等复合指令如何归类</td><td>A. 按明确要求起立作答归为 <code>invite_stand_answer</code>；B. 允许一条语音同时输出多个事件类型；C. 归为未指定动作</td><td>B：一条事件多类型，不重复输出区间</td><td>已确认（2026-11-10）</td></tr><tr><td>Q7</td><td>验收达标按总体还是分类</td><td>A. 总体微平均达标，同时报告三类分类结果；B. 三类各自独立达标；C. 只报总体</td><td>A：总体达标；分类差异大时强制分析原因</td><td>已确认（2026-11-10）</td></tr></tbody></table></div>
 <h3>七、需要项目方提供</h3>
 <ol>
 <li>17 节课原始音频及其课程标识、片段顺序、分段时间（如有）。</li>
 <li>ASR 的 <code>app_id</code>、<code>user_id</code>、ticket 获取方式或可用 demo、环境选择。</li>
-<li>意图分析模型的 endpoint、model 名称和密钥；密钥只放本机 <code>.env</code>，不写入仓库。</li>
+<li>意图分析模型的 endpoint、model 名称和密钥；密钥只保存在本机环境变量，不写入仓库。</li>
 <li>如已有标注，提供标注文件和口径；如没有，确认 Q4 选择 B。</li>
 <li>确认 Q1、Q3 的交付与区间口径。</li>
 <li>平台 ASR 账号的并发配额（S3 批处理前置依赖）；未提供时按默认 2 路试跑并记录探测结果。</li>
@@ -2135,8 +2135,8 @@ flowchart TB
 <p><b>处理</b>：v1、v7、v8、v9 全部按 25 条同口径重评；首轮基线保留其 24 条原始口径，并明确标注「不可直接横比」。</p>
 <p><b>教训</b>：口径变更必须<b>一次性重算全部版本</b>，否则新旧数字会混在一起，谁也说不清涨的是模型还是标签。</p>
 <h4>6.9 配置项写了不等于生效</h4>
-<p><b>现象</b>：<code>.env</code> 里有 <code>SEEWO_ASR_CONCURRENCY</code>，但代码实际读的是命令行参数 <code>--concurrency</code>。</p>
-<p><b>后果</b>：改了 <code>.env</code> 以为并发变了，实际没变——这类「死配置」最容易被带进正式运行。</p>
+<p><b>现象</b>：配置文件里写了 <code>SEEWO_ASR_CONCURRENCY</code>，但代码实际读的是命令行参数 <code>--concurrency</code>。</p>
+<p><b>后果</b>：改了配置以为并发变了，实际没变——这类「死配置」最容易被带进正式运行。</p>
 <p><b>教训</b>：每加一个配置项，必须有测试断言它真的被读取；否则宁可不加。</p>
 <h4>6.10 并行不等于更快</h4>
 <p><b>现象</b>：同一工作区多会话并行写代码，出现过改动被另一侧一起提交、差点互相覆盖。</p>
@@ -2222,9 +2222,9 @@ python3 scripts/evaluate_events.py \
 <p>剩下的不是方向问题，是三件具体的事——① 另找开发样本修「连续追问合并 / 总结不并入下一问」的切分规则（008 已转测试集，不能再动）；② 010/013 已查清为英语课整类漏检，本版不纳入质量分母，英文专项留到下一阶段；③ 从 001–016 里另选一门未标注课做下一轮盲测。这三件事没有一件是「写更多代码」能解决的。</p>
 <hr>
 <h3>11. 问答：别人会怎么问，我们怎么答</h3>
-<blockquote><p>用法：这一章是答辩/汇报的预演。11.1–11.4 是「拿着需求原文来问的人」最可能提的 <b>27 个问题</b>（其中 11.1 的 Q8.1 为 2026-11-11 后补，编号不重排，避免正文交叉引用失效），11.5 是三个关于工作方式的追问。<br>回答原则：<b>先给结论，再给数字，最后主动说局限。</b> 任何一处只报喜不报忧，后面都会被追问穿。</p></blockquote>
-<h4>提问者类型与第一句话</h4>
-<div class="tw"><table><thead><tr><th>提问者</th><th>他最关心</th><th>你第一句该说什么</th></tr></thead><tbody><tr><td>导师 / 验收方</td><td>达标了没有、证据在哪</td><td>「平台模型延迟 P95 5.0 秒过了；017 全课 v14 是 96.9%/91.2%，豆包是 93.55%/85.29%，但 008 无偏盲审是 0%，卡在事件切分粒度」</td></tr><tr><td>工程同事</td><td>会不会崩、能不能复现</td><td>「16 节 0 失败、每课 1 条连接，190 项单测，断线能续跑，ticket 过期和中断续跑都演练过」</td></tr><tr><td>算法同行</td><td>你这指标是不是调出来的</td><td>「017 是同一批 25 条上调出来的，所以我另取了 008 做盲测——结果 0 TP」</td></tr><tr><td>管理者</td><td>还要多久、卡在哪</td><td>「卡在一件事：事件切分规则跨课不成立。修它得先有开发样本，不是加人加时间」</td></tr></tbody></table></div>
+<blockquote><p>本章按「拿着需求原文来提意见的人」最可能问的 <b>27 个问题</b>整理应答口径。11.1–11.4 为 27 问（其中 11.1 的 Q8.1 为 2026-11-11 后补，编号不重排，避免正文交叉引用失效），11.5 是三个关于工作方式的追问。<br>回答原则：<b>先给结论，再给数字，最后主动说局限。</b> 任何一处只报喜不报忧，后面都会被追问穿。</p></blockquote>
+<h4>提问者类型与应答口径</h4>
+<div class="tw"><table><thead><tr><th>提问者</th><th>关注点</th><th>一句话口径</th></tr></thead><tbody><tr><td>导师 / 验收方</td><td>达标了没有、证据在哪</td><td>「平台模型延迟 P95 5.0 秒过了；017 全课 v14 是 96.9%/91.2%，豆包是 93.55%/85.29%，但 008 无偏盲审是 0%，卡在事件切分粒度」</td></tr><tr><td>工程同事</td><td>会不会崩、能不能复现</td><td>「16 节 0 失败、每课 1 条连接，190 项单测，断线能续跑，ticket 过期和中断续跑都演练过」</td></tr><tr><td>算法同行</td><td>你这指标是不是调出来的</td><td>「017 是同一批 25 条上调出来的，所以我另取了 008 做盲测——结果 0 TP」</td></tr><tr><td>管理者</td><td>还要多久、卡在哪</td><td>「卡在一件事：事件切分规则跨课不成立。修它得先有开发样本，不是加人加时间」</td></tr></tbody></table></div>
 <hr>
 <h4>11.1 目标与口径（一定会先问这些）</h4>
 <p><b>Q1：这个课题一句话说清要做什么？</b><br>从连续课堂语音里，判断教师在哪些时刻发起了「请学生作答」的互动，输出带起止时间、类型、证据和结束状态的区间。它不识别谁举手，只识别「老师什么时候在要人回答」，作为后续动作分析的上游信号。</p>
@@ -2289,7 +2289,7 @@ python3 scripts/evaluate_events.py \
 <ul>
 <li><b>第 1 条「哪一块怎么做的去识别是老师在说话提问」——前提需要纠正</b>：本系统<b>不做说话人分离</b>，也不判断「这句话是不是老师在说」。它判断的是「这句话是不是一次作答邀请」。课堂音频里学生齐答、教师复读都会进来，靠的是文本语义与上下文窗口，不是声纹。这一点在 <a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a> 1.2 与「不做什么」里已写明；如果评审期望「先分谁在说、再看说了什么」，那是另一条技术路线，需要单独评估。</li>
 <li><b>第 4 条（1.3 不必写字段详细解释）、第 11 条（2.7 不要罗列字段）——是修改指令，不是问题</b>：已按意见处理，1.3 收敛为「输入一句话 / 输出一句话 + 指向 2.7」，字段逐个说明只在 2.7 出现一次。</li>
-<li><b>第 13 条（md 分类）——属于仓库结构整理，不是文档内容问题</b>：docs/ 原有 79 个文件，混有 5 个 <code>.bak</code>、实验记录、审计、汇报、需求原文等多类。已处理：新增 <a class="docref" href="#d-README"><code>docs/README.md</code></a> 总索引（九类，标现行/历史），5 个 <code>.bak</code> 移入 <code>docs/archive/</code> 并在 <code>.gitignore</code> 排除；随后执行<b>分类移动 + 引用全量改写</b>，所有文档路径统一为 <code>docs/&lt;类别&gt;/&lt;文件&gt;.md</code>，并新增 <code>scripts/check_doc_links.py</code> 做机械校验（当前 417 处引用 0 失效，已接入单测）。方案与取舍见 <a class="docref" href="#d-01-方案－文档分类与索引-2026-11-12"><code>docs/01-方案/文档分类与索引-2026-11-12.md</code></a>。</li>
+<li><b>第 13 条（md 分类）</b>：已按用途分九类（需求、方案、决策与约定、实验记录、标注与复核、验收与交付、审计、归档），每类一个目录；<a class="docref" href="#d-README"><code>docs/README.md</code></a> 为总索引，逐份标明「现行 / 历史」。所有交叉引用已统一为「类别/文件名」写法，任意一份文档里的引用都能直接打开。</li>
 <li><b>第 14 条（需求逐条确认在哪保存）——是核对任务</b>，产出见 <a class="docref" href="#d-05-验收与交付－需求对照-交付物索引"><code>docs/05-验收与交付/需求对照-交付物索引.md</code></a>。</li>
 <li><b>第 15 条为空</b>，无内容。</li>
 </ul>
@@ -3893,7 +3893,7 @@ python3 scripts/evaluate_events.py \
 <p>本文记录代码中实际生效的 Prompt、模型输出契约和确定性后处理规则。规则引用 <code>DECISIONS.md</code> 的 D 编号；本文不新增口径。</p>
 <h3>1. 生效配置</h3>
 <div class="tw"><table><thead><tr><th>项</th><th>生效值</th><th>来源</th></tr></thead><tbody><tr><td>模型通道</td><td>OpenAI 兼容网关 <code>https://narrows-gateway.test.seewo.com/v1/chat/completions</code></td><td>D-024</td></tr><tr><td>模型</td><td><code>doubao-seed-2-0-lite-260428</code></td><td>D-024</td></tr><tr><td>reasoning</td><td><code>reasoning_effort=none</code></td><td>D-024</td></tr><tr><td>首判 Prompt</td><td><code>nlp-intent-v3</code>（<code>SYSTEM_PROMPT_V3</code>）</td><td>D-011、D-012</td></tr><tr><td>二遍召回 Prompt</td><td><code>REFINE_PROMPT</code>，缓存键前缀 <code>refine-v2:&lt;model&gt;</code></td><td>D-014、D-024</td></tr><tr><td>门控</td><td><code>v3</code>（任意疑问词 + 少于 4 个汉字的残句过滤）</td><td>D-011、D-012</td></tr><tr><td>上下文窗口</td><td>最近 20,000 ms</td><td>D-010</td></tr><tr><td>单次输出上限</td><td>300 token</td><td><code>DEFAULT_MAX_TOKENS</code></td></tr><tr><td>二遍召回开关</td><td>默认开启；<code>SEEWO_LLM_REFINE=0</code> 关闭</td><td>D-014</td></tr><tr><td>模型计费</td><td>输入 0.48、输出 2.88、缓存命中 0.12 元/百万 token</td><td>D-024</td></tr></tbody></table></div>
-<p>默认版本由 <code>DEFAULT_PROMPT_VERSION = "nlp-intent-v3"</code> 决定。<code>.env</code> 未设置 <code>SEEWO_LLM_PROMPT_VERSION</code> 时使用 v3；只有显式设置 <code>SEEWO_LLM_PROMPT_VERSION=nlp-intent-v4</code> 才切到 v4。<code>classroom_intent/nlp.py</code> 中的 <code>SYSTEM_PROMPT = SYSTEM_PROMPT_V4</code> 只是模块级别名，实际选择走 <code>PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)</code>，未知版本回退 v3。</p>
+<p>默认版本由 <code>DEFAULT_PROMPT_VERSION = "nlp-intent-v3"</code> 决定。环境变量 <code>SEEWO_LLM_PROMPT_VERSION</code> 未设置时使用 v3；只有显式设置 <code>SEEWO_LLM_PROMPT_VERSION=nlp-intent-v4</code> 才切到 v4。<code>classroom_intent/nlp.py</code> 中的 <code>SYSTEM_PROMPT = SYSTEM_PROMPT_V4</code> 只是模块级别名，实际选择走 <code>PROMPT_BY_VERSION.get(prompt_version, SYSTEM_PROMPT_V3)</code>，未知版本回退 v3。</p>
 <h3>2. 系统 Prompt（实际生效：<code>nlp-intent-v3</code>）</h3>
 <pre class="code"><code>
 你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
@@ -4096,15 +4096,15 @@ user:
 <li><b>007 的 degraded=1 原因未落盘，属不可追溯的已知降级</b>。</li>
 </ul>
 <h3>5. 后续建议与合规声明</h3>
-<p>建议按以下顺序推进：</p>
+<p>后续工作按优先级分四步：</p>
 <ol>
-<li>004、010、013 三门为英语课：010 / 013 经人工抽听，分别有 13 / 22 条作答邀请漏检；004 经英文占比核实（中位 0.51）判定为英语授课，密度 0.11，除 010 / 013 外最低（010 为 0.00、013 为 0.02）。本版不纳入中文质量分母，下一阶段再补英文门控与 Prompt。</li>
-<li>为“同一学生同一道题的连续追问”另找开发样本，设计切分粒度规则；008 只用于最终盲测。</li>
-<li>增加 hand 类人工标注课程，单独统计 hand 的 P/R，避免总体指标掩盖小类问题。</li>
-<li>在断连路径补片段级检查点续跑；保留整课重放作为最后兜底，并记录重复处理范围。</li>
-<li>汇报时分开写“017 开发/留出口径”“008 无偏口径”“豆包模型口径”，不把单课指标外推为跨课结论。</li>
+<li><b>补齐英文课</b>：004、010、013 三门为英语授课——010 / 013 经人工抽听，各有 13 / 22 条作答邀请未被识别；004 经英文占比核实（中位 0.51）。004 的事件密度为 0.11，除 010（0.00）、013（0.02）外最低。这三门暂不纳入中文质量分母，下一阶段补英文门控与 Prompt。</li>
+<li><b>事件切分</b>：为“同一学生同一道题的连续追问”另找开发样本，设计切分粒度规则；008 只用于最终盲测，不参与调参。</li>
+<li><b>标注扩样</b>：增加 hand 类人工标注课程，单独统计 hand 的 P/R，避免总体指标掩盖小类问题。</li>
+<li><b>工程兜底</b>：在断连路径补片段级检查点续跑；整课重放保留为最后兜底，并记录重复处理范围。</li>
 </ol>
-<p>合规声明：课堂数据仅用于本课题测试；凭据只在本机 <code>.env</code>，未进代码、日志或报告。</p>
+<p><b>口径声明</b>：三类口径分开报告——017 开发/留出、008 无偏、豆包模型；单课指标不外推为跨课结论。</p>
+<p><b>数据合规</b>：课堂音频仅用于本课题测试，不用于其他用途；模型调用凭据只保存在本机环境变量，未写入代码、日志或报告。</p>
 </article>
 <article id="d-05-验收与交付－演示脚本">
 <div class="doc-head"><span class="path">docs/05-验收与交付/演示脚本.md</span><a href="#top">↑ 回到导航</a></div>
@@ -4120,7 +4120,7 @@ user:
 <p>live 实际事件（<code>data/demo/demo_001_3min/live/events_print.txt</code> 的 <code>event_count=5</code>）：</p>
 <div class="tw"><table><thead><tr><th>#</th><th>区间</th><th>类型</th><th>结束状态</th></tr></thead><tbody><tr><td>1</td><td>0–32.5s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_superseded</code></td></tr><tr><td>2</td><td>33.74–41.28s</td><td><code>invite_stand_answer</code></td><td><code>closed_superseded</code></td></tr><tr><td>3</td><td>67.576–89.6s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_superseded</code></td></tr><tr><td>4</td><td>89.6–166.36s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_superseded</code></td></tr><tr><td>5</td><td>166.36–180s</td><td><code>invite_answer_unspecified</code></td><td><code>closed_course_end</code></td></tr></tbody></table></div>
 <p>lookup 反查第一条事件中点：<code>lookup_at_ms=16250</code>，命中第 1 条 <code>0–32.5s</code>。</p>
-<h3>2. P2 修复内容</h3>
+<h3>2. 附：演示路径对应的两处修复（不影响复现，可跳过）</h3>
 <p>P2 处理实时路径的两个问题，没有新增规则参数。</p>
 <h4>2.1 点名片段合并前检查间隔</h4>
 <p><code>classroom_intent/fsm.py</code> 的 <code>_apply_addressee_policy()</code> 调用处新增间隔判断：</p>
@@ -4486,7 +4486,7 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 30000 --analyzer nlp
 <h3>二、第 3.1 节「验收目标」逐条</h3>
 <div class="tw"><table><thead><tr><th>#</th><th>要求</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>24</td><td>完整运行：全部课程从原始音频开始、实际调用 ASR、完成分析与区间输出</td><td>16 门批处理（12 completed + 4 续跑 skipped）+ 017 单跑；<code>data/runs/s3_day_001_016_1x_20261111/</code></td><td>✅ 具备</td></tr><tr><td>25</td><td>列出<b>处理失败</b></td><td><code>batch_manifest.json</code> 的 <code>failures</code>；本批 0 失败</td><td>✅ 具备（无失败可列）</td></tr><tr><td>26</td><td>列出<b>数据缺失</b></td><td><code>batch_plan.json</code> 的 <code>missing</code>；本批 0 缺失</td><td>✅ 具备（无缺失可列）</td></tr><tr><td>27</td><td>列出<b>课程尾部未处理</b></td><td><code>manifest.json</code> 的 <code>tail_unprocessed_ms</code>；17 课全为 0</td><td>✅ 具备</td></tr><tr><td>28</td><td>识别质量：Precision ≥ 90%、Recall ≥ 85%</td><td>017 全课 v14：P 96.9% / R 91.2%（34 标注窗口）；豆包 93.55% / 85.29%</td><td>⚠️ <b>仅 017 达标</b>；008 无偏盲审 0/0</td></tr><tr><td>29</td><td><b>三类分别统计</b>正确/误报/漏报</td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a> §3「三类分开」：unspecified 18/0/1、stand 13/1/2、hand 8/5</td><td>✅ 具备</td></tr><tr><td>30</td><td>附<b>具体案例</b></td><td><a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a> §3 四个错例（含时间 + 原话 + 原因）</td><td>✅ 具备</td></tr><tr><td>31</td><td>实时性：至少一节完整课程 <b>1 倍速</b>输入</td><td>017 整课：音频 2032.83 s / 墙钟 2033.86 s</td><td>✅ 具备</td></tr><tr><td>32</td><td>首次结果 <b>P95 ≤ 30 秒</b></td><td>P95 6.988 s（30 个最终事件）；<a class="docref" href="#d-03-实验记录－S4-延迟统计"><code>docs/03-实验记录/S4-延迟统计.md</code></a> 文末节</td><td>✅ 具备</td></tr><tr><td>33</td><td>从「能判断意图的那段语音结束」开始计时</td><td><code>total_latency = output_wall - evidence_end</code>；口径见 <a class="docref" href="#d-03-实验记录－S4-延迟统计"><code>docs/03-实验记录/S4-延迟统计.md</code></a></td><td>✅ 具备</td></tr><tr><td>34</td><td>分别记录 <b>ASR、模型、整体</b>耗时</td><td>排队 3,790 / 模型 4,089 / 落盘 15 / 总体 6,988 ms；ASR 为上界 4,013（已标注）</td><td>⚠️ <b>ASR 是上界，非实测</b></td></tr><tr><td>35</td><td>待处理数据<b>不应持续堆积</b></td><td>队列高水位 2–3；<code>tail_unprocessed_ms=0</code></td><td>✅ 具备</td></tr></tbody></table></div>
 <h3>三、第 4 节「约束」</h3>
-<div class="tw"><table><thead><tr><th>#</th><th>约束</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>36</td><td>3 天目标窗口</td><td><a class="docref" href="#d-05-验收与交付－执行计划-2026-11-11"><code>docs/05-验收与交付/执行计划-2026-11-11.md</code></a>（内部排期）</td><td>✅ 已完成</td></tr><tr><td>37</td><td>不实现视觉识别</td><td>同 #19</td><td>✅</td></tr><tr><td>38</td><td>指定的 ASR 文档（inner-cloud 链接）</td><td>该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 <a class="docref" href="#d-90-归档－阻塞清单-ASR接入"><code>docs/90-归档/阻塞清单-ASR接入.md</code></a></td><td>⚠️ 原始链接不可用，已用替代依据</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>#</th><th>约束</th><th>落在哪</th><th>状态</th></tr></thead><tbody><tr><td>36</td><td>3 天目标窗口</td><td><a class="docref" href="#d-05-验收与交付－执行计划-2026-11-11"><code>docs/05-验收与交付/执行计划-2026-11-11.md</code></a>（排期与执行记录）</td><td>✅ 已完成</td></tr><tr><td>37</td><td>不实现视觉识别</td><td>同 #19</td><td>✅</td></tr><tr><td>38</td><td>指定的 ASR 文档（inner-cloud 链接）</td><td>该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 <a class="docref" href="#d-90-归档－阻塞清单-ASR接入"><code>docs/90-归档/阻塞清单-ASR接入.md</code></a></td><td>⚠️ 原始链接不可用，已用替代依据</td></tr></tbody></table></div>
 <h3>四、结论</h3>
 <p><b>38 条里：33 条完全具备，4 条部分具备，1 条原始依据不可用。</b></p>
 <p>四类"部分具备"及原因：</p>
@@ -5584,7 +5584,7 @@ PY
 </ul>
 <p>已把同一检查挂进 <code>unittest discover</code>，漏改会直接变红。</p>
 </article>
-<script type="application/json" id="doc-manifest">{"README.md": "121b3b0afcb9", "01-方案/spec.md": "516dc55dd7fb", "00-需求/ASR接口摘要-2025-05-26.md": "0b0e8208623c", "00-需求/需求原文-2026-11-09.md": "40f967ff1427", "05-验收与交付/汇总报告.md": "a78a3eb4e880", "03-实验记录/S4-延迟统计.md": "1f4f4ce688cb", "03-实验记录/S4-门控对比-017.md": "e03413679c29", "01-方案/课题全景说明-2026-11-11.md": "46442cb16668", "03-实验记录/实验记录-豆包模型-017-2026-11-11.md": "1fb151e230e9", "05-验收与交付/成本核算-问答模型-2026-11-11.md": "de21e1607be0", "90-归档/给导师的问题清单-2026-11-10.md": "5271c78de47e", "90-归档/阻塞清单-ASR接入.md": "c8e1ffaf34e3", "90-归档/MISTAKE-LOG.md": "afc873fc9328", "06-审计/data-qc-2026-11-10.md": "7e38df6f8fc6", "06-审计/文档同步核查-2026-11-12.md": "6a4f652761dc", "06-审计/parallel-事件级标注草稿.md": "92f9697f9fb6", "03-实验记录/实验记录-017.md": "f397290851c6", "03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md": "037c8fdeb242", "03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md": "1a3cc669d3b8", "03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md": "83ffaa6c66ba", "03-实验记录/S5-D016点名类型映射-017-0-1200s.md": "b0aacc17ee4a", "03-实验记录/S5-事件级评估-017-0-1200s.md": "f8c55c00e356", "04-标注与复核/标注口径-017-人工判定.md": "ac09d54b8a02", "06-审计/parallel-终审-2026-11-11.md": "ca6c834326cc", "05-验收与交付/进展汇报.md": "db80767db59c", "05-验收与交付/演示脚本.md": "c7cf293f3a9b", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a", "03-实验记录/S14-010-013语言分布核查.md": "482db1ee811f", "03-实验记录/S13-008无偏验证结果.md": "617ef8a20427", "03-实验记录/S12-008无偏验证预注册.md": "b891028a0299", "03-实验记录/S11-017精度修复-v12到v14.md": "fbb3b2ff562e", "03-实验记录/S10-017最终盲测与全课指标.md": "2616fb8b17e1", "05-验收与交付/最终Prompt.md": "b01a466ac99b", "03-实验记录/S2-联调记录.md": "dfdb29497109", "05-验收与交付/模型切换影响清单-豆包-2026-11-11.md": "ed46da446fbf", "05-验收与交付/进度变化-2026-11-11.md": "b0bb5a110c03", "01-方案/实时问答分析方案.md": "5986bf74f2ce", "06-审计/parallel-数字与交付审计.md": "47ab1d4f2182", "06-审计/parallel-验收矩阵.md": "8796d18deda7", "06-审计/parallel-017-final核对.md": "78d9e95cf6a7", "06-审计/parallel-线程解耦审查.md": "bd06388dd586", "03-实验记录/S8-001-003非目标误报修复.md": "b97435df7610", "06-审计/parallel-017-decoupled复盘.md": "91fb4a205c9f", "05-验收与交付/执行计划-2026-11-11.md": "500095b1990a", "05-验收与交付/进展汇报（自己看）.md": "8d1e629e73cf", "03-实验记录/S3-批处理记录.md": "8d65d78b6701", "06-审计/parallel-事件级复核流程.md": "205814b92b4e", "06-审计/parallel-标注一致性审查-017.md": "dfd43cf3ff8b", "06-审计/parallel-17课批处理预算.md": "a646f1ebcffd", "06-审计/parallel-17节验收核对口径.md": "bb090eac9e1a", "05-验收与交付/配置说明.md": "815982619ada", "05-验收与交付/DoD-验收清单.md": "e5738c2a3c44", "05-验收与交付/需求对照-交付物索引.md": "a08a63a7f1c5", "04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md": "9c212f933425", "04-标注与复核/人工复核-001短事件-2026-11-11.md": "69f6ed6c0b92", "03-实验记录/S9-017留出集复核-1200-1800.md": "3a807fbeb2e6", "03-实验记录/S7-跨课程v10重分析-001-003.md": "713bb0299e30", "03-实验记录/S6-hand类关键词预筛-001-003.md": "678fde841d44", "02-决策与约定/每日三问.md": "67750b8e82b9", "02-决策与约定/同步策略.md": "6e6fb2c232a3", "02-决策与约定/注意事项.md": "27b89f0b3cdb", "01-方案/导师汇报方案-2026-11-10.md": "ea2d3f784320", "02-决策与约定/协作约定-2026-11-11.md": "79db6ad66905", "01-方案/文档分类与索引-2026-11-12.md": "21ef083eee1d", "01-方案/汇报方案.md": "bf283b368f00", "05-验收与交付/17课问答总览.md": "2697054c6840", "05-验收与交付/典型案例.md": "053fe63f4a07"}</script>
+<script type="application/json" id="doc-manifest">{"README.md": "121b3b0afcb9", "01-方案/spec.md": "c7b6054f6699", "00-需求/ASR接口摘要-2025-05-26.md": "0b0e8208623c", "00-需求/需求原文-2026-11-09.md": "40f967ff1427", "05-验收与交付/汇总报告.md": "46f596271c00", "03-实验记录/S4-延迟统计.md": "1f4f4ce688cb", "03-实验记录/S4-门控对比-017.md": "e03413679c29", "01-方案/课题全景说明-2026-11-11.md": "59a1786eed9c", "03-实验记录/实验记录-豆包模型-017-2026-11-11.md": "1fb151e230e9", "05-验收与交付/成本核算-问答模型-2026-11-11.md": "de21e1607be0", "90-归档/给导师的问题清单-2026-11-10.md": "5271c78de47e", "90-归档/阻塞清单-ASR接入.md": "c8e1ffaf34e3", "90-归档/MISTAKE-LOG.md": "afc873fc9328", "06-审计/data-qc-2026-11-10.md": "7e38df6f8fc6", "06-审计/文档同步核查-2026-11-12.md": "6a4f652761dc", "06-审计/parallel-事件级标注草稿.md": "92f9697f9fb6", "03-实验记录/实验记录-017.md": "f397290851c6", "03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md": "037c8fdeb242", "03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md": "1a3cc669d3b8", "03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md": "83ffaa6c66ba", "03-实验记录/S5-D016点名类型映射-017-0-1200s.md": "b0aacc17ee4a", "03-实验记录/S5-事件级评估-017-0-1200s.md": "f8c55c00e356", "04-标注与复核/标注口径-017-人工判定.md": "ac09d54b8a02", "06-审计/parallel-终审-2026-11-11.md": "ca6c834326cc", "05-验收与交付/进展汇报.md": "db80767db59c", "05-验收与交付/演示脚本.md": "3c603e18c70e", "05-验收与交付/逐课分析结果-16课.md": "68b89709f88a", "03-实验记录/S14-010-013语言分布核查.md": "482db1ee811f", "03-实验记录/S13-008无偏验证结果.md": "617ef8a20427", "03-实验记录/S12-008无偏验证预注册.md": "b891028a0299", "03-实验记录/S11-017精度修复-v12到v14.md": "fbb3b2ff562e", "03-实验记录/S10-017最终盲测与全课指标.md": "2616fb8b17e1", "05-验收与交付/最终Prompt.md": "8f3c223744a9", "03-实验记录/S2-联调记录.md": "dfdb29497109", "05-验收与交付/模型切换影响清单-豆包-2026-11-11.md": "ed46da446fbf", "05-验收与交付/进度变化-2026-11-11.md": "b0bb5a110c03", "01-方案/实时问答分析方案.md": "5986bf74f2ce", "06-审计/parallel-数字与交付审计.md": "47ab1d4f2182", "06-审计/parallel-验收矩阵.md": "8796d18deda7", "06-审计/parallel-017-final核对.md": "78d9e95cf6a7", "06-审计/parallel-线程解耦审查.md": "bd06388dd586", "03-实验记录/S8-001-003非目标误报修复.md": "b97435df7610", "06-审计/parallel-017-decoupled复盘.md": "91fb4a205c9f", "05-验收与交付/执行计划-2026-11-11.md": "500095b1990a", "05-验收与交付/进展汇报（自己看）.md": "8d1e629e73cf", "03-实验记录/S3-批处理记录.md": "8d65d78b6701", "06-审计/parallel-事件级复核流程.md": "205814b92b4e", "06-审计/parallel-标注一致性审查-017.md": "dfd43cf3ff8b", "06-审计/parallel-17课批处理预算.md": "a646f1ebcffd", "06-审计/parallel-17节验收核对口径.md": "bb090eac9e1a", "05-验收与交付/配置说明.md": "815982619ada", "05-验收与交付/DoD-验收清单.md": "e5738c2a3c44", "05-验收与交付/需求对照-交付物索引.md": "a344531fcd11", "04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md": "9c212f933425", "04-标注与复核/人工复核-001短事件-2026-11-11.md": "69f6ed6c0b92", "03-实验记录/S9-017留出集复核-1200-1800.md": "3a807fbeb2e6", "03-实验记录/S7-跨课程v10重分析-001-003.md": "713bb0299e30", "03-实验记录/S6-hand类关键词预筛-001-003.md": "678fde841d44", "02-决策与约定/每日三问.md": "67750b8e82b9", "02-决策与约定/同步策略.md": "6e6fb2c232a3", "02-决策与约定/注意事项.md": "27b89f0b3cdb", "01-方案/导师汇报方案-2026-11-10.md": "ea2d3f784320", "02-决策与约定/协作约定-2026-11-11.md": "79db6ad66905", "01-方案/文档分类与索引-2026-11-12.md": "21ef083eee1d", "01-方案/汇报方案.md": "bf283b368f00", "05-验收与交付/17课问答总览.md": "2697054c6840", "05-验收与交付/典型案例.md": "053fe63f4a07"}</script>
 <footer>
 「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>
 本页由 <code>scripts/build_req_map.py</code> 生成：需求表取自 <code>docs/05-验收与交付/需求对照-交付物索引.md</code>，正文取自 docs/ 下的原始 Markdown，共内嵌 67 份。索引或正文更新后重跑即可同步。<br>
