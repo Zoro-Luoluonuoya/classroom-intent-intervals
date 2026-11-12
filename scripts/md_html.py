@@ -24,13 +24,22 @@ OL = re.compile(r"^(\s*)\d+[.)]\s+(.*)$")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 
 
-def inline(text: str, resolver=None, code_resolver=None) -> str:
+def inline(text: str, resolver=None, code_resolver=None, img_resolver=None) -> str:
     """行内格式：先转义，再替换。
 
     resolver(url)      → 处理 [文本](url) 链接，返回 href 或 None
     code_resolver(ref) → 处理 `行内代码`，若它其实是个文档路径，就变成可点锚点
     """
     out = html.escape(text, quote=False)
+
+    def _img(m):
+        alt, src = m.group(1), m.group(2)
+        href = img_resolver(src) if img_resolver else None
+        if not href:
+            href = html.escape(src, quote=True)
+        return f'<img alt="{alt}" src="{href}" style="max-width:100%;height:auto">'
+
+    out = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _img, out)
 
     def _code(m):
         label = m.group(1)                 # 已转义，直接输出
@@ -55,22 +64,22 @@ def inline(text: str, resolver=None, code_resolver=None) -> str:
     return out
 
 
-def _table(rows: list[str], resolver, code_resolver=None) -> str:
+def _table(rows: list[str], resolver, code_resolver=None, img_resolver=None) -> str:
     def cells(line):
         return [c.strip() for c in line.strip().strip("|").split("|")]
 
     head = cells(rows[0])
     body = [cells(r) for r in rows[1:]]
     out = ['<div class="tw"><table><thead><tr>']
-    out += [f"<th>{inline(c, resolver, code_resolver)}</th>" for c in head]
+    out += [f"<th>{inline(c, resolver, code_resolver, img_resolver)}</th>" for c in head]
     out.append("</tr></thead><tbody>")
     for r in body:
-        out.append("<tr>" + "".join(f"<td>{inline(c, resolver, code_resolver)}</td>" for c in r) + "</tr>")
+        out.append("<tr>" + "".join(f"<td>{inline(c, resolver, code_resolver, img_resolver)}</td>" for c in r) + "</tr>")
     out.append("</tbody></table></div>")
     return "".join(out)
 
 
-def md_to_html(text: str, resolver=None, code_resolver=None) -> str:
+def md_to_html(text: str, resolver=None, code_resolver=None, img_resolver=None) -> str:
     text = COMMENT.sub("", text)
     lines = text.split("\n")
     out: list[str] = []
@@ -98,7 +107,7 @@ def md_to_html(text: str, resolver=None, code_resolver=None) -> str:
         m = HEADING.match(raw)
         if m:
             lvl = min(len(m.group(1)) + 1, 6)  # 文档 h1 → 页面 h2
-            out.append(f"<h{lvl}>{inline(m.group(2), resolver, code_resolver)}</h{lvl}>")
+            out.append(f"<h{lvl}>{inline(m.group(2), resolver, code_resolver, img_resolver)}</h{lvl}>")
             i += 1
             continue
 
@@ -113,7 +122,7 @@ def md_to_html(text: str, resolver=None, code_resolver=None) -> str:
             while i < n and lines[i].lstrip().startswith("|"):
                 rows.append(lines[i])
                 i += 1
-            out.append(_table(rows, resolver, code_resolver))
+            out.append(_table(rows, resolver, code_resolver, img_resolver))
             continue
 
         if raw.lstrip().startswith(">"):
@@ -121,7 +130,7 @@ def md_to_html(text: str, resolver=None, code_resolver=None) -> str:
             while i < n and lines[i].lstrip().startswith(">"):
                 buf.append(lines[i].lstrip()[1:].lstrip())
                 i += 1
-            out.append("<blockquote>" + md_to_html("\n".join(buf), resolver, code_resolver) + "</blockquote>")
+            out.append("<blockquote>" + md_to_html("\n".join(buf), resolver, code_resolver, img_resolver) + "</blockquote>")
             continue
 
         if UL.match(raw) or OL.match(raw):
@@ -136,9 +145,9 @@ def md_to_html(text: str, resolver=None, code_resolver=None) -> str:
                 indent = len((mu or mo).group(1))
                 body = (mu or mo).group(2)
                 if indent >= 2:
-                    out.append(f'<li class="sub">{inline(body, resolver, code_resolver)}</li>')
+                    out.append(f'<li class="sub">{inline(body, resolver, code_resolver, img_resolver)}</li>')
                 else:
-                    out.append(f"<li>{inline(body, resolver, code_resolver)}</li>")
+                    out.append(f"<li>{inline(body, resolver, code_resolver, img_resolver)}</li>")
                 i += 1
             out.append(f"</{tag}>")
             continue
@@ -155,7 +164,7 @@ def md_to_html(text: str, resolver=None, code_resolver=None) -> str:
         ):
             buf.append(lines[i].strip())
             i += 1
-        out.append("<p>" + "<br>".join(inline(b, resolver, code_resolver) for b in buf) + "</p>")
+        out.append("<p>" + "<br>".join(inline(b, resolver, code_resolver, img_resolver) for b in buf) + "</p>")
 
     if in_code:
         out.append("</code></pre>")

@@ -35,5 +35,15 @@ class MarkdownToHtmlTests(unittest.TestCase):
         self.assertIn("<h2>一级</h2>", out)
 
 
+    def test_image_becomes_data_uri_with_resolver(self):
+        md = "![流程图](代码流程图.svg)\n"
+        out = md_to_html(md, img_resolver=lambda src: "data:image/svg+xml;base64,AAAA")
+        self.assertIn('<img alt="流程图" src="data:image/svg+xml;base64,AAAA"', out)
+
+    def test_image_without_resolver_keeps_src(self):
+        md = "![图](a.svg)\n"
+        out = md_to_html(md)
+        self.assertIn('<img alt="图" src="a.svg"', out)
+
 if __name__ == "__main__":
     unittest.main()

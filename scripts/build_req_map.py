@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import html
 import json
@@ -133,6 +134,27 @@ def pack_rel(r: str) -> str:
         return r
     head, rest = r.split("/", 1)
     return f"{PACK_RENUM.get(head, head)}/{rest}"
+
+
+IMG_MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+
+
+def inline_image(src: str, rel_doc: str) -> str | None:
+    """本地图片 → data URI（单文件导航图也能显示）；外部链接原样返回 None。"""
+    if src.startswith(("http://", "https://", "data:")):
+        return None
+    cand = (DOCS / rel_doc).parent / src.split("?")[0]
+    cand = cand.resolve()
+    try:
+        cand.relative_to(DOCS.resolve())
+    except ValueError:
+        return None
+    mime = IMG_MIME.get(cand.suffix.lower())
+    if not cand.is_file() or not mime:
+        return None
+    b64 = base64.b64encode(cand.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
 
 
 def resolve(ref: str) -> str | None:
@@ -480,7 +502,10 @@ def build() -> str:
             rel2 = resolve(ref)
             return anchor(rel2) if rel2 else None
 
-        page.append(md_to_html(docs[rel], resolver=res, code_resolver=code_res))
+        def img_res(src, _self=rel):
+            return inline_image(src, _self)
+
+        page.append(md_to_html(docs[rel], resolver=res, code_resolver=code_res, img_resolver=img_res))
         page.append("</article>")
 
     manifest = {rel: hashlib.sha1(text.encode("utf-8")).hexdigest()[:12] for rel, text in docs.items()}
