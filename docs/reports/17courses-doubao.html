@@ -31,7 +31,7 @@ pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;ov
 footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 </style></head><body>
 <header><div class="wrap">
-<h1>17 课全量轮 · 模型调用与结果</h1><p class="sub">doubao-seed-2-0-lite-260428 · 门控 v3 · 规则 v14 · 冷启动缓存</p>
+<h1>17 课全量轮 · 模型调用与结果</h1><p class="sub">doubao-seed-2-0-lite-260428 · 门控 v3 · 冷启动缓存</p>
 <p class="sub" style="margin-top:8px;font-size:13.5px">这一轮与前三份报告的区别：v12 / v14 是<b>规则重放</b>（0 次模型调用），本报告是<b>实际调用模型</b>的轮次——1,296 次调用、冷启动缓存、逐课计费。</p>
 </div></header><div class="wrap">
 <h2>1. 测试场景</h2>
@@ -88,7 +88,7 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 或
 {&quot;intent_types&quot;: [], &quot;confidence&quot;: 0.0, &quot;reason&quot;: &quot;无学生回应/纯事务&quot;}</pre></details>
 <h2>3. 本轮改动</h2>
-<table><tbody><tr><th style='width:180px'>D-024 换模型</th><td>意图分析从平台 NLP 切到豆包网关，并开始按 token 计费；同一批片段可比</td></tr><tr><th>v14 规则</th><td>D-019 教师话语过滤与长片段边界、D-020 相邻问题拆分、D-022 课堂事务排除、D-023 任务说明与过渡边界</td></tr><tr><th>缓存策略</th><td>按「模型 + Prompt 版本 + 窗口文本」写 SQLite；本轮全冷启动，用于测真实成本</td></tr></tbody></table>
+<table><tbody><tr><th style='width:180px'>D-024 换模型</th><td>意图分析从平台 NLP 切到豆包网关，并开始按 token 计费；同一批片段可比</td></tr><tr><th>规则侧改动</th><td>D-019 教师话语过滤与长片段边界、D-020 相邻问题拆分、D-022 课堂事务排除、D-023 任务说明与过渡边界</td></tr><tr><th>口径提示</th><td>本轮逐课事件合计 <b>395</b> 条；v14 定稿重放为 <b>360</b> 条（001–016 共 328、017 为 32）。两次运行不可互比——二遍触发次数与规则收口都不同，本表数字只对本轮费用负责。</td></tr><tr><th>缓存策略</th><td>按「模型 + Prompt 版本 + 窗口文本」写 SQLite；本轮全冷启动，用于测真实成本</td></tr></tbody></table>
 <h2>4. 结果（17 课逐课）</h2>
 <table><thead><tr><th>课</th><th>分钟</th><th>片段</th><th>调用</th><th>其中二遍</th><th>预测事件</th><th>密度</th><th>费用(元)</th><th>元/30 分钟</th><th>降级</th></tr></thead><tbody>
 <tr><td class="n">001</td><td>36.2</td><td>104</td><td>77</td><td>17</td><td>25</td><td>0.69</td><td>0.040788</td><td>0.0338</td><td>0</td></tr>
@@ -110,7 +110,7 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 <tr><td class="n">017</td><td>33.9</td><td>152</td><td>105</td><td>31</td><td>31</td><td>0.91</td><td>0.053965</td><td>0.0478</td><td>0</td></tr>
 <tr><td class="n"><b>合计</b></td><td><b>676.5</b></td><td><b>1708</b></td><td><b>1296</b></td><td><b>417</b></td><td><b>395</b></td><td><b>—</b></td><td><b>0.656388</b></td><td><b>0.0291</b></td><td><b>1</b></td></tr>
 </tbody></table>
-<p class="sub" style="margin-top:10px;font-size:13px">017 是唯一有冻结真值的课：本轮的 31 条预测在 34 个标注窗口上为 <b>P 93.55% / R 85.29%</b>（TP 29 / FP 2 / FN 5）；另 16 课无人工真值，只能报事件数与费用，不能报 P/R。</p>
+<p class="sub" style="margin-top:10px;font-size:13px">017 是唯一有冻结真值的课：本轮的 31 条预测在 34 个标注窗口上为 <b>P 93.55% / R 85.29%</b>（TP 29 / FP 2 / FN 5）；另 16 课无人工真值，只能报事件数与费用，不能报 P/R。<br>同一门 017 在 v14 定稿重放中是 32 条（P 96.88% / R 91.18%）——本轮二遍触发 31 次、重放 28 次，属两次运行差异，两个数不互比。</p>
 <h2>5. 失败案例</h2>
 <table><thead><tr><th>类型</th><th>表现</th><th>归因</th></tr></thead><tbody><tr><td><b>英语课整类失效</b></td><td>010 预测 0 条、013 预测 1 条、004 预测 4 条（密度 0.00 / 0.02 / 0.11）</td><td>中文门控与中文 Prompt 对英语课堂不适用；010 / 013 人工抽听各有 13 / 22 条作答邀请未被识别</td></tr><tr><td><b>跨课切分粒度</b></td><td>008 冻结后盲审 TP 0 / FP 8 / FN 3，最高 IoU 0.26</td><td>不是分类错——系统每段都判对了「在提问」，但把同一道题的连续追问拆成 6 段</td></tr><tr><td><b>单次降级</b></td><td>007 出现 1 次 <code>degraded=1</code></td><td>一次模型调用失败后回退规则结论；调用数与费用按已记录值统计</td></tr></tbody></table>
 <h2>6. 耗时与费用</h2>

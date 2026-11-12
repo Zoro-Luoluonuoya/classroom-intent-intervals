@@ -30,7 +30,7 @@ BASE16 = ROOT / "data" / "replay" / "doubao_lite_20261111"
 BASE017 = ROOT / "data" / "replay" / "017_full_doubao_lite_cold2_20261111"
 
 TITLE = "17 课全量轮 · 模型调用与结果"
-SUBTITLE = "doubao-seed-2-0-lite-260428 · 门控 v3 · 规则 v14 · 冷启动缓存"
+SUBTITLE = "doubao-seed-2-0-lite-260428 · 门控 v3 · 冷启动缓存"
 
 INTENT_CN = {
     "invite_answer_unspecified": "未指定动作",
@@ -209,7 +209,9 @@ def build() -> str:
     page.append("<h2>3. 本轮改动</h2>")
     page.append("<table><tbody>"
                 "<tr><th style='width:180px'>D-024 换模型</th><td>意图分析从平台 NLP 切到豆包网关，并开始按 token 计费；同一批片段可比</td></tr>"
-                "<tr><th>v14 规则</th><td>D-019 教师话语过滤与长片段边界、D-020 相邻问题拆分、D-022 课堂事务排除、D-023 任务说明与过渡边界</td></tr>"
+                "<tr><th>规则侧改动</th><td>D-019 教师话语过滤与长片段边界、D-020 相邻问题拆分、D-022 课堂事务排除、D-023 任务说明与过渡边界</td></tr>"
+                "<tr><th>口径提示</th><td>本轮逐课事件合计 <b>395</b> 条；v14 定稿重放为 <b>360</b> 条（001–016 共 328、017 为 32）。"
+                "两次运行不可互比——二遍触发次数与规则收口都不同，本表数字只对本轮费用负责。</td></tr>"
                 "<tr><th>缓存策略</th><td>按「模型 + Prompt 版本 + 窗口文本」写 SQLite；本轮全冷启动，用于测真实成本</td></tr>"
                 "</tbody></table>")
 
@@ -235,7 +237,9 @@ def build() -> str:
     page.append("</tbody></table>")
     page.append('<p class="sub" style="margin-top:10px;font-size:13px">'
                 '017 是唯一有冻结真值的课：本轮的 31 条预测在 34 个标注窗口上为 '
-                '<b>P 93.55% / R 85.29%</b>（TP 29 / FP 2 / FN 5）；另 16 课无人工真值，只能报事件数与费用，不能报 P/R。</p>')
+                '<b>P 93.55% / R 85.29%</b>（TP 29 / FP 2 / FN 5）；另 16 课无人工真值，只能报事件数与费用，不能报 P/R。<br>'
+'同一门 017 在 v14 定稿重放中是 32 条（P 96.88% / R 91.18%）——本轮二遍触发 31 次、重放 28 次，'
+                '属两次运行差异，两个数不互比。</p>')
 
     # 5 失败案例
     page.append("<h2>5. 失败案例</h2>")
