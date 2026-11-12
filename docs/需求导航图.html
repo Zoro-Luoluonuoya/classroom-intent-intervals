@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>需求导航图 · 课堂互动意图区间识别</title>
+<style>
+:root{--blue:#1E4FA8;--blue-l:#E8EFF8;--ink:#1A2230;--mid:#4A5568;--dim:#8B97A8;--line:#E5E7EB;--red:#D9534F;--amber:#B8860B}
+*{box-sizing:border-box}
+body{margin:0;background:#F7F9FC;color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 64px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:28px 0 20px;margin-bottom:24px}
+h1{margin:0 0 6px;font-size:28px;letter-spacing:.5px}
+.sub{color:var(--mid);font-size:15px;margin:0}
+.meta{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap}
+.meta div{font-size:13px;color:var(--dim)}
+.meta b{display:block;font-size:20px;color:var(--blue);font-family:Arial}
+.search{position:sticky;top:0;z-index:9;background:#F7F9FC;padding:12px 0;display:flex;gap:12px;align-items:center}
+.search input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+.search span{font-size:13px;color:var(--dim)}
+h2{font-size:20px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .no{display:inline-block;background:var(--blue);color:#fff;font:bold 13px Arial;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:2px}
+.card .req{color:var(--mid);font-size:13.5px;margin:8px 0 12px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.card dt{color:var(--dim);white-space:nowrap}
+.card dd{margin:0;color:var(--ink)}
+.card .links{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px}
+.card .flag{margin-top:10px;font-size:12.5px;color:var(--red)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th{background:var(--blue-l);color:var(--blue);text-align:left;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.n{color:var(--dim);font-family:Arial;width:38px}
+td.st{width:96px;white-space:nowrap}
+a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.25)}
+a:hover{background:var(--blue-l)}
+code{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}
+code.no-link{color:var(--dim);background:transparent;border:1px dashed var(--line)}
+.b-ok{color:#1F7A46}.b-warn{color:var(--amber)}.b-skip{color:var(--dim)}
+.asks{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 20px}
+.asks div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.asks div:last-child{border-bottom:none}
+footer{margin-top:40px;color:var(--dim);font-size:12.5px;line-height:1.8}
+.group{margin:26px 0 8px;color:var(--dim);font-size:13px;letter-spacing:1px}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+@media print{.search{display:none}body{background:#fff}}
+</style></head><body>
+<header><div class="wrap">
+<h1>需求导航图</h1><p class="sub">38 条需求 ＋ 4 条验收口径 → 落到哪个文件　·　想确认哪一条，直接点后面的文档名</p>
+<div class="meta">
+<div><b>38</b>条需求逐条落位</div>
+<div><b>4</b>条验收口径（spec §3）</div>
+<div><b>360</b>条事件 / 17 课</div>
+<div><b>0</b>处文档引用失效</div>
+</div></div></header>
+<div class="wrap">
+<div class="search"><input id="q" placeholder="输入关键词过滤，如：实时性 / Prompt / 标注 / 成本"><span id="hit"></span></div>
+<h2>一、四条验收口径（spec 第三章）</h2>
+<div class="cards">
+<div class="card" data-kw="3.1识别质量：三类分开统计017 全课 v14P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）未指定TP 18 / FP 0 / FN 1　P 100% / R 94.7%站立TP 13 / FP 1 / FN 2　P 92.9% / R 86.7%举手TP 8 / FP 5　P 61.5%，R 不可评估（无全量真值）008 无偏盲审TP 0 / FP 8 / FN 3　P 0% / R 0%（切分粒度）达标范围仅 017；008 未通过">
+<h3><span class="no">3.1</span>识别质量：三类分开统计</h3>
+<div class="req">IoU ≥ 0.5 一对一匹配；总体达标为准，但三类必须分别报 TP/FP/FN、P/R，并附至少一个具体错例。</div><dl>
+<dt>017 全课 v14</dt><dd>P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）</dd>
+<dt>未指定</dt><dd>TP 18 / FP 0 / FN 1　P 100% / R 94.7%</dd>
+<dt>站立</dt><dd>TP 13 / FP 1 / FN 2　P 92.9% / R 86.7%</dd>
+<dt>举手</dt><dd>TP 8 / FP 5　P 61.5%，R 不可评估（无全量真值）</dd>
+<dt>008 无偏盲审</dt><dd>TP 0 / FP 8 / FN 3　P 0% / R 0%（切分粒度）</dd>
+</dl>
+<div class="links">
+<a href="05-验收与交付/汇总报告.md" target="_blank">汇总报告（指标权威源）</a>
+<a href="05-验收与交付/典型案例.md" target="_blank">典型案例（错例原话+时间）</a>
+<a href="03-实验记录/S13-008无偏验证结果.md" target="_blank">S13 008 无偏验证结果</a>
+<a href="01-方案/spec.md" target="_blank">spec §3.1 匹配口径</a>
+</div>
+<div class="flag">边界：达标范围仅 017；008 未通过</div>
+</div>
+<div class="card" data-kw="3.2标注样本：先冻结，再评估017 全课32 个唯一事件 / 34 个标注窗口未指定 19 个窗口 / 站立 15 个窗口均 ≥10举手 13 条候选复核TP 8 / FP 5，无全量真值，按实际报告008 盲审600–1200 s 冻结 3 条后才看系统输出举手类正例不足 10 条，已单列说明">
+<h3><span class="no">3.2</span>标注样本：先冻结，再评估</h3>
+<div class="req">标注集首次评估前冻结，保存标注人/日期/口径版本；每类建议 ≥10 正例，达不到按实际报告，不伪造。</div><dl>
+<dt>017 全课</dt><dd>32 个唯一事件 / 34 个标注窗口</dd>
+<dt>未指定 19 个窗口 / 站立 15 个窗口</dt><dd>均 ≥10</dd>
+<dt>举手 13 条候选复核</dt><dd>TP 8 / FP 5，无全量真值，按实际报告</dd>
+<dt>008 盲审</dt><dd>600–1200 s 冻结 3 条后才看系统输出</dd>
+</dl>
+<div class="links">
+<a href="05-验收与交付/汇总报告.md" target="_blank">汇总报告 §3</a>
+<a href="04-标注与复核/标注口径-017-人工判定.md" target="_blank">标注口径-017 人工判定</a>
+<a href="03-实验记录/S12-008无偏验证预注册.md" target="_blank">S12 008 盲审预注册</a>
+<a href="04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md" target="_blank">hand 类 13 条复核</a>
+</div>
+<div class="flag">边界：举手类正例不足 10 条，已单列说明</div>
+</div>
+<div class="card" data-kw="3.3实时性：1 倍速整课，P95 ≤ 30 s017 整课 1 倍速音频 2032.83 s / 墙钟 2033.86 s首结果P50 3,863 ms / P95 6,988 ms / max 8,600 ms分项 P95排队 3,790 / 模型 4,089 / 落盘 15 msASR 分项P95 4,013 ms —— 是上界，不是实测积压tail_unprocessed_ms 全课为 0ASR 是上界，需说明测量边界">
+<h3><span class="no">3.3</span>实时性：1 倍速整课，P95 ≤ 30 s</h3>
+<div class="req">从「能判断意图的那段语音结束」起算；分别记录 ASR、模型、整体耗时；待处理数据不得持续堆积。</div><dl>
+<dt>017 整课 1 倍速</dt><dd>音频 2032.83 s / 墙钟 2033.86 s</dd>
+<dt>首结果</dt><dd>P50 3,863 ms / P95 6,988 ms / max 8,600 ms</dd>
+<dt>分项 P95</dt><dd>排队 3,790 / 模型 4,089 / 落盘 15 ms</dd>
+<dt>ASR 分项</dt><dd>P95 4,013 ms —— 是上界，不是实测</dd>
+<dt>积压</dt><dd>tail_unprocessed_ms 全课为 0</dd>
+</dl>
+<div class="links">
+<a href="03-实验记录/S4-延迟统计.md" target="_blank">S4 延迟统计</a>
+<a href="05-验收与交付/汇总报告.md" target="_blank">汇总报告 §3 实时性</a>
+<a href="01-方案/spec.md" target="_blank">spec §3.3 计时口径</a>
+</div>
+<div class="flag">边界：ASR 是上界，需说明测量边界</div>
+</div>
+<div class="card" data-kw="3.4完整运行：17 课从原始音频跑通17 课全部 completed，0 失败、0 数据缺失、尾部 0 ms事件001–016 批处理 328 条 ＋ 017 整课 32 条 ＝ 360 条音频676.5 分钟（11 h 16 m）成本0.656 元 / 17 课，折 0.0291 元每 30 分钟17 课含 004/010/013 三门英语课，质量不计入中文分母">
+<h3><span class="no">3.4</span>完整运行：17 课从原始音频跑通</h3>
+<div class="req">每课从原始音频开始，生成 manifest（输入路径/时长/ASR 调用/事件数/状态/耗时）；失败与缺失必须列出；尾部不静默丢弃。</div><dl>
+<dt>17 课</dt><dd>全部 completed，0 失败、0 数据缺失、尾部 0 ms</dd>
+<dt>事件</dt><dd>001–016 批处理 328 条 ＋ 017 整课 32 条 ＝ 360 条</dd>
+<dt>音频</dt><dd>676.5 分钟（11 h 16 m）</dd>
+<dt>成本</dt><dd>0.656 元 / 17 课，折 0.0291 元每 30 分钟</dd>
+</dl>
+<div class="links">
+<a href="05-验收与交付/逐课分析结果-16课.md" target="_blank">逐课分析结果-16课</a>
+<a href="05-验收与交付/17课问答总览.md" target="_blank">17 课问答总览</a>
+<a href="05-验收与交付/需求对照-交付物索引.md" target="_blank">需求对照-交付物索引</a>
+<a href="01-方案/spec.md" target="_blank">spec §3.4 运行口径</a>
+</div>
+<div class="flag">边界：17 课含 004/010/013 三门英语课，质量不计入中文分母</div>
+</div>
+</div>
+<h2>二、需求第 2 节：识别能力与工程要求（#1–#23）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="1 使用现有 **10 节课**原始音频 `data/raw/` 实际 17 节；扩展依据 D-002；`data/raw/audio_index.csv` ✅ 具备（17 节，已在报告注明是扩展）">
+<td class="n">1</td>
+<td>使用现有 <b>10 节课</b>原始音频</td>
+<td><a href="../data/raw/" title="data/raw/" target="_blank"></a> 实际 17 节；扩展依据 D-002；<a href="../data/raw/audio_index.csv" title="data/raw/audio_index.csv" target="_blank">audio_index.csv</a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备（17 节，已在报告注明是扩展）</span></td>
+</tr>
+<tr data-kw="2 通过**指定的 ASR 接口**完成识别 `classroom_intent/asr.py`；ticket 鉴权 `scripts/get_ticket.py`；协议见 `docs/90-归档/阻塞清单-ASR接入.md` ✅ 具备">
+<td class="n">2</td>
+<td>通过<b>指定的 ASR 接口</b>完成识别</td>
+<td><a href="../classroom_intent/asr.py" title="classroom_intent/asr.py" target="_blank">asr.py</a>；ticket 鉴权 <a href="../scripts/get_ticket.py" title="scripts/get_ticket.py" target="_blank">get_ticket.py</a>；协议见 <a href="90-归档/阻塞清单-ASR接入.md" title="docs/90-归档/阻塞清单-ASR接入.md" target="_blank">90-归档/阻塞清单-ASR接入.md</a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="3 音频**持续输入时**进行问答与意图分析 流式发送 + 后台生产者/前台消费者（`docs/03-实验记录/S4-延迟统计.md` 节拍修复）；1 倍速整课实测 ✅ 具备">
+<td class="n">3</td>
+<td>音频<b>持续输入时</b>进行问答与意图分析</td>
+<td>流式发送 + 后台生产者/前台消费者（<a href="03-实验记录/S4-延迟统计.md" title="docs/03-实验记录/S4-延迟统计.md" target="_blank">03-实验记录/S4-延迟统计.md</a> 节拍修复）；1 倍速整课实测</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="4 区分**三类互动** `docs/01-方案/spec.md` 1.2 / `classroom_intent/models.py` 的 `intent_types` 多标签 ✅ 具备">
+<td class="n">4</td>
+<td>区分<b>三类互动</b></td>
+<td><a href="01-方案/spec.md" title="docs/01-方案/spec.md" target="_blank">01-方案/spec.md</a> 1.2 / <a href="../classroom_intent/models.py" title="classroom_intent/models.py" target="_blank">models.py</a> 的 <code class="no-link" title="intent_types">intent_types</code> 多标签</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="5 讲解、自问自答、纪律管理**不计入** 规则门控 + 后处理过滤：`rules.py`、`postfilter.py`；判例见 `docs/04-标注与复核/标注口径-017-人工判定.md` ✅ 具备">
+<td class="n">5</td>
+<td>讲解、自问自答、纪律管理<b>不计入</b></td>
+<td>规则门控 + 后处理过滤：<a href="../classroom_intent/rules.py" title="rules.py" target="_blank">rules.py</a>、<a href="../classroom_intent/postfilter.py" title="postfilter.py" target="_blank">postfilter.py</a>；判例见 <a href="04-标注与复核/标注口径-017-人工判定.md" title="docs/04-标注与复核/标注口径-017-人工判定.md" target="_blank">04-标注与复核/标注口径-017-人工判定.md</a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="6 没听到学生回答**不代表**教师没发起互动 事件仍输出，状态标 `closed_no_response`；`docs/01-方案/spec.md` 2.2 ✅ 具备">
+<td class="n">6</td>
+<td>没听到学生回答<b>不代表</b>教师没发起互动</td>
+<td>事件仍输出，状态标 <code class="no-link" title="closed_no_response">closed_no_response</code>；<a href="01-方案/spec.md" title="docs/01-方案/spec.md" target="_blank">01-方案/spec.md</a> 2.2</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="7 只邀请回答**不能推断**为举手/起立 类型只认语音证据；D-004、D-016（站立用点名代理，且报告单列） ✅ 具备">
+<td class="n">7</td>
+<td>只邀请回答<b>不能推断</b>为举手/起立</td>
+<td>类型只认语音证据；D-004、D-016（站立用点名代理，且报告单列）</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="8 每个事件输出：课程标识、类型、起止时间、识别依据、结束状态 `docs/01-方案/spec.md` 4.1 数据契约；`events.jsonl` 字段 ✅ 具备">
+<td class="n">8</td>
+<td>每个事件输出：课程标识、类型、起止时间、识别依据、结束状态</td>
+<td><a href="01-方案/spec.md" title="docs/01-方案/spec.md" target="_blank">01-方案/spec.md</a> 4.1 数据契约；<code class="no-link" title="events.jsonl">events.jsonl</code> 字段</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="9 时间与原始音频**对齐** 毫秒时间戳、相对音频起点；`manifest.json` 记音频时长 ✅ 具备">
+<td class="n">9</td>
+<td>时间与原始音频<b>对齐</b></td>
+<td>毫秒时间戳、相对音频起点；<code class="no-link" title="manifest.json">manifest.json</code> 记音频时长</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="10 同一事件**不重复输出** 去重与修订：`docs/01-方案/spec.md` 2.3；`event_revisions.jsonl` ✅ 具备">
+<td class="n">10</td>
+<td>同一事件<b>不重复输出</b></td>
+<td>去重与修订：<a href="01-方案/spec.md" title="docs/01-方案/spec.md" target="_blank">01-方案/spec.md</a> 2.3；<code class="no-link" title="event_revisions.jsonl">event_revisions.jsonl</code></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="11 识别到意图**先给结果**，结束后**补全区间** 双轨候选（D-009）：`sliceType=1` 出候选、`2` 定稿；`docs/01-方案/spec.md` 2.3.1 ✅ 具备">
+<td class="n">11</td>
+<td>识别到意图<b>先给结果</b>，结束后<b>补全区间</b></td>
+<td>双轨候选（D-009）：<code class="no-link" title="sliceType=1">sliceType=1</code> 出候选、<code class="no-link" title="2">2</code> 定稿；<a href="01-方案/spec.md" title="docs/01-方案/spec.md" target="_blank">01-方案/spec.md</a> 2.3.1</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="12 处理**跨音频片段**的互动 跨片段合并：`fsm.py` 合并窗口 + 接力合并 ✅ 具备">
+<td class="n">12</td>
+<td>处理<b>跨音频片段</b>的互动</td>
+<td>跨片段合并：<a href="../classroom_intent/fsm.py" title="fsm.py" target="_blank">fsm.py</a> 合并窗口 + 接力合并</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="13 处理**重复输入** 片段指纹去重；单测覆盖 ✅ 具备">
+<td class="n">13</td>
+<td>处理<b>重复输入</b></td>
+<td>片段指纹去重；单测覆盖</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="14 处理**中断恢复** checkpoint 续跑；`docs/03-实验记录/S3-批处理记录.md`；演练见 `data/runs/drill_20261111/kill_resume/` ✅ 具备">
+<td class="n">14</td>
+<td>处理<b>中断恢复</b></td>
+<td>checkpoint 续跑；<a href="03-实验记录/S3-批处理记录.md" title="docs/03-实验记录/S3-批处理记录.md" target="_blank">03-实验记录/S3-批处理记录.md</a>；演练见 <a href="../data/runs/drill_20261111/kill_resume/" title="data/runs/drill_20261111/kill_resume/" target="_blank"></a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="15 处理**课程结束** 主动发 `{&quot;type&quot;:&quot;end&quot;}` + 尾部收口；tail 全课为 0 ✅ 具备">
+<td class="n">15</td>
+<td>处理<b>课程结束</b></td>
+<td>主动发 <code class="no-link" title="{&quot;type&quot;:&quot;end&quot;}">{&quot;type&quot;:&quot;end&quot;}</code> + 尾部收口；tail 全课为 0</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="16 不同课程数据**互不影响** 每课独立目录 + 单课失败隔离；`batch.py` ✅ 具备">
+<td class="n">16</td>
+<td>不同课程数据<b>互不影响</b></td>
+<td>每课独立目录 + 单课失败隔离；<a href="../classroom_intent/batch.py" title="batch.py" target="_blank">batch.py</a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="17 **失败原因可查到** `errors.jsonl` + `manifest.json` 的 `error`/`interruption_reason` ✅ 具备">
+<td class="n">17</td>
+<td><b>失败原因可查到</b></td>
+<td><code class="no-link" title="errors.jsonl">errors.jsonl</code> + <code class="no-link" title="manifest.json">manifest.json</code> 的 <code class="no-link" title="error">error</code>/<code class="no-link" title="interruption_reason">interruption_reason</code></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="18 **调用示例**：输入举手/起立时间，找到对应区间 `python3 -m classroom_intent lookup`；`README.md` 查询示例 ✅ 具备">
+<td class="n">18</td>
+<td><b>调用示例</b>：输入举手/起立时间，找到对应区间</td>
+<td><code class="no-link" title="python3 -m classroom_intent lookup">python3 -m classroom_intent lookup</code>；<a href="../README.md" title="README.md" target="_blank">README.md</a> 查询示例</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="19 **不要求**实现视觉识别 边界已写明：`docs/01-方案/spec.md` 1.2、`docs/01-方案/课题全景说明-2026-11-11.md` Q8 ✅ 明确不做">
+<td class="n">19</td>
+<td><b>不要求</b>实现视觉识别</td>
+<td>边界已写明：<a href="01-方案/spec.md" title="docs/01-方案/spec.md" target="_blank">01-方案/spec.md</a> 1.2、<a href="01-方案/课题全景说明-2026-11-11.md" title="docs/01-方案/课题全景说明-2026-11-11.md" target="_blank">01-方案/课题全景说明-2026-11-11.md</a> Q8</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>明确不做</span></td>
+</tr>
+<tr data-kw="20 在首个可运行版本上**优化 Prompt** v3 默认 / v4 实验；`docs/05-验收与交付/最终Prompt.md`；`docs/03-实验记录/S5-*.md` 逐版对比 ✅ 具备">
+<td class="n">20</td>
+<td>在首个可运行版本上<b>优化 Prompt</b></td>
+<td>v3 默认 / v4 实验；<a href="05-验收与交付/最终Prompt.md" title="docs/05-验收与交付/最终Prompt.md" target="_blank">05-验收与交付/最终Prompt.md</a>；<code class="no-link" title="docs/03-实验记录/S5-*.md">03-实验记录/S5-*.md</code> 逐版对比</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="21 完成**至少一项工程或业务规则改进** D-019～D-025 共 7 条规则改进，每条带前后数字（`docs/05-验收与交付/汇总报告.md` §2） ✅ 具备">
+<td class="n">21</td>
+<td>完成<b>至少一项工程或业务规则改进</b></td>
+<td>D-019～D-025 共 7 条规则改进，每条带前后数字（<a href="05-验收与交付/汇总报告.md" title="docs/05-验收与交付/汇总报告.md" target="_blank">05-验收与交付/汇总报告.md</a> §2）</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="22 用**相同素材**对比改动前后 同一批冻结片段重放；v1→v14 对比表 ✅ 具备">
+<td class="n">22</td>
+<td>用<b>相同素材</b>对比改动前后</td>
+<td>同一批冻结片段重放；v1→v14 对比表</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="23 说明**解决了什么问题、效果如何** `docs/05-验收与交付/汇总报告.md` §1–§2 ✅ 具备">
+<td class="n">23</td>
+<td>说明<b>解决了什么问题、效果如何</b></td>
+<td><a href="05-验收与交付/汇总报告.md" title="docs/05-验收与交付/汇总报告.md" target="_blank">05-验收与交付/汇总报告.md</a> §1–§2</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+</tbody></table>
+<h2>三、验收目标 3.1 拆解（#24–#35）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="24 完整运行：全部课程从原始音频开始、实际调用 ASR、完成分析与区间输出 16 门批处理（12 completed + 4 续跑 skipped）+ 017 单跑；`data/runs/s3_day_001_016_1x_20261111/` ✅ 具备">
+<td class="n">24</td>
+<td>完整运行：全部课程从原始音频开始、实际调用 ASR、完成分析与区间输出</td>
+<td>16 门批处理（12 completed + 4 续跑 skipped）+ 017 单跑；<a href="../data/runs/s3_day_001_016_1x_20261111/" title="data/runs/s3_day_001_016_1x_20261111/" target="_blank"></a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="25 列出**处理失败** `batch_manifest.json` 的 `failures`；本批 0 失败 ✅ 具备（无失败可列）">
+<td class="n">25</td>
+<td>列出<b>处理失败</b></td>
+<td><code class="no-link" title="batch_manifest.json">batch_manifest.json</code> 的 <code class="no-link" title="failures">failures</code>；本批 0 失败</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备（无失败可列）</span></td>
+</tr>
+<tr data-kw="26 列出**数据缺失** `batch_plan.json` 的 `missing`；本批 0 缺失 ✅ 具备（无缺失可列）">
+<td class="n">26</td>
+<td>列出<b>数据缺失</b></td>
+<td><code class="no-link" title="batch_plan.json">batch_plan.json</code> 的 <code class="no-link" title="missing">missing</code>；本批 0 缺失</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备（无缺失可列）</span></td>
+</tr>
+<tr data-kw="27 列出**课程尾部未处理** `manifest.json` 的 `tail_unprocessed_ms`；17 课全为 0 ✅ 具备">
+<td class="n">27</td>
+<td>列出<b>课程尾部未处理</b></td>
+<td><code class="no-link" title="manifest.json">manifest.json</code> 的 <code class="no-link" title="tail_unprocessed_ms">tail_unprocessed_ms</code>；17 课全为 0</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="28 识别质量：Precision ≥ 90%、Recall ≥ 85% 017 全课 v14：P 96.9% / R 91.2%（34 标注窗口）；豆包 93.55% / 85.29% ⚠️ **仅 017 达标**；008 无偏盲审 0/0">
+<td class="n">28</td>
+<td>识别质量：Precision ≥ 90%、Recall ≥ 85%</td>
+<td>017 全课 v14：P 96.9% / R 91.2%（34 标注窗口）；豆包 93.55% / 85.29%</td>
+<td class="st"><span class="b-warn">边界</span><br><span style='font-size:12px;color:#8B97A8'><b>仅 017 达标</b>；008 无偏盲审 0/0</span></td>
+</tr>
+<tr data-kw="29 **三类分别统计**正确/误报/漏报 `docs/05-验收与交付/汇总报告.md` §3「三类分开」：unspecified 18/0/1、stand 13/1/2、hand 8/5 ✅ 具备">
+<td class="n">29</td>
+<td><b>三类分别统计</b>正确/误报/漏报</td>
+<td><a href="05-验收与交付/汇总报告.md" title="docs/05-验收与交付/汇总报告.md" target="_blank">05-验收与交付/汇总报告.md</a> §3「三类分开」：unspecified 18/0/1、stand 13/1/2、hand 8/5</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="30 附**具体案例** `docs/05-验收与交付/汇总报告.md` §3 四个错例（含时间 + 原话 + 原因） ✅ 具备">
+<td class="n">30</td>
+<td>附<b>具体案例</b></td>
+<td><a href="05-验收与交付/汇总报告.md" title="docs/05-验收与交付/汇总报告.md" target="_blank">05-验收与交付/汇总报告.md</a> §3 四个错例（含时间 + 原话 + 原因）</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="31 实时性：至少一节完整课程 **1 倍速**输入 017 整课：音频 2032.83 s / 墙钟 2033.86 s ✅ 具备">
+<td class="n">31</td>
+<td>实时性：至少一节完整课程 <b>1 倍速</b>输入</td>
+<td>017 整课：音频 2032.83 s / 墙钟 2033.86 s</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="32 首次结果 **P95 ≤ 30 秒** P95 6.988 s（30 个最终事件）；`docs/03-实验记录/S4-延迟统计.md` 文末节 ✅ 具备">
+<td class="n">32</td>
+<td>首次结果 <b>P95 ≤ 30 秒</b></td>
+<td>P95 6.988 s（30 个最终事件）；<a href="03-实验记录/S4-延迟统计.md" title="docs/03-实验记录/S4-延迟统计.md" target="_blank">03-实验记录/S4-延迟统计.md</a> 文末节</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="33 从「能判断意图的那段语音结束」开始计时 `total_latency = output_wall - evidence_end`；口径见 `docs/03-实验记录/S4-延迟统计.md` ✅ 具备">
+<td class="n">33</td>
+<td>从「能判断意图的那段语音结束」开始计时</td>
+<td><code class="no-link" title="total_latency = output_wall - evidence_end">total_latency = output_wall - evidence_end</code>；口径见 <a href="03-实验记录/S4-延迟统计.md" title="docs/03-实验记录/S4-延迟统计.md" target="_blank">03-实验记录/S4-延迟统计.md</a></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+<tr data-kw="34 分别记录 **ASR、模型、整体**耗时 排队 3,790 / 模型 4,089 / 落盘 15 / 总体 6,988 ms；ASR 为上界 4,013（已标注） ⚠️ **ASR 是上界，非实测**">
+<td class="n">34</td>
+<td>分别记录 <b>ASR、模型、整体</b>耗时</td>
+<td>排队 3,790 / 模型 4,089 / 落盘 15 / 总体 6,988 ms；ASR 为上界 4,013（已标注）</td>
+<td class="st"><span class="b-warn">边界</span><br><span style='font-size:12px;color:#8B97A8'><b>ASR 是上界，非实测</b></span></td>
+</tr>
+<tr data-kw="35 待处理数据**不应持续堆积** 队列高水位 2–3；`tail_unprocessed_ms=0` ✅ 具备">
+<td class="n">35</td>
+<td>待处理数据<b>不应持续堆积</b></td>
+<td>队列高水位 2–3；<code class="no-link" title="tail_unprocessed_ms=0">tail_unprocessed_ms=0</code></td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>具备</span></td>
+</tr>
+</tbody></table>
+<h2>四、约束（#36–#38）</h2>
+<table><thead><tr><th>#</th><th>要求</th><th>落到哪里（可点）</th><th>状态</th></tr></thead><tbody>
+<tr data-kw="36 3 天目标窗口 `docs/05-验收与交付/执行计划-2026-11-11.md`（内部排期） ✅ 已完成">
+<td class="n">36</td>
+<td>3 天目标窗口</td>
+<td><a href="05-验收与交付/执行计划-2026-11-11.md" title="docs/05-验收与交付/执行计划-2026-11-11.md" target="_blank">05-验收与交付/执行计划-2026-11-11.md</a>（内部排期）</td>
+<td class="st"><span class="b-ok">具备</span><br><span style='font-size:12px;color:#8B97A8'>已完成</span></td>
+</tr>
+<tr data-kw="37 不实现视觉识别 同 #19 ✅">
+<td class="n">37</td>
+<td>不实现视觉识别</td>
+<td>同 #19</td>
+<td class="st"><span class="b-ok">具备</span></td>
+</tr>
+<tr data-kw="38 指定的 ASR 文档（inner-cloud 链接） 该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 `docs/90-归档/阻塞清单-ASR接入.md` ⚠️ 原始链接不可用，已用替代依据">
+<td class="n">38</td>
+<td>指定的 ASR 文档（inner-cloud 链接）</td>
+<td>该链接正文客户端渲染、API 404，实际以 SDK 源码 + SWQA 接口页为准；见 <a href="90-归档/阻塞清单-ASR接入.md" title="docs/90-归档/阻塞清单-ASR接入.md" target="_blank">90-归档/阻塞清单-ASR接入.md</a></td>
+<td class="st"><span class="b-warn">边界</span><br><span style='font-size:12px;color:#8B97A8'>原始链接不可用，已用替代依据</span></td>
+</tr>
+</tbody></table>
+<h2>五、常被追问的十个问题</h2>
+<div class="asks">
+<div class="ask" data-kw="三类互动怎么定义、边界在哪"><span>三类互动怎么定义、边界在哪</span><a href="01-方案/spec.md" target="_blank">spec.md</a></div>
+<div class="ask" data-kw="为什么动作不等于意图（问题定义）"><span>为什么动作不等于意图（问题定义）</span><a href="01-方案/课题全景说明-2026-11-11.md" target="_blank">课题全景说明-2026-11-11.md</a></div>
+<div class="ask" data-kw="规则是怎么从人工复查里长出来的"><span>规则是怎么从人工复查里长出来的</span><a href="03-实验记录/S5-事件级评估-017-0-1200s.md" target="_blank">S5-事件级评估-017-0-1200s.md</a></div>
+<div class="ask" data-kw="最终 Prompt 长什么样"><span>最终 Prompt 长什么样</span><a href="05-验收与交付/最终Prompt.md" target="_blank">最终Prompt.md</a></div>
+<div class="ask" data-kw="实时性分项怎么算、边界在哪"><span>实时性分项怎么算、边界在哪</span><a href="03-实验记录/S4-延迟统计.md" target="_blank">S4-延迟统计.md</a></div>
+<div class="ask" data-kw="成本怎么算、怎么控"><span>成本怎么算、怎么控</span><a href="05-验收与交付/成本核算-问答模型-2026-11-11.md" target="_blank">成本核算-问答模型-2026-11-11.md</a></div>
+<div class="ask" data-kw="008 为什么 0 命中、结论还算不算"><span>008 为什么 0 命中、结论还算不算</span><a href="03-实验记录/S13-008无偏验证结果.md" target="_blank">S13-008无偏验证结果.md</a></div>
+<div class="ask" data-kw="英语课为什么整类漏检"><span>英语课为什么整类漏检</span><a href="03-实验记录/S14-010-013语言分布核查.md" target="_blank">S14-010-013语言分布核查.md</a></div>
+<div class="ask" data-kw="一条命令怎么复现"><span>一条命令怎么复现</span><a href="05-验收与交付/演示脚本.md" target="_blank">演示脚本.md</a></div>
+<div class="ask" data-kw="全部文档怎么组织（九类索引）"><span>全部文档怎么组织（九类索引）</span><a href="README.md" target="_blank">README.md</a></div>
+</div>
+<footer>
+「具备」＝仓库里能找到可打开的文件或可运行的代码；「边界」＝有条件成立，页内已注明。<br>
+文档路径均为相对本页（docs/）的路径；点开会以纯文本形式打开 Markdown。<br>
+本页由 <code>scripts/build_req_map.py</code> 从 <code>docs/05-验收与交付/需求对照-交付物索引.md</code> 生成，索引更新后重跑即可同步；链接全部对磁盘核过。
+</footer>
+</div>
+<script>
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{
+  const k=q.value.trim().toLowerCase();
+  document.querySelectorAll('[data-kw]').forEach(el=>{
+    el.style.display = !k || el.dataset.kw.toLowerCase().includes(k) ? '' : 'none';
+  });
+  document.querySelectorAll('.cards .card').forEach(el=>{
+    el.style.display = !k || el.dataset.kw.toLowerCase().includes(k) ? '' : 'none';
+  });
+  document.querySelectorAll('.asks .ask').forEach(el=>{
+    el.style.display = !k || el.dataset.kw.toLowerCase().includes(k) ? '' : 'none';
+  });
+  document.getElementById('hit').textContent = k ? '已过滤' : '';
+});
+</script></body></html>

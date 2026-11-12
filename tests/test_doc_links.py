@@ -75,6 +75,23 @@ class DocLinkTests(unittest.TestCase):
             self.assertEqual(total, 1)
             self.assertEqual(problems, [])
 
+    def test_flags_missing_category_dir(self):
+        """`docs/S5-*`、`docs/parallel-*` 这类漏了类别目录的写法必须被拦。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "01-方案").mkdir(parents=True)
+            (root / "docs" / "01-方案" / "a.md").write_text(
+                "见 `docs/S5-*` 与 `docs/parallel-*`", encoding="utf-8"
+            )
+            original = cl.ROOT
+            cl.ROOT = root
+            try:
+                _, problems = cl.check(root)
+            finally:
+                cl.ROOT = original
+            self.assertEqual(len(problems), 2)
+            self.assertTrue(all("docs 下无此目录" == p[4] for p in problems))
+
 
 if __name__ == "__main__":
     unittest.main()

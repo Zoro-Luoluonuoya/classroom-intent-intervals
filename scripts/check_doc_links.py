@@ -57,6 +57,10 @@ TRAIL = re.compile(r"[：:]$")
 # 例：`docs/汇总报告.md`、`docs/S2～S13-*.md` —— 这两种都是漏改的旧路径
 BARE_ROOT = re.compile(r"docs/(?P<name>[^\s`（）()、，。；：/]+?\.md)")
 
+# 任意 docs/xxx 引用：head 必须是真实存在的目录或文件（类别目录、reports、README.md 等）
+DOCS_ANY = re.compile(r"docs/(?P<tok>[^\s`、，。；：（）()\[\]]+)")
+ALLOWED_DOCS_HEADS = set(CATEGORIES) | {"reports", "archive"}
+
 
 def iter_markdown(root: Path):
     for path in sorted(root.rglob("*.md")):
@@ -121,6 +125,21 @@ def check(root: Path = ROOT):
                 total += 1
                 problems.append(
                     (str(rel), lineno, m.group(0), "docs/<类别>/" + name, "docs 根下已无此文件")
+                )
+
+            # 第三类：docs/ 后面跟的目录不存在（如 docs/S5-*、docs/parallel-*）
+            for m in DOCS_ANY.finditer(line):
+                tok = m.group("tok")
+                head = tok.split("/")[0]
+                if "/" not in tok and tok.endswith(".md"):
+                    continue  # 交给上面的 BARE_ROOT，避免同一处报两遍
+                if head in ALLOWED_DOCS_HEADS or head.startswith(("<", "…", "*")):
+                    continue
+                if (ROOT / "docs" / head).exists():  # README.md、reports/、flowcharts.html 等
+                    continue
+                total += 1
+                problems.append(
+                    (str(rel), lineno, m.group(0), "补上类别目录，如 docs/03-实验记录/…", "docs 下无此目录")
                 )
     return total, problems
 
