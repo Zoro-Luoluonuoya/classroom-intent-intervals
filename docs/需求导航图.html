@@ -58,6 +58,15 @@ article th,article td{padding:7px 10px}
 pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55}
 pre.code code{background:none;color:inherit;padding:0}
 .section-hint{color:var(--dim);font-size:13px;margin:26px 0 0}
+.tip{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--mid)}
+.tip b{color:var(--blue)}
+.doc-head .open-new{font-size:13px;color:var(--blue);margin-right:14px}
+/* 单篇阅读窗口：去掉卡片边框，正文居中，窄边距 */
+body.solo{background:#fff}
+body.solo .wrap{max-width:900px;padding:28px 34px 80px}
+body.solo article{border:none;border-radius:0;margin:0;padding:0}
+body.solo .doc-head a{display:none}
+body.solo .doc-head{position:sticky;top:0;background:#fff;padding-top:6px}
 footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 @media (max-width:900px){.cards{grid-template-columns:1fr}article{padding:18px}}
 @media print{.search{display:none}}
@@ -72,6 +81,7 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 </div></div></header>
 <div class="wrap">
 <div class="search"><input id="q" placeholder="输入关键词过滤，如：实时性 / Prompt / 标注 / 成本"><span id="hit"></span></div>
+<p class="tip">点任意<b>文档名</b> → 在新窗口单篇阅读（Esc 或 ⌘W 关闭）；阅读窗口里的文档路径也可点，会在同一窗口里继续跳转；按住 <b>⌘</b> 点击则用浏览器新标签页打开整页导航图。</p>
 <h2 class="sec">一、四条验收口径（spec 第三章）</h2><div class="cards">
 <div class="card" data-kw="3.1识别质量：三类分开统计017 全课 v14P 96.9% / R 91.2%（TP 31 / FP 1 / FN 3）未指定TP 18 / FP 0 / FN 1　P 100% / R 94.7%站立TP 13 / FP 1 / FN 2　P 92.9% / R 86.7%举手TP 8 / FP 5　P 61.5%，R 不可评估（无全量真值）008 无偏盲审TP 0 / FP 8 / FN 3　P 0% / R 0%（切分粒度）达标范围仅 017；008 未通过">
 <h3><span class="no">3.1</span>识别质量：三类分开统计</h3>
@@ -449,10 +459,10 @@ P95 6.988 s（30 个最终事件）；
 <div data-kw="一条命令怎么复现"><span>一条命令怎么复现</span><a href="#d-05-验收与交付－演示脚本">05-验收与交付/演示脚本.md</a></div>
 <div data-kw="全部文档怎么组织（九类索引）"><span>全部文档怎么组织（九类索引）</span><a href="#d-README">README.md</a></div>
 </div>
-<h2 class="sec" id="docs">六、文档全文（点上面任意条目跳到对应位置）</h2>
+<h2 class="sec" id="docs">六、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>
 <p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，便于在编辑器里打开同一份文件。</p>
 <article id="d-00-需求－ASR接口摘要-2025-05-26">
-<div class="doc-head"><span class="path">docs/00-需求/ASR接口摘要-2025-05-26.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/00-需求/ASR接口摘要-2025-05-26.md</span><span><a class="open-new" href="#d-00-需求－ASR接口摘要-2025-05-26">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>指定 ASR 接口摘要</h2>
 <blockquote><p>来源：https://inner-cloud.seewo.com/document/1541<br>文档标题：Asr实时语音识别<br>文档更新时间：2025-05-26 11:22:30<br>抓取时间：2026-11-09</p></blockquote>
 <h3>支持模型</h3>
@@ -491,7 +501,7 @@ P95 6.988 s（30 个最终事件）；
 <p>上述信息需要项目方提供凭据或接口文档后才能进行真实联调；在此之前，ASR 客户端只实现可替换适配器与协议测试，不能宣称真实接入通过。</p>
 </article>
 <article id="d-00-需求－需求原文-2026-11-09">
-<div class="doc-head"><span class="path">docs/00-需求/需求原文-2026-11-09.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/00-需求/需求原文-2026-11-09.md</span><span><a class="open-new" href="#d-00-需求－需求原文-2026-11-09">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>课题：基于实时语音的课堂互动意图区间识别</h2>
 <blockquote><p>来源：用户于 2026-11-09 提供的项目需求原文。后续验收以本文件为准；如需求变更，新增版本，不覆盖本文件。</p></blockquote>
 <h3>1. 课题背景</h3>
@@ -518,7 +528,7 @@ P95 6.988 s（30 个最终事件）；
 </ul>
 </article>
 <article id="d-01-方案－spec">
-<div class="doc-head"><span class="path">docs/01-方案/spec.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/01-方案/spec.md</span><span><a class="open-new" href="#d-01-方案－spec">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>课堂互动意图区间识别 Spec v0.1.4（状态：执行准则；Q1/Q4/Q5 待确认）</h2>
 <blockquote><p>需求原文：<a class="docref" href="#d-00-需求－需求原文-2026-11-09"><code>docs/00-需求/需求原文-2026-11-09.md</code></a><br>ASR 接口摘要：<a class="docref" href="#d-00-需求－ASR接口摘要-2025-05-26"><code>docs/00-需求/ASR接口摘要-2025-05-26.md</code></a><br>拍板方式：用户逐条回复「Q编号 + 选项」，或回复「按默认」。所有标注口径冻结后才开始实现识别逻辑。<br>执行效力：用户已于 2026-11-09 指定本文件为项目执行准则。Q1–Q7 尚未显式确认的选项暂按默认方案推进；外部依赖或导师评审要求变化时，先更新本文件，再改实现。<br>数据范围：用户于 2026-11-09 确认全量处理当前 17 节课程音频；需求原文的“10 节”按该决定扩展。<br>修订记录：v0.1.1（2026-11-10，用户确认）——音频路径改为“AAC 直推探测优先、转码兜底”；补入 ASR 协议硬约束、S2 开工门禁和 S3 并发要求；新增 Q6、Q7。v0.1.2（2026-11-10，用户确认）——Q3 采用完整区间、Q6 允许多类型、Q7 总体达标并强制分类差异分析；事件契约改为 <code>intent_types</code> 多标签。v0.1.3（2026-11-10，实机验证）——<code>voice_format=PCM</code> + 16k/单声道/s16le 已跑通，转码路径成为默认；AAC 直推降级为可选优化。</p></blockquote>
 <h3>一、目标与边界</h3>
@@ -780,7 +790,7 @@ python -m classroom_intent lookup --course course_01 --range 120000-150000
 <div class="tw"><table><thead><tr><th>阶段</th><th>产出</th><th>验证</th></tr></thead><tbody><tr><td>S0 规格冻结</td><td>本 spec、决策记录、数据契约</td><td>用户确认 Q1–Q7；技术项可按默认推进，研究口径确认后冻结</td></tr><tr><td>S1 可测骨架</td><td>CLI、fake ASR、fake LLM、状态机、事件存储</td><td>单元测试覆盖去重、跨片段、恢复、课程结束</td></tr><tr><td>S2 ASR 真联调</td><td>WebSocket 客户端、ticket、断线重连、尾段收口</td><td>开工门禁：ticket、appId/userId/appSecret 到位；PCM 路径已用 14 秒真实音频打通，仍需把本节 adapter 与真实服务对齐并跑一节短音频</td></tr><tr><td>S3 全量批处理</td><td>17 节课并发批处理、manifest、错误汇总</td><td>平台并发配额已确认或已实测安全值；17 课均有 completed/failed/partial 结论</td></tr><tr><td>S4 实时与标注</td><td>1 倍速回放、延迟埋点、冻结标注集</td><td>至少一节完整课程 P95 统计</td></tr><tr><td>S5 Prompt 与规则改进</td><td>前后版本及对比报告</td><td>同素材 P/R、TP/FP/FN 和案例</td></tr><tr><td>S6 验收演示</td><td>lookup 示例、README、运行报告</td><td>用户可复现命令</td></tr></tbody></table></div>
 </article>
 <article id="d-01-方案－实时问答分析方案">
-<div class="doc-head"><span class="path">docs/01-方案/实时问答分析方案.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/01-方案/实时问答分析方案.md</span><span><a class="open-new" href="#d-01-方案－实时问答分析方案">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>实时问答分析方案</h2>
 <h3>一、需求分析</h3>
 <h4>1.1 课题目标</h4>
@@ -947,7 +957,7 @@ flowchart TD
 <p>完整运行的覆盖范围见 4.1；逐课成本、失败与边界见 <a class="docref" href="#d-05-验收与交付－成本核算-问答模型-2026-11-11"><code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code></a>。</p>
 </article>
 <article id="d-01-方案－导师汇报方案-2026-11-10">
-<div class="doc-head"><span class="path">docs/01-方案/导师汇报方案-2026-11-10.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/01-方案/导师汇报方案-2026-11-10.md</span><span><a class="open-new" href="#d-01-方案－导师汇报方案-2026-11-10">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>基于实时语音的课堂互动意图区间识别</h2>
 <h3>导师沟通方案</h3>
 <blockquote><p>版本：v1.5<br>日期：2026-11-10<br>定位：用于研究思路与开发方案汇报，不作为字段级技术规格<br>执行基线：<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a><br>说明：原 7.5、导师确认问题、汇报建议已抽出至 <a class="docref" href="#d-02-决策与约定－注意事项"><code>docs/02-决策与约定/注意事项.md</code></a>，本文不再重复</p></blockquote>
@@ -1370,7 +1380,7 @@ stateDiagram-v2
 </ol>
 </article>
 <article id="d-01-方案－文档分类与索引-2026-11-12">
-<div class="doc-head"><span class="path">docs/01-方案/文档分类与索引-2026-11-12.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/01-方案/文档分类与索引-2026-11-12.md</span><span><a class="open-new" href="#d-01-方案－文档分类与索引-2026-11-12">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>文档分类与索引方案（2026-11-12）</h2>
 <blockquote><p>回应审稿意见第 13 条：「将这些 md 分类一下，全部放在一起太嘈杂了，不便于查看」。<br>状态：<b>已执行方案 A（2026-11-12 11:30）</b>。执行记录见文末「执行结果」。</p></blockquote>
 <h3>一、现状盘点</h3>
@@ -1458,7 +1468,7 @@ docs/
 <p><b>验证</b>：全仓 <code>grep</code> 无任何文档以路径形式引用 <code>.bak</code>；<code>docs/</code> 根目录已无 <code>.bak</code>；<code>DECISIONS.md</code> 保持在仓库根目录（<code>AGENTS.md</code> 与多处脚本按根路径引用）。</p>
 </article>
 <article id="d-01-方案－汇报方案">
-<div class="doc-head"><span class="path">docs/01-方案/汇报方案.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/01-方案/汇报方案.md</span><span><a class="open-new" href="#d-01-方案－汇报方案">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>基于实时语音的课堂互动意图区间识别</h2>
 <h3>导师沟通方案</h3>
 <blockquote><p>日期：2026-11-10<br>定位：用于研究思路与开发方案汇报，不作为字段级技术规格<br>执行基线：<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a></p></blockquote>
@@ -1934,7 +1944,7 @@ class Closed closed
 </ol>
 </article>
 <article id="d-01-方案－课题全景说明-2026-11-11">
-<div class="doc-head"><span class="path">docs/01-方案/课题全景说明-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/01-方案/课题全景说明-2026-11-11.md</span><span><a class="open-new" href="#d-01-方案－课题全景说明-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>课堂互动意图区间识别 · 任务全景说明</h2>
 <blockquote><p>文档性质：全景复盘，不是规格、不是汇报稿。用来回答三个问题——<b>这个任务是什么、我们怎么一步步做出来的、现在到哪了</b>。<br>数据基准：<b>2026-11-11 17:45</b> 实测自仓库产物（当前提交以 <code>git log -1</code> 为准；同时核对 <code>data/runs/</code>、<code>data/labels/</code>、<code>data/demo/</code>、<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a>、<code>DECISIONS.md</code> D-001～D-025）。正文数字随进度更新，第 11 章问答按同一基准回答。<br>阅读方式：只想知道结论看第 0 章；想了解方法看第 3–5 章；想避开坑看第 6 章；想知道交什么看第 8 章。<br><b>维护规则（2026-11-11 用户下达，长期有效）</b>：每次回答提问前，先同步全部资料再动笔——<code>git log</code> / <code>git status</code>、<code>data/runs/</code> 最新 manifest 与 events、<code>data/labels/</code> 冻结集与评估 JSON、<code>docs/</code> 当日最新一篇、<code>DECISIONS.md</code>、演练与 demo 产物；随后<b>凡与本文件冲突的一律以最新实测为准，就地替换陈旧或错误内容</b>。不允许同一件事留两套数字，不允许把已经做完的事继续写成「待做」。<br>时效说明：第 3–11 章保留历史过程数据（v10/v14、25 条真值等）；<b>当前模型、指标与成本以第 0 章、<a class="docref" href="#d-05-验收与交付－成本核算-问答模型-2026-11-11"><code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code></a>、<a class="docref" href="#d-03-实验记录－实验记录-豆包模型-017-2026-11-11"><code>docs/03-实验记录/实验记录-豆包模型-017-2026-11-11.md</code></a> 为准</b>。</p></blockquote>
 <hr>
@@ -2336,7 +2346,7 @@ python3 scripts/evaluate_events.py \
 </ol>
 </article>
 <article id="d-02-决策与约定－协作约定-2026-11-11">
-<div class="doc-head"><span class="path">docs/02-决策与约定/协作约定-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/02-决策与约定/协作约定-2026-11-11.md</span><span><a class="open-new" href="#d-02-决策与约定－协作约定-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>协作约定（2026-11-11 定稿）</h2>
 <blockquote><p>适用范围：用户 ↔ 协作助手（WorkBuddy）↔ Codex 各窗口（课题开发 / 跑批执行 / 并行开发）。<br>效力：本文件一旦写入，每次回答与每次派活都按它执行；违反时要当场说明，不许含糊过去。</p></blockquote>
 <h3>一、回答前必须做的事（每条都强制）</h3>
@@ -2406,7 +2416,7 @@ python3 scripts/evaluate_events.py \
 <p>R9 表格仍是旧路径，且上一轮「0 失效」的核查规则本身太松（按 docs/ 相对解析），漏掉了半截写法。</p>
 </article>
 <article id="d-02-决策与约定－同步策略">
-<div class="doc-head"><span class="path">docs/02-决策与约定/同步策略.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/02-决策与约定/同步策略.md</span><span><a class="open-new" href="#d-02-决策与约定－同步策略">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>Git 同步策略</h2>
 <h3>基本机制</h3>
 <ul>
@@ -2455,7 +2465,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-02-决策与约定－每日三问">
-<div class="doc-head"><span class="path">docs/02-决策与约定/每日三问.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/02-决策与约定/每日三问.md</span><span><a class="open-new" href="#d-02-决策与约定－每日三问">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>每日三问（收工前 2 分钟，答完就关）</h2>
 <p><b>1. 今天交付的东西，五层验证里哪层没跑？</b><br>→ 动作：只写与本次改动相关的未跑层：<code>未跑：L&lt;n&gt;（原因）</code>；不相关的不要提。（V8 / M-008）</p>
 <p><b>2. 今天有没有一个「我以为验证过」的结论？</b><br>→ 动作：挑一条断言做反向验证——把被测代码改坏一处，看断言是否变红；不变红就当场修断言。（V1 / M-007 / M-012）</p>
@@ -2463,7 +2473,7 @@ python3 scripts/evaluate_events.py \
 <p>超时即失败：2 分钟没答完，说明第 3 问在凑数，直接写「今日无」。</p>
 </article>
 <article id="d-02-决策与约定－注意事项">
-<div class="doc-head"><span class="path">docs/02-决策与约定/注意事项.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/02-决策与约定/注意事项.md</span><span><a class="open-new" href="#d-02-决策与约定－注意事项">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>注意事项</h2>
 <blockquote><p>摘自 <a class="docref" href="#d-01-方案－导师汇报方案-2026-11-10"><code>导师汇报方案-2026-11-10.md</code></a> 的三部分：原 7.5「成本相关的三件事本方自定，不外推」、原第十一章「需要导师确认的问题」（含 11.1、11.2）、原「汇报建议」。<br>定位：汇报前的自检清单与待确认事项，不进入汇报主线；主方案文档已不再重复这些内容。条目编号保留抽取时的原编号，跨文档引用已按 v1.4 章节更新。</p></blockquote>
 <hr>
@@ -2494,7 +2504,7 @@ python3 scripts/evaluate_events.py \
 <p>工程字段、错误码和目录结构放入附录，不作为汇报主线。</p>
 </article>
 <article id="d-03-实验记录－S10-017最终盲测与全课指标">
-<div class="doc-head"><span class="path">docs/03-实验记录/S10-017最终盲测与全课指标.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S10-017最终盲测与全课指标.md</span><span><a class="open-new" href="#d-03-实验记录－S10-017最终盲测与全课指标">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S10：017 最终盲测与全课事件级指标（2026-11-11）</h2>
 <blockquote><p>后续精度修复见 <a class="docref" href="#d-03-实验记录－S11-017精度修复-v12到v14"><code>docs/03-实验记录/S11-017精度修复-v12到v14.md</code></a>：v14 将 017 全课 FP 从 6 条降到 1 条，P 从 83.8% 提升到 96.9%。本文保留 v12 基线，便于对比。<br>口径说明（2026-11-11 同步）：本文原表使用“32 个唯一事件、每个事件只取主标签”的历史口径；按现行 <code>scripts/evaluate_events.py</code> 展开 2 个双标签事件后，应报 34 个标注窗口。两种口径不能混算，补充结果见 2.1。</p></blockquote>
 <h3>一、最终盲测</h3>
@@ -2528,7 +2538,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-03-实验记录－S11-017精度修复-v12到v14">
-<div class="doc-head"><span class="path">docs/03-实验记录/S11-017精度修复-v12到v14.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S11-017精度修复-v12到v14.md</span><span><a class="open-new" href="#d-03-实验记录－S11-017精度修复-v12到v14">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S11：017 精度修复（v12 → v14，2026-11-11）</h2>
 <h3>一、问题</h3>
 <p>v12 在 017 全课的事件级指标为 TP 31 / FP 6 / FN 3，P 83.8% / R 91.2%（34 个“课程 + 意图”标注窗口）。6 条 FP 全部属于课堂事务、任务说明或简单确认语：</p>
@@ -2567,7 +2577,7 @@ python3 scripts/replay_segments.py \
 <p>单测：当前全套 190 项通过（复现命令：<code>python3 -m unittest discover -s tests</code>）。</p>
 </article>
 <article id="d-03-实验记录－S12-008无偏验证预注册">
-<div class="doc-head"><span class="path">docs/03-实验记录/S12-008无偏验证预注册.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S12-008无偏验证预注册.md</span><span><a class="open-new" href="#d-03-实验记录－S12-008无偏验证预注册">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S12：008 无偏验证预注册（2026-11-11）</h2>
 <h3>一、目的</h3>
 <p>017 的 <code>1200–1800s</code> 已转作开发集，<code>1800–2032s</code> 的题目过渡样本也参与了 D-023 规则设计，因此 017 当前指标只能称为“开发口径”。本实验另取一节未参与 v14 规则调整的课程，先冻结人工真值，再比较系统结果，用于回答“v14 能否泛化到另一节课”。</p>
@@ -2595,7 +2605,7 @@ python3 scripts/replay_segments.py \
 </ul>
 </article>
 <article id="d-03-实验记录－S13-008无偏验证结果">
-<div class="doc-head"><span class="path">docs/03-实验记录/S13-008无偏验证结果.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S13-008无偏验证结果.md</span><span><a class="open-new" href="#d-03-实验记录－S13-008无偏验证结果">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S13：008 无偏验证结果（2026-11-11）</h2>
 <blockquote><p>预注册见 <a class="docref" href="#d-03-实验记录－S12-008无偏验证预注册"><code>docs/03-实验记录/S12-008无偏验证预注册.md</code></a>。盲审区间固定为 <code>600.0–1200.0 s</code>，人工事件表在查看系统事件前冻结。<br>本文只报告结果，不在 008 上新增或调整规则。</p></blockquote>
 <h3>1. 冻结的人工事件</h3>
@@ -2670,7 +2680,7 @@ python3 scripts/evaluate_events.py \
 </code></pre>
 </article>
 <article id="d-03-实验记录－S14-010-013语言分布核查">
-<div class="doc-head"><span class="path">docs/03-实验记录/S14-010-013语言分布核查.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S14-010-013语言分布核查.md</span><span><a class="open-new" href="#d-03-实验记录－S14-010-013语言分布核查">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S14 010/013 语言分布核查</h2>
 <p>日期：2026-11-12</p>
 <h3>结论</h3>
@@ -2688,7 +2698,7 @@ python3 scripts/evaluate_events.py \
 <p>不在 010/013 上改规则：这会把测试样本变成开发样本。下一阶段需英文门控与英文 Prompt，不在本版范围。</p>
 </article>
 <article id="d-03-实验记录－S2-联调记录">
-<div class="doc-head"><span class="path">docs/03-实验记录/S2-联调记录.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S2-联调记录.md</span><span><a class="open-new" href="#d-03-实验记录－S2-联调记录">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S2 联调记录</h2>
 <h3>2026-11-10 本仓库 adapter 首次真实跑通</h3>
 <ul>
@@ -2755,7 +2765,7 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 180000 --run-root data
 </ul>
 </article>
 <article id="d-03-实验记录－S3-批处理记录">
-<div class="doc-head"><span class="path">docs/03-实验记录/S3-批处理记录.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S3-批处理记录.md</span><span><a class="open-new" href="#d-03-实验记录－S3-批处理记录">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S3 批处理记录</h2>
 <blockquote><p>后续状态（2026-11-11 15:09）：001–016 已全部 <code>completed</code>，0 失败、0 重连、每课 1 条连接；本节保留 11-10 至 11-11 白天的问题定位过程。当前汇总见 <a class="docref" href="#d-05-验收与交付－进展汇报"><code>docs/05-验收与交付/进展汇报.md</code></a>。</p></blockquote>
 <h3>2026-11-10 · 真实 worker 接入 + 2 路并发烟测</h3>
@@ -2807,7 +2817,7 @@ python3 scripts/run_course.py \
 <p>结论（当时）：403 已恢复，不再作为外部阻塞。001–009 的整课批处理尚未重跑，因此当时“17 课全部完成”仍不成立；后续已在 15:09 完成 001–016 全部课程，见顶部状态说明。</p>
 </article>
 <article id="d-03-实验记录－S4-延迟统计">
-<div class="doc-head"><span class="path">docs/03-实验记录/S4-延迟统计.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S4-延迟统计.md</span><span><a class="open-new" href="#d-03-实验记录－S4-延迟统计">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>延迟统计（2026-11-10）</h2>
 <blockquote><p>本文按日期追加，各节是当时的结论。<b>当前验收口径见文末「2026-11-11 · s4 实时性复算」一节：30 个最终事件，P95 6,988 ms。</b>&amp;#8203; 前面出现的 68.44 s / 40.08 s / 5.02 s 都是历史运行，不要当现状引用。</p></blockquote>
 <h3>口径</h3>
@@ -2909,7 +2919,7 @@ python3 -m classroom_intent batch \
 </ul>
 </article>
 <article id="d-03-实验记录－S4-门控对比-017">
-<div class="doc-head"><span class="path">docs/03-实验记录/S4-门控对比-017.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S4-门控对比-017.md</span><span><a class="open-new" href="#d-03-实验记录－S4-门控对比-017">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S4 门控与 Prompt 对比（课程 017）</h2>
 <p>日期：2026-11-10<br>素材：<code>data/runs/s3_full_017/e09248d0663b4773a3c2c24a599dfe7c/segments.jsonl</code><br>范围：152 个稳定片段，时长约 33.9 分钟<br>方法：不重新调用 ASR，用已保存的稳定片段离线回放；每个版本使用独立 NLP 缓存冷启动；结论送入同一事件状态机。</p>
 <h3>版本定义</h3>
@@ -2992,7 +3002,7 @@ python3 scripts/replay_segments.py \
 </ul>
 </article>
 <article id="d-03-实验记录－S5-D016点名类型映射-017-0-1200s">
-<div class="doc-head"><span class="path">docs/03-实验记录/S5-D016点名类型映射-017-0-1200s.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S5-D016点名类型映射-017-0-1200s.md</span><span><a class="open-new" href="#d-03-实验记录－S5-D016点名类型映射-017-0-1200s">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S5 D-016 点名类型映射：017 课程 0–1200s</h2>
 <blockquote><p>日期：2026-11-11<br>目的：把“教师点名或指定单个学生回答”从 <code>invite_answer_unspecified</code> 规范为 <code>invite_stand_answer</code>，验证类型映射本身的效果。<br>边界：本次只改类型策略，不调整事件终点，也不重跑 ASR。</p></blockquote>
 <h3>一、实现内容</h3>
@@ -3054,7 +3064,7 @@ python3 scripts/replay_segments.py \
 <div class="tw"><table><thead><tr><th>内容</th><th>路径</th></tr></thead><tbody><tr><td>回放摘要</td><td><code>data/replay/017_d016_v2/summary.json</code></td></tr><tr><td>回放逐片段结果</td><td><code>data/replay/017_d016_v2/replay.jsonl</code></td></tr><tr><td>0–1200s 预测事件</td><td><code>data/replay/017_d016_v2/events_0-1200.jsonl</code></td></tr><tr><td>事件级评估</td><td><code>data/replay/017_d016_v2/eval_0-1200.json</code></td></tr><tr><td>改动前基线</td><td><code>data/labels/017_events_eval_0-1200.json</code></td></tr></tbody></table></div>
 </article>
 <article id="d-03-实验记录－S5-事件级评估-017-0-1200s">
-<div class="doc-head"><span class="path">docs/03-实验记录/S5-事件级评估-017-0-1200s.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S5-事件级评估-017-0-1200s.md</span><span><a class="open-new" href="#d-03-实验记录－S5-事件级评估-017-0-1200s">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S5 事件级评估：017 课程 0–1200s（2026-11-11）</h2>
 <blockquote><p>2026-11-11 修订：原 #3 按用户口径拆为“153.6–168.34s 全体回答 + 168.34–194.8s 点名站立”后，当前真值为 25 条。本文以下的 24 条基线用于保留首次评估对照；当前结果见 <code>data/labels/017_events_eval_0-1200_v2.json</code>。</p></blockquote>
 <h3>输入与口径</h3>
@@ -3094,7 +3104,7 @@ python3 scripts/evaluate_events.py \
 </ol>
 </article>
 <article id="d-03-实验记录－S5-事件终点与合并拆分-017-0-1200s">
-<div class="doc-head"><span class="path">docs/03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md</span><span><a class="open-new" href="#d-03-实验记录－S5-事件终点与合并拆分-017-0-1200s">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S5 事件终点与合并/拆分：017 课程 0–1200s</h2>
 <blockquote><p>日期：2026-11-11<br>目的：把事件终点从“下一问开始”收回到应答尾窗，并避免把新问题并入上一回合。<br>边界：只改事件边界规则，不重跑 ASR，不修改冻结人工标注。</p></blockquote>
 <h3>一、改动内容</h3>
@@ -3160,7 +3170,7 @@ python3 scripts/replay_segments.py \
 <div class="tw"><table><thead><tr><th>内容</th><th>路径</th></tr></thead><tbody><tr><td>回放摘要</td><td><code>data/replay/017_boundary_v1/summary.json</code></td></tr><tr><td>逐片段结果</td><td><code>data/replay/017_boundary_v1/replay.jsonl</code></td></tr><tr><td>0–1200s 预测事件</td><td><code>data/replay/017_boundary_v1/events_0-1200.jsonl</code></td></tr><tr><td>事件级评估</td><td><code>data/replay/017_boundary_v1/eval_0-1200.json</code></td></tr></tbody></table></div>
 </article>
 <article id="d-03-实验记录－S5-应答闭合与点名起点-017-0-1200s">
-<div class="doc-head"><span class="path">docs/03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md</span><span><a class="open-new" href="#d-03-实验记录－S5-应答闭合与点名起点-017-0-1200s">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S5 应答闭合与点名起点：017 课程 0–1200s</h2>
 <blockquote><p>日期：2026-11-11<br>目的：用教师明确收尾词补齐“学生应答结束”的可观察信号，并修正点名起点、群体指令后的类型继承。<br>边界：只改事件边界与类型后处理；使用同一批 152 个稳定片段重放，不重跑 ASR。除用户 2026-11-11 明确补充的 #3 拆分外，不修改其它冻结人工标注。<br>后续：v9 加入教师话语过滤与长片段起点/接力边界后，事件级为 85.2% / 92.0%，见 <a class="docref" href="#d-03-实验记录－S5-长片段二次分割与教师话语过滤-017-0-1200s"><code>docs/03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md</code></a>。</p></blockquote>
 <h3>一、改动内容</h3>
@@ -3269,7 +3279,7 @@ python3 scripts/replay_segments.py \
 </code></pre>
 </article>
 <article id="d-03-实验记录－S5-长片段二次分割与教师话语过滤-017-0-1200s">
-<div class="doc-head"><span class="path">docs/03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md</span><span><a class="open-new" href="#d-03-实验记录－S5-长片段二次分割与教师话语过滤-017-0-1200s">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S5 长片段起点、教师话语过滤与相邻问题拆分：017 课程 0–1200s（2026-11-11）</h2>
 <h3>一、目标</h3>
 <p>v8 剩余 5 条 FN、9 条 FP，主要集中在三类：</p>
@@ -3341,7 +3351,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-03-实验记录－S6-hand类关键词预筛-001-003">
-<div class="doc-head"><span class="path">docs/03-实验记录/S6-hand类关键词预筛-001-003.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S6-hand类关键词预筛-001-003.md</span><span><a class="open-new" href="#d-03-实验记录－S6-hand类关键词预筛-001-003">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S6 hand 类关键词预筛：001/002/003（2026-11-11）</h2>
 <h3>一、范围与方法</h3>
 <ul>
@@ -3359,7 +3369,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-03-实验记录－S7-跨课程v10重分析-001-003">
-<div class="doc-head"><span class="path">docs/03-实验记录/S7-跨课程v10重分析-001-003.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S7-跨课程v10重分析-001-003.md</span><span><a class="open-new" href="#d-03-实验记录－S7-跨课程v10重分析-001-003">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S7 跨课程 v10 重分析：001–003（2026-11-11）</h2>
 <h3>一、目的与方法</h3>
 <ul>
@@ -3386,7 +3396,7 @@ python3 scripts/evaluate_events.py \
 <p>结论：001 的 14→32 不能归因于 v10 的新问句拆分；关闭该规则仍有 28 条。主要差异来自旧批次与当前 v9/v10 整体规则的状态差，必须用 001 的人工小样本才能判断是修复还是过分割。</p>
 </article>
 <article id="d-03-实验记录－S8-001-003非目标误报修复">
-<div class="doc-head"><span class="path">docs/03-实验记录/S8-001-003非目标误报修复.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S8-001-003非目标误报修复.md</span><span><a class="open-new" href="#d-03-实验记录－S8-001-003非目标误报修复">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S8：001–003 非目标误报与类型映射修复（2026-11-11）</h2>
 <h3>一、目的与边界</h3>
 <ul>
@@ -3438,7 +3448,7 @@ python3 scripts/replay_decisions.py \
 <p>单测：<code>python3 -m unittest discover -s tests</code>，177 项全部通过。</p>
 </article>
 <article id="d-03-实验记录－S9-017留出集复核-1200-1800">
-<div class="doc-head"><span class="path">docs/03-实验记录/S9-017留出集复核-1200-1800.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/S9-017留出集复核-1200-1800.md</span><span><a class="open-new" href="#d-03-实验记录－S9-017留出集复核-1200-1800">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>S9：017 留出集复核（1200–1800 秒，2026-11-11）</h2>
 <h3>一、目的与边界</h3>
 <ul>
@@ -3471,7 +3481,7 @@ python3 scripts/replay_decisions.py \
 </ul>
 </article>
 <article id="d-03-实验记录－实验记录-017">
-<div class="doc-head"><span class="path">docs/03-实验记录/实验记录-017.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/实验记录-017.md</span><span><a class="open-new" href="#d-03-实验记录－实验记录-017">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <blockquote><p>豆包模型重放与成本见 <a href="#d-03-实验记录－实验记录-豆包模型-017-2026-11-11">docs/03-实验记录/实验记录-豆包模型-017-2026-11-11.md</a>。<br>人工判定口径与依据见 <code>标注口径-017-人工判定.md</code>。<br>事件级评估基线（017 0–1200s）见 <a href="#d-03-实验记录－S5-事件级评估-017-0-1200s">docs/03-实验记录/S5-事件级评估-017-0-1200s.md</a>。<br>D-016 点名类型映射实验见 <a href="#d-03-实验记录－S5-D016点名类型映射-017-0-1200s">docs/03-实验记录/S5-D016点名类型映射-017-0-1200s.md</a>。<br>事件终点与合并/拆分实验见 <a href="#d-03-实验记录－S5-事件终点与合并拆分-017-0-1200s">docs/03-实验记录/S5-事件终点与合并拆分-017-0-1200s.md</a>。<br>应答闭合与点名起点实验见 <a href="#d-03-实验记录－S5-应答闭合与点名起点-017-0-1200s">docs/03-实验记录/S5-应答闭合与点名起点-017-0-1200s.md</a>。<br>长片段起点、教师话语过滤与相邻问题拆分实验（v10 事件级 92.6% / 100.0%）见 <a href="#d-03-实验记录－S5-长片段二次分割与教师话语过滤-017-0-1200s">docs/03-实验记录/S5-长片段二次分割与教师话语过滤-017-0-1200s.md</a>。</p></blockquote>
 <h2>017 课程实验记录（自动生成）</h2>
 <blockquote><p>生成时间：2026-11-10 17:31，数据来源：<code>data/labels/*_eval_*.json</code><br>重跑命令：<code>python3 scripts/eval_summary.py --write</code></p></blockquote>
@@ -3515,7 +3525,7 @@ python3 scripts/replay_decisions.py \
 </ol>
 </article>
 <article id="d-03-实验记录－实验记录-豆包模型-017-2026-11-11">
-<div class="doc-head"><span class="path">docs/03-实验记录/实验记录-豆包模型-017-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/03-实验记录/实验记录-豆包模型-017-2026-11-11.md</span><span><a class="open-new" href="#d-03-实验记录－实验记录-豆包模型-017-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>豆包模型 017 全课重放记录（2026-11-11）</h2>
 <blockquote><p>目的：把问答模型从平台 <code>OPENAI_GPT_35</code> 切到需求指定的豆包 <code>doubao-seed-2-0-lite-260428</code>，用同一批已保存片段重放 017，核对识别质量、token 用量与费用。<br>数据：<code>data/runs/s3_full_017_pacer/&lt;course&gt;/segments.jsonl</code>，152 个稳定片段；不重跑 ASR。<br>评估：<code>data/labels/017_doubao_eval.json</code>（冷启动独立重跑），IoU ≥ 0.5 的事件级匹配。</p></blockquote>
 <h3>1. 调用配置</h3>
@@ -3563,7 +3573,7 @@ python3 scripts/evaluate_events.py \
 </ol>
 </article>
 <article id="d-04-标注与复核－人工复核-001短事件-2026-11-11">
-<div class="doc-head"><span class="path">docs/04-标注与复核/人工复核-001短事件-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/04-标注与复核/人工复核-001短事件-2026-11-11.md</span><span><a class="open-new" href="#d-04-标注与复核－人工复核-001短事件-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>001 短事件人工复核（2026-11-11）</h2>
 <p>状态：<b>已定稿</b>。本文件不改写任何冻结标注，也不参与当前 P/R。</p>
 <h3>一、最终判定</h3>
@@ -3589,7 +3599,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-04-标注与复核－人工复核-hand候选-001-003-2026-11-11">
-<div class="doc-head"><span class="path">docs/04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/04-标注与复核/人工复核-hand候选-001-003-2026-11-11.md</span><span><a class="open-new" href="#d-04-标注与复核－人工复核-hand候选-001-003-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>hand 类候选人工复核（001/002/003，2026-11-11）</h2>
 <p>状态：<b>已定稿</b>。本文件不改写任何冻结标注，也不参与当前 P/R。</p>
 <h3>一、最终判定</h3>
@@ -3609,7 +3619,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-04-标注与复核－标注口径-017-人工判定">
-<div class="doc-head"><span class="path">docs/04-标注与复核/标注口径-017-人工判定.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/04-标注与复核/标注口径-017-人工判定.md</span><span><a class="open-new" href="#d-04-标注与复核－标注口径-017-人工判定">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>017 标注口径：人工判定与依据</h2>
 <p>日期：2026-11-10<br>范围：课程 017 开发集 <code>0–600s</code> 的 7 条边界、留出集 <code>600–1200s</code> 的 10 条边界，共 17 条。<br>用途：冻结人工判定及其立法理由；AI 提案只作为建议，不是真值。</p>
 <h3>一、判定明细表</h3>
@@ -3634,7 +3644,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-05-验收与交付－17课问答总览">
-<div class="doc-head"><span class="path">docs/05-验收与交付/17课问答总览.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/17课问答总览.md</span><span><a class="open-new" href="#d-05-验收与交付－17课问答总览">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>17 课问答总览（2026-11-12）</h2>
 <blockquote><p>数据源：<code>data/replay/batch_v14/</code>（001–016）+ <code>data/replay/017_full_v14/</code>（017），均为 v14 规则重放；<br>音频时长取自 <code>data/raw/audio_index.csv</code>。<br>口径：事件数 = 最终事件条数；密度 = 事件数 ÷ 音频分钟；类型分布按多标签展开（一条事件两个类型时各计一次，故类型合计 366 &gt; 事件 360）。</p></blockquote>
 <h3>一、逐课总表</h3>
@@ -3679,7 +3689,7 @@ EOF
 </code></pre>
 </article>
 <article id="d-05-验收与交付－DoD-验收清单">
-<div class="doc-head"><span class="path">docs/05-验收与交付/DoD-验收清单.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/DoD-验收清单.md</span><span><a class="open-new" href="#d-05-验收与交付－DoD-验收清单">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>DoD 验收清单（&lt;项目名&gt; · &lt;日期&gt; · &lt;需求名&gt;）</h2>
 <blockquote><p>判定规则：一处勾选 = 一段命令原文 + 末行输出。只写「已测试」「应该没问题」不算勾（阶段五 / V8）。</p></blockquote>
 <h3>0. 交付四件套（缺一件不算交付，范式 5.1）</h3>
@@ -3764,7 +3774,7 @@ EOF
 </ul>
 </article>
 <article id="d-05-验收与交付－典型案例">
-<div class="doc-head"><span class="path">docs/05-验收与交付/典型案例.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/典型案例.md</span><span><a class="open-new" href="#d-05-验收与交付－典型案例">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>典型案例集：正例与难例</h2>
 <blockquote><p>用途：答辩或评审被问「具体长什么样」时直接翻这一份，每条带音频时间点与原话，可现场定位。<br>数据源：<code>data/replay/batch_v14/</code>（001–016）、<code>data/replay/017_full_v14/</code>（017）、<code>data/labels/</code>（人工冻结）。</p></blockquote>
 <h3>一、basecase：三条正例（覆盖三类）</h3>
@@ -3788,7 +3798,7 @@ EOF
 <div class="tw"><table><thead><tr><th>场景</th><th>用哪条</th></tr></thead><tbody><tr><td>老师问「系统输出的到底是什么」</td><td>例 1（001 的 00:00）——最干净的一类</td></tr><tr><td>老师问「怎么区分三类」</td><td>例 1 与例 2 对比：有动作词 / 无动作词</td></tr><tr><td>老师问「换一门课还行吗」</td><td>难例 2（008 的切分粒度）——承认并解释原因</td></tr><tr><td>老师问「英语课呢」</td><td>难例 1（004 / 010 / 013）——客观说明汉语门控的边界</td></tr><tr><td>老师问「误报长什么样」</td><td>第三节四个样本，各一条</td></tr></tbody></table></div>
 </article>
 <article id="d-05-验收与交付－成本核算-问答模型-2026-11-11">
-<div class="doc-head"><span class="path">docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</span><span><a class="open-new" href="#d-05-验收与交付－成本核算-问答模型-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>问答模型成本核算（豆包，2026-11-11）</h2>
 <blockquote><p>依据：需求 3.2「问答模型成本」。数据来源：<code>data/labels/doubao_cost_17courses.json</code>、<code>data/labels/017_doubao_usage.json</code>；原始运行目录为 <code>data/replay/doubao_lite_20261111/*/summary.json</code> 与 <code>data/replay/017_full_doubao_lite_cold2_20261111/summary.json</code>。<br>口径：只算问答与互动意图分析的模型费用，<b>不含 ASR</b>；全部为豆包真实调用、全新缓存冷启动，不使用外推。<br>本文件回答三件事：<b>怎么算</b>、<b>现在多少</b>、<b>达标了没有</b>。</p></blockquote>
 <h3>1. 口径与计价</h3>
@@ -3851,7 +3861,7 @@ python3 scripts/evaluate_events.py \
 </code></pre>
 </article>
 <article id="d-05-验收与交付－执行计划-2026-11-11">
-<div class="doc-head"><span class="path">docs/05-验收与交付/执行计划-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/执行计划-2026-11-11.md</span><span><a class="open-new" href="#d-05-验收与交付－执行计划-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>执行计划（2026-11-12 更新版）</h2>
 <blockquote><p>依据：编写时基线 <code>e2cc6f1</code>、<a class="docref" href="#d-03-实验记录－S4-延迟统计"><code>docs/03-实验记录/S4-延迟统计.md</code></a>、<a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a>、<a class="docref" href="#d-03-实验记录－S14-010-013语言分布核查"><code>docs/03-实验记录/S14-010-013语言分布核查.md</code></a>、<code>data/labels/hand16_frozen.csv</code><br>用途：内部排期，不对外。答辩材料里不出现"下一步"。</p></blockquote>
 <h3>〇、状态更新（2026-11-12）</h3>
@@ -3877,7 +3887,7 @@ python3 scripts/evaluate_events.py \
 </ul>
 </article>
 <article id="d-05-验收与交付－最终Prompt">
-<div class="doc-head"><span class="path">docs/05-验收与交付/最终Prompt.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/最终Prompt.md</span><span><a class="open-new" href="#d-05-验收与交付－最终Prompt">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>最终 Prompt 与后处理规则</h2>
 <p>本文记录代码中实际生效的 Prompt、模型输出契约和确定性后处理规则。规则引用 <code>DECISIONS.md</code> 的 D 编号；本文不新增口径。</p>
 <h3>1. 生效配置</h3>
@@ -4028,7 +4038,7 @@ user:
 </ul>
 </article>
 <article id="d-05-验收与交付－模型切换影响清单-豆包-2026-11-11">
-<div class="doc-head"><span class="path">docs/05-验收与交付/模型切换影响清单-豆包-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/模型切换影响清单-豆包-2026-11-11.md</span><span><a class="open-new" href="#d-05-验收与交付－模型切换影响清单-豆包-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>问答模型切换影响清单：平台 NLP → 豆包网关（2026-11-11）</h2>
 <blockquote><p>结论：主通道已切到豆包 <code>doubao-seed-2-0-lite-260428</code>，请求/响应、计费、缓存键、超时与文档均已同步；17 课冷启动成本已完成核算。剩余硬问题不是接入，而是 1200–1800 s 的事件粒度与 <code>008</code> 跨课失败。</p></blockquote>
 <h3>1. 已完成的代码与配置改动</h3>
@@ -4041,7 +4051,7 @@ user:
 <div class="tw"><table><thead><tr><th>#</th><th>事项</th><th>现状</th><th>结论/下一步</th></tr></thead><tbody><tr><td>1</td><td>001–016 逐课真实成本</td><td>已完成：1,191 次调用、0.602422 元</td><td>见 <a class="docref" href="#d-05-验收与交付－成本核算-问答模型-2026-11-11"><code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code></a></td></tr><tr><td>2</td><td>最终配置冷启动账</td><td>已完成：017 为 105 次调用、0.053965 元</td><td>17 课合计 0.656388 元、0.0291 元/30 分钟</td></tr><tr><td>3</td><td>1200–1800 s 质量</td><td>v14 P 75.0% / R 50.0%；豆包 P 66.7% / R 33.3%</td><td>双类型映射与长片段拆分仍未解决</td></tr><tr><td>4</td><td>成本目标 0.04 元/30 分钟</td><td>17 课合计 0.0291，达标；017 单课 0.0478，未达标</td><td>单课超线在报告中单列，不把合计值说成每课都达标</td></tr><tr><td>5</td><td>文档旧口径</td><td>2026-11-11 同步：017 全课统一按 34 标注窗口；当前指标、成本、演示均已回写</td><td><code>docs/*.bak*</code> 是本地备份，不提交</td></tr></tbody></table></div>
 </article>
 <article id="d-05-验收与交付－汇总报告">
-<div class="doc-head"><span class="path">docs/05-验收与交付/汇总报告.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/汇总报告.md</span><span><a class="open-new" href="#d-05-验收与交付－汇总报告">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>汇总报告</h2>
 <p>本报告汇总首版到当前版本的变化、已有指标和未解决问题。所有数字来自现有实验记录与决策文件，不新增实验、不重跑 ASR、不调整规则。</p>
 <h3>1. 首版 vs 最终版</h3>
@@ -4096,7 +4106,7 @@ user:
 <p>合规声明：课堂数据仅用于本课题测试；凭据只在本机 <code>.env</code>，未进代码、日志或报告。</p>
 </article>
 <article id="d-05-验收与交付－演示脚本">
-<div class="doc-head"><span class="path">docs/05-验收与交付/演示脚本.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/演示脚本.md</span><span><a class="open-new" href="#d-05-验收与交付－演示脚本">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>演示脚本：001 前 180 秒</h2>
 <p>演示以 live 为主路径，replay 为兜底。live 使用真实 ASR；replay 使用 <code>batch_v14/001</code> 已存稳定片段与逐片段判定，不调用 ASR 或模型。</p>
 <h3>1. 结论</h3>
@@ -4184,7 +4194,7 @@ self._pending_addressee = segment
 </ul>
 </article>
 <article id="d-05-验收与交付－进展汇报">
-<div class="doc-head"><span class="path">docs/05-验收与交付/进展汇报.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/进展汇报.md</span><span><a class="open-new" href="#d-05-验收与交付－进展汇报">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>课堂互动意图区间识别：阶段进展汇报</h2>
 <blockquote><p>日期：2026-11-12<br>执行基线：<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a> v0.1.4<br>数据范围：<code>data/raw/</code> 中现有 17 节课音频（需求原文写 10 节，实际按 17 节执行，约 11 小时 16 分）<br>说明：本文指标均来自已冻结的人工标注与已落盘的运行产物，不含估算值。</p></blockquote>
 <h3>一、验收标准对照</h3>
@@ -4233,7 +4243,7 @@ self._pending_addressee = segment
 <div class="tw"><table><thead><tr><th>内容</th><th>位置</th></tr></thead><tbody><tr><td>执行准则与决策记录</td><td><a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a>、<code>DECISIONS.md</code></td></tr><tr><td>017 全课指标与改进过程</td><td><a class="docref" href="#d-03-实验记录－S10-017最终盲测与全课指标"><code>docs/03-实验记录/S10-017最终盲测与全课指标.md</code></a>、<a class="docref" href="#d-03-实验记录－S11-017精度修复-v12到v14"><code>docs/03-实验记录/S11-017精度修复-v12到v14.md</code></a></td></tr><tr><td>008 无偏验证</td><td><a class="docref" href="#d-03-实验记录－S12-008无偏验证预注册"><code>docs/03-实验记录/S12-008无偏验证预注册.md</code></a>、<a class="docref" href="#d-03-实验记录－S13-008无偏验证结果"><code>docs/03-实验记录/S13-008无偏验证结果.md</code></a></td></tr><tr><td>010/013 语言核查与漏报复核</td><td><a class="docref" href="#d-03-实验记录－S14-010-013语言分布核查"><code>docs/03-实验记录/S14-010-013语言分布核查.md</code></a>、<code>data/miss_review_player.html</code></td></tr><tr><td>hand 类人工复核</td><td><code>data/labels/hand16_frozen.csv</code>、<code>data/hand16_review_player.html</code></td></tr><tr><td>16 课逐课结果</td><td><a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a></td></tr><tr><td>成本与演示</td><td><a class="docref" href="#d-05-验收与交付－成本核算-问答模型-2026-11-11"><code>docs/05-验收与交付/成本核算-问答模型-2026-11-11.md</code></a>、<a class="docref" href="#d-05-验收与交付－演示脚本"><code>docs/05-验收与交付/演示脚本.md</code></a>、<code>scripts/demo.sh</code></td></tr></tbody></table></div>
 </article>
 <article id="d-05-验收与交付－进展汇报（自己看）">
-<div class="doc-head"><span class="path">docs/05-验收与交付/进展汇报（自己看）.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/进展汇报（自己看）.md</span><span><a class="open-new" href="#d-05-验收与交付－进展汇报（自己看）">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>课堂互动意图区间识别：阶段进展汇报</h2>
 <blockquote><p>日期：2026-11-12（Asia/Shanghai）<br>执行基线：<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a> v0.1.4<br>数据范围：<code>data/raw/</code> 中现有 17 节课音频（需求原文写 10 节，当前按实际 17 节执行）<br>同步依据：本轮已核对 <code>git log</code> / <code>git status</code>、<code>data/runs/</code> 最新 manifest、<code>data/labels/</code> 冻结集与评估结果、<code>docs/</code> 当日最新记录、<code>DECISIONS.md</code> D-001～D-025、演示产物</p></blockquote>
 <h3>〇、当前进度快照</h3>
@@ -4293,7 +4303,7 @@ self._pending_addressee = segment
 </ul>
 </article>
 <article id="d-05-验收与交付－进度变化-2026-11-11">
-<div class="doc-head"><span class="path">docs/05-验收与交付/进度变化-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/进度变化-2026-11-11.md</span><span><a class="open-new" href="#d-05-验收与交付－进度变化-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>进度变化：上午 → 晚间（2026-11-11）</h2>
 <blockquote><p>对比时点：上午 10:39 与 19:00<br>依据：当日各次运行的落盘记录、冻结的人工标注、逐课运行清单<br>本文只写"变了什么"；指标定义与口径见同期《进展汇报》。</p></blockquote>
 <blockquote><p>后续状态（2026-11-12）：004、010、013 三门已确认为英语授课（010 / 013 经人工抽听，分别有 13 / 22 条作答邀请漏检；004 经英文占比核实，中位 0.51）；hand 类已完成 13 条复核（TP 8 / FP 5，P 61.5%）。本文保留 11-11 时点的对比快照，正文中“两门英语课”指当时已确认的 010、013。</p></blockquote>
@@ -4318,7 +4328,7 @@ self._pending_addressee = segment
 <div class="tw"><table><thead><tr><th>上午的待办</th><th>现在的待办</th></tr></thead><tbody><tr><td>批次收尾并审计运行清单</td><td>① 另找未参与调参的样本，专门修事件切分规则（最高优先）</td></tr><tr><td>用新代码重跑一节完整课补分项延迟</td><td>② 回归 017，确认新规则不破坏现有指标</td></tr><tr><td>复核 001 的 8 条短事件与 12 条举手候选（已完成）</td><td>③ 另选一门课做新的盲测</td></tr><tr><td>—</td><td>④ 人工抽听 010、013，确认英语课是否纳入验收</td></tr><tr><td>—</td><td>⑤ 已完成：s4 豆包整课 1 倍速 30 条事件、P95 6.988 秒</td></tr><tr><td>—</td><td>⑥ 扩充举手类样本（现 13 条），使三类指标都可解释</td></tr></tbody></table></div>
 </article>
 <article id="d-05-验收与交付－逐课分析结果-16课">
-<div class="doc-head"><span class="path">docs/05-验收与交付/逐课分析结果-16课.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/逐课分析结果-16课.md</span><span><a class="open-new" href="#d-05-验收与交付－逐课分析结果-16课">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>逐课分析结果（16 课）</h2>
 <p>事件来自 v14 重放。本表只汇总现有结果，不重跑 ASR、不调整规则、不调用模型。</p>
 <h3>数据口径</h3>
@@ -4345,7 +4355,7 @@ self._pending_addressee = segment
 </ul>
 </article>
 <article id="d-05-验收与交付－配置说明">
-<div class="doc-head"><span class="path">docs/05-验收与交付/配置说明.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/配置说明.md</span><span><a class="open-new" href="#d-05-验收与交付－配置说明">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>ASR 与模型配置说明</h2>
 <h3>配置文件位置</h3>
 <p>真实凭据只放项目根目录的 <code>.env</code>：</p>
@@ -4467,7 +4477,7 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 30000 --analyzer nlp
 <p>只想验证 ASR/规则时用 <code>--analyzer rule</code>；只出片段不分析时用 <code>--analyzer none</code>。</p>
 </article>
 <article id="d-05-验收与交付－需求对照-交付物索引">
-<div class="doc-head"><span class="path">docs/05-验收与交付/需求对照-交付物索引.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/05-验收与交付/需求对照-交付物索引.md</span><span><a class="open-new" href="#d-05-验收与交付－需求对照-交付物索引">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>需求对照：每一条落在哪、是否具备</h2>
 <blockquote><p>目的：回应审稿意见第 14 条——「需求里的每一个点一一确认一遍，指出都在哪个位置保存」。<br>依据：<a class="docref" href="#d-00-需求－需求原文-2026-11-09"><code>docs/00-需求/需求原文-2026-11-09.md</code></a>（逐字对照）、<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a>、仓库实际文件。<br>核查时间：2026-11-12。<br>说明：<b>「具备」指仓库里能找到可打开的文件或可运行的代码</b>；「部分」指有能力但缺某个子项；「缺」指确实没有。</p></blockquote>
 <h3>一、第 2 节「需求」逐条</h3>
@@ -4483,7 +4493,7 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 30000 --analyzer nlp
 <p><b>没有「该做没做」的项</b>，只有「做到了但没达到理想值」和「原始依据失效、已用替代」两类。</p>
 </article>
 <article id="d-06-审计－data-qc-2026-11-10">
-<div class="doc-head"><span class="path">docs/06-审计/data-qc-2026-11-10.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/data-qc-2026-11-10.md</span><span><a class="open-new" href="#d-06-审计－data-qc-2026-11-10">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>原始音频质检报告</h2>
 <ul>
 <li>课程数：17</li>
@@ -4493,7 +4503,7 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 30000 --analyzer nlp
 <div class="tw"><table><thead><tr><th>课程</th><th>文件</th><th>结果</th><th>时长(s)</th><th>采样率</th><th>声道</th><th>编码</th><th>问题</th></tr></thead><tbody><tr><td>0aa4115f</td><td>001_0aa4115f.mp4</td><td>OK</td><td>2173.5</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>1700f5fe</td><td>002_1700f5fe.mp4</td><td>OK</td><td>2243.6</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>196c1f56</td><td>003_196c1f56.mp4</td><td>OK</td><td>2333.8</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>1f0cb42e</td><td>004_1f0cb42e.mp4</td><td>OK</td><td>2139.9</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>24f8d4e7</td><td>005_24f8d4e7.mp4</td><td>OK</td><td>2072.1</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>32c6d4fb</td><td>006_32c6d4fb.mp4</td><td>OK</td><td>2409.8</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>32e97e79</td><td>007_32e97e79.mp4</td><td>OK</td><td>2503.2</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>39ffa92a</td><td>008_39ffa92a.mp4</td><td>OK</td><td>2567.9</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>41bce755</td><td>009_41bce755.mp4</td><td>OK</td><td>2128.3</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>4d301a97</td><td>010_4d301a97.mp4</td><td>OK</td><td>2772.5</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>4e168850</td><td>011_4e168850.mp4</td><td>OK</td><td>2747.0</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>508545f3</td><td>012_508545f3.mp4</td><td>OK</td><td>2436.2</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>5209788d</td><td>013_5209788d.mp4</td><td>OK</td><td>2705.2</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>6edadd45</td><td>014_6edadd45.mp4</td><td>OK</td><td>2100.6</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>9d493875</td><td>015_9d493875.mp4</td><td>OK</td><td>2760.2</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>cc0ed143</td><td>016_cc0ed143.mp4</td><td>OK</td><td>2461.8</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr><tr><td>e09248d0</td><td>017_e09248d0.mp4</td><td>OK</td><td>2032.8</td><td>16000</td><td>1</td><td>AAC</td><td></td></tr></tbody></table></div>
 </article>
 <article id="d-06-审计－parallel-017-decoupled复盘">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-017-decoupled复盘.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-017-decoupled复盘.md</span><span><a class="open-new" href="#d-06-审计－parallel-017-decoupled复盘">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>017 解耦版完整跑复盘（2026-11-10）</h2>
 <p>数据源：<code>data/runs/s3_full_017_decoupled/e09248d0663b4773a3c2c24a599dfe7c</code><br>读取方式：只读 manifest、checkpoint、events.jsonl、errors.jsonl；未重跑 ASR/NLP。</p>
 <h3>结论</h3>
@@ -4533,7 +4543,7 @@ python3 scripts/run_course.py --seq 001 --max-duration-ms 30000 --analyzer nlp
 </ol>
 </article>
 <article id="d-06-审计－parallel-017-final核对">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-017-final核对.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-017-final核对.md</span><span><a class="open-new" href="#d-06-审计－parallel-017-final核对">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>017 最终跑批只读核对（2026-11-10）</h2>
 <p>对象：<code>data/runs/s3_full_017_final/e09248d0663b4773a3c2c24a599dfe7c</code><br>对照：<code>data/runs/s3_full_017_pacer/e09248d0663b4773a3c2c24a599dfe7c</code><br>方式：只读 <code>manifest.json</code>、<code>checkpoint.json</code>、<code>segments.jsonl</code>、<code>events.jsonl</code>、<code>event_revisions.jsonl</code>、<code>segment_revisions.jsonl</code>；未启动 ASR、WebSocket、NLP 或批量回放。</p>
 <h3>1. 结论</h3>
@@ -4606,7 +4616,7 @@ queue_wait = analyze_started_wall - max(asr_ready_wall, evidence_end)
 </ol>
 </article>
 <article id="d-06-审计－parallel-17节验收核对口径">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-17节验收核对口径.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-17节验收核对口径.md</span><span><a class="open-new" href="#d-06-审计－parallel-17节验收核对口径">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>17 节验收核对口径（完整运行）</h2>
 <p>日期：2026-11-11<br>对应需求：需求原文 3.1「完整运行」<br>当前跑批：<code>data/runs/s3_day_001_016_1x_20261111</code>（只读核对）<br>工具：<code>scripts/batch_audit.py</code>（只读，不写任何文件）</p>
 <blockquote><p>后续状态（2026-11-11 17:45）：本节第 6 节是 09:04 的试跑快照，不是最终结果。该批 001–016 已于 15:09 全部 <code>completed</code>，0 失败、0 尾部未处理；017 整课另行运行完成。当前汇总见 <a class="docref" href="#d-05-验收与交付－进展汇报"><code>docs/05-验收与交付/进展汇报.md</code></a> 与 <a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a>。</p></blockquote>
@@ -4708,7 +4718,7 @@ python3 scripts/batch_audit.py \
 </ul>
 </article>
 <article id="d-06-审计－parallel-17课批处理预算">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-17课批处理预算.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-17课批处理预算.md</span><span><a class="open-new" href="#d-06-审计－parallel-17课批处理预算">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>并行 sidecar B：17 课批处理预算</h2>
 <p>日期：2026-11-10<br>性质：估算稿，不是实测结果。<br>依据：<code>data/raw/audio_index.csv</code>、<code>classroom_intent/batch.py</code>、<code>classroom_intent/course_runner.py</code>、<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a> 5.6 和已有运行记录。</p>
 <blockquote><p>后续状态（2026-11-11 15:09）：001–016 已全部 <code>completed</code>，017 整课单独完成；实际采用 2 路并发，0 失败、0 重连。本文保留排期估算与风险假设，不再代表当前进度；实测结果见 <a class="docref" href="#d-05-验收与交付－进展汇报"><code>docs/05-验收与交付/进展汇报.md</code></a>。</p></blockquote>
@@ -4794,7 +4804,7 @@ AsrReconnectError: ASR 连接重试 3 次仍失败，课程需整课重跑：包
 </ul>
 </article>
 <article id="d-06-审计－parallel-事件级复核流程">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-事件级复核流程.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-事件级复核流程.md</span><span><a class="open-new" href="#d-06-审计－parallel-事件级复核流程">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>事件级候选复核与冻结流程（017）</h2>
 <p>日期：2026-11-10<br>状态：复核表已生成，<b>人工判定尚未开始</b>；本文件不产生任何质量指标。</p>
 <h3>1. 产物</h3>
@@ -4865,7 +4875,7 @@ OK
 </code></pre>
 </article>
 <article id="d-06-审计－parallel-事件级标注草稿">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-事件级标注草稿.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-事件级标注草稿.md</span><span><a class="open-new" href="#d-06-审计－parallel-事件级标注草稿">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>课程 017 事件级标注候选草稿</h2>
 <p>日期：2026-11-10<br>状态：<b>旁路草稿，等待人工复核；不是正式事件级人工标签</b><br>输入：<code>data/labels/017_0-600s_frozen.csv</code>、<code>data/labels/017_600-1200s_frozen.csv</code><br>生成器：<code>scripts/build_event_label_draft.py</code><br>产物：<code>data/parallel/event_label_draft_017_v1/</code></p>
 <h3>1. 这份草稿解决什么</h3>
@@ -4966,7 +4976,7 @@ python3 scripts/build_event_label_draft.py \
 <p>已基于 <code>threshold_0ms.csv</code> 生成人工复核表和冻结工具，流程见<br><a class="docref" href="#d-06-审计－parallel-事件级复核流程"><code>docs/06-审计/parallel-事件级复核流程.md</code></a>。复核完成后运行 <code>scripts/freeze_event_labels.py</code><br>生成 <code>data/labels/017_events_frozen.csv</code>，再用 <code>scripts/evaluate_events.py</code> 计算事件级 P/R。</p>
 </article>
 <article id="d-06-审计－parallel-数字与交付审计">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-数字与交付审计.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-数字与交付审计.md</span><span><a class="open-new" href="#d-06-审计－parallel-数字与交付审计">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>并行审计：数字可追溯性与 13 项交付对齐</h2>
 <blockquote><p>日期：2026-11-11<br>范围：<a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a>、<a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a>、<a class="docref" href="#d-05-验收与交付－演示脚本"><code>docs/05-验收与交付/演示脚本.md</code></a>。<br>方式：只读审计；未改现有文档、代码、标注或运行产物，未启动 ASR/NLP。<br>快照：审计时 <code>HEAD=2094e02</code>。后续处置见文末第 6 节：本审计之后代码已推进到 <code>7459e82</code>，文档同步见后续提交；下列“仍写/必须改”均指审计当时状态。</p></blockquote>
 <blockquote><p>后续状态（2026-11-12，<code>HEAD=4788748</code>）：A4 的 hand 类已补 13 条人工复核（TP 8 / FP 5，P 61.5%；Recall 不可评估），仍不等于全量真值；010/013 已确认英语课整类漏检，不计入中文质量分母。本文其余“未定性/缺口”均按审计时点阅读。</p></blockquote>
@@ -5037,7 +5047,7 @@ python3 -m classroom_intent lookup --course e09248d0663b4773a3c2c24a599dfe7c \
 <p><b>回执：复核确认 11 条已改（本轮无需新增数字修改）；判为不改 4 条（A3/A4/A8/A11），理由：均需新跑模型/ASR 或补人工标注，现有产物只能保留为交付缺口，不能靠改文档消除。</b></p>
 </article>
 <article id="d-06-审计－parallel-标注一致性审查-017">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-标注一致性审查-017.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-标注一致性审查-017.md</span><span><a class="open-new" href="#d-06-审计－parallel-标注一致性审查-017">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>017 标注一致性审查（第三方只读）</h2>
 <p>日期：2026-11-11<br>范围：<code>data/labels/017_events_frozen.csv</code> 的 24 个事件，逐条对照 <a class="docref" href="#d-04-标注与复核－标注口径-017-人工判定"><code>docs/04-标注与复核/标注口径-017-人工判定.md</code></a>、<code>DECISIONS.md</code> D-015/D-016、<code>data/parallel/event_label_review_017/review.md</code>。<br>方式：只读 CSV、manifest 和文档；未启动 ASR/NLP，未修改 labels、运行目录或 <code>classroom_intent/</code>。为核对候选编号，只读取了同目录 <code>review.csv</code>，没有修改。</p>
 <blockquote><p>口径边界：本文审查的是 017 的 0–1200 s 冻结集（24 条事件）；后续全课标注已扩展到 32 个唯一事件 / 34 个标签窗口。本文列出的 11 条疑点仍是标注口径问题，不会因评估口径改成 34 窗口而自动消失。</p></blockquote>
@@ -5086,7 +5096,7 @@ python3 -m classroom_intent lookup --course e09248d0663b4773a3c2c24a599dfe7c \
 </ol>
 </article>
 <article id="d-06-审计－parallel-线程解耦审查">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-线程解耦审查.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-线程解耦审查.md</span><span><a class="open-new" href="#d-06-审计－parallel-线程解耦审查">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>ASR/分析线程解耦审查（旁路，未改主线程代码）</h2>
 <p>审查对象：<code>9d90549</code> 新增的 <code>Pipeline._iter_asr_decoupled</code>。本文件只记录问题，不改热路径代码。</p>
 <h3>发现</h3>
@@ -5128,7 +5138,7 @@ alive= True result= [0] pending= 0
 </ul>
 </article>
 <article id="d-06-审计－parallel-终审-2026-11-11">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-终审-2026-11-11.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-终审-2026-11-11.md</span><span><a class="open-new" href="#d-06-审计－parallel-终审-2026-11-11">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>并行终审（2026-11-11）</h2>
 <blockquote><p>快照：<code>HEAD=e6ce1c2</code>。只读审计；未改现有文档、代码、标注或运行产物，未启动 ASR/NLP。<br>现行交付结论取 <a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a>、<a class="docref" href="#d-05-验收与交付－逐课分析结果-16课"><code>docs/05-验收与交付/逐课分析结果-16课.md</code></a>、<a class="docref" href="#d-05-验收与交付－演示脚本"><code>docs/05-验收与交付/演示脚本.md</code></a>、<a class="docref" href="#d-05-验收与交付－进展汇报"><code>docs/05-验收与交付/进展汇报.md</code></a>、<a class="docref" href="#d-01-方案－实时问答分析方案"><code>docs/01-方案/实时问答分析方案.md</code></a>、<a class="docref" href="#d-01-方案－课题全景说明-2026-11-11"><code>docs/01-方案/课题全景说明-2026-11-11.md</code></a>；历史 <code>S*</code> 与 <code>.bak</code> 只用于溯源。</p></blockquote>
 <blockquote><p>后续状态（2026-11-12，<code>HEAD=4788748</code>）：004/010/013 已确认英语授课并整类漏检（13 / 22 条），质量分母限定 14 门中文课；hand 类完成 13 条复核（TP 8 / FP 5，P 61.5%，Recall 不可评估）。</p></blockquote>
@@ -5198,7 +5208,7 @@ PY
 </ul>
 </article>
 <article id="d-06-审计－parallel-验收矩阵">
-<div class="doc-head"><span class="path">docs/06-审计/parallel-验收矩阵.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/parallel-验收矩阵.md</span><span><a class="open-new" href="#d-06-审计－parallel-验收矩阵">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>并行 sidecar B：验收矩阵</h2>
 <p>日期：2026-11-10<br>角色：旁路并行 worker B<br>范围：只读检查、验收证据盘点；<b>不启动真实 ASR、WebSocket、NLP 或批量回放</b>。<br>当前主线程：<code>s3_full_017_final</code> 已 <code>completed</code>（28 个最终事件、P95=5.02s）；只读核对见 <a class="docref" href="#d-06-审计－parallel-017-final核对"><code>docs/06-审计/parallel-017-final核对.md</code></a>。本文件不把这次单课完成当成 17 课验收。</p>
 <blockquote><p>历史快照（2026-11-10 晚）：下文所有“当前”均指当时，不是 2026-11-11 17:45 的现状。后续已完成 001–016 全量、017 整课、事件级标注与 008 盲审；当前汇总以 <a class="docref" href="#d-05-验收与交付－进展汇报"><code>docs/05-验收与交付/进展汇报.md</code></a> 为准。本文保留作验收方法的证据分级记录，不再作为最新验收矩阵。</p></blockquote>
@@ -5248,7 +5258,7 @@ PY
 <p>历史结论（2026-11-10 晚）：核心契约、查询、片段级实验和评估工具已有基础；课程 017 已完整跑通，单课总体 P95=5.02s（28 个最终事件）满足 ≤30s；但当时 17 课全量、事件级质量、三类样本、事件边界可复现性和 ASR 分项延迟仍未闭环。2026-11-11 后续状态见顶部说明。</p>
 </article>
 <article id="d-06-审计－文档同步核查-2026-11-12">
-<div class="doc-head"><span class="path">docs/06-审计/文档同步核查-2026-11-12.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/06-审计/文档同步核查-2026-11-12.md</span><span><a class="open-new" href="#d-06-审计－文档同步核查-2026-11-12">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>文档同步核查（2026-11-12）</h2>
 <blockquote><p>核查方式：只读。未改动任何既有文档、代码、标注或运行产物，未运行 ASR。<br>核查范围：<code>docs/</code> 下 64 份 <code>.md</code> + <a class="docref" href="#d-README"><code>README.md</code></a>，共 65 份。<br>真值源：<a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a>、<a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a>、<code>data/</code> 运行产物、<code>git log</code>。<br>当前 HEAD：<code>e2cc6f1</code>（2026-11-12 10:11:50）。</p></blockquote>
 <h3>不一致清单</h3>
@@ -5270,7 +5280,7 @@ PY
 </ul>
 </article>
 <article id="d-90-归档－MISTAKE-LOG">
-<div class="doc-head"><span class="path">docs/90-归档/MISTAKE-LOG.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/90-归档/MISTAKE-LOG.md</span><span><a class="open-new" href="#d-90-归档－MISTAKE-LOG">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>MISTAKE-LOG —— 错因记录与规则升级</h2>
 <blockquote><p>机制：AI 自己写根因（观察池）→ 同根因第 3 次出现升级为 CLAUDE.md / rules 硬规则 → 连续 30 天无新条目引用则标「休眠」，月度回顾删除（范式 2.4 / B11）。</p></blockquote>
 <h3>收录标准（三条，缺一条就不该写进来）</h3>
@@ -5323,7 +5333,7 @@ PY
 </ul>
 </article>
 <article id="d-90-归档－给导师的问题清单-2026-11-10">
-<div class="doc-head"><span class="path">docs/90-归档/给导师的问题清单-2026-11-10.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/90-归档/给导师的问题清单-2026-11-10.md</span><span><a class="open-new" href="#d-90-归档－给导师的问题清单-2026-11-10">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>向导师/平台对接人要的东西（2026-11-10）</h2>
 <blockquote><p>用途：ASR 真实联调只缺凭据。技术侧已全部自查完成，本文只列"必须由对方给"的项。<br>沟通原则：把我已经做完的先摆出来，让对方只需要回答缺的那几个值。</p></blockquote>
 <hr>
@@ -5366,7 +5376,7 @@ PY
 <p>结论一句话：<b>除了凭据，没有第二个硬阻塞。</b></p>
 </article>
 <article id="d-90-归档－阻塞清单-ASR接入">
-<div class="doc-head"><span class="path">docs/90-归档/阻塞清单-ASR接入.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/90-归档/阻塞清单-ASR接入.md</span><span><a class="open-new" href="#d-90-归档－阻塞清单-ASR接入">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>ASR 接入阻塞清单</h2>
 <blockquote><p>2026-11-09 汇总，二轮更新（腾讯官方文档到货后），三轮更新（<code>seewo-ai-open-sdk</code> 源码 + SWQA 接口页到货后）。<br>合并两个开发侧（Codex / WorkBuddy）的问题，去重后按「<b>谁能解决</b>」分类。<br>用法：S2 开工前逐条清零。有答案就改成「已确认」并写依据（文档哪一节 / 谁说的 / 哪次实测），不要删条目。</p></blockquote>
 <h3>当前结论</h3>
@@ -5530,7 +5540,7 @@ PY
 <div class="tw"><table><thead><tr><th>事项</th><th>能不能自己做</th><th>原因</th></tr></thead><tbody><tr><td>ticket 的签名算法与接口地址</td><td>✅ 已完成</td><td>从 <code>seewo-ai-open-sdk</code> 源码还原，<code>get_ticket.py</code> native 模式 + 6 项单测（含签名复算）</td></tr><tr><td>appId / user_id / appSecret</td><td>❌</td><td>平台签发的凭据，编造无效</td></tr><tr><td>Java demo → Python 移植</td><td>✅ 已完成</td><td>鉴权部分已等价实现，无需 demo</td></tr><tr><td>WS 协议实现（分包、限速、断连、解析）</td><td>✅</td><td>协议已完全清楚，可用本地 mock WS 桩先跑通逻辑</td></tr><tr><td>时间戳换算、稳态过滤、区间合并</td><td>✅</td><td>毫秒单位 + <code>slice_type</code> 语义已确认</td></tr><tr><td>真实联调验证</td><td>❌</td><td>需要凭据齐全</td></tr></tbody></table></div>
 </article>
 <article id="d-README">
-<div class="doc-head"><span class="path">docs/README.md</span><a href="#top">↑ 回到导航</a></div>
+<div class="doc-head"><span class="path">docs/README.md</span><span><a class="open-new" href="#d-README">在新窗口打开</a><a href="#top">↑ 回到导航</a></span></div>
 <h2>docs 索引</h2>
 <blockquote><p>本目录 70 余份文档，按用途分九类。<b>先看这张表，再点具体文件</b>，不要从文件列表里猜。<br>命名约定：<code>S*</code> = <b>实验记录</b>（第几次实验，不是阶段号）；<code>parallel-*</code> = <b>只读审计</b>；<code>人工复核-*</code> = <b>人工判定依据</b>；<code>*-2026-11-1x</code> = 生成日期。<br>现行口径以 <a class="docref" href="#d-01-方案－spec"><code>docs/01-方案/spec.md</code></a> + <a class="docref" href="#d-05-验收与交付－汇总报告"><code>docs/05-验收与交付/汇总报告.md</code></a> 为准；两者冲突时以 spec 为准（D-001）。</p></blockquote>
 <h3>零、按需求查文档：打开导航图</h3>
@@ -5580,6 +5590,44 @@ PY
 单文件、无外部依赖：拷给任何人，双击就能看，链接不会失效。
 </footer></div>
 <script>
+const DOC_CSS = "\n:root{--blue:#1E4FA8;--blue-l:#E8EFF8;--ink:#1A2230;--mid:#4A5568;--dim:#8B97A8;--line:#E5E7EB;--red:#D9534F;--amber:#B8860B}\n*{box-sizing:border-box}\nbody{margin:0;background:#F7F9FC;color:var(--ink);font:15px/1.65 -apple-system,\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}\nheader{background:#fff;border-bottom:1px solid var(--line);padding:26px 0 18px;margin-bottom:20px}\nh1{margin:0 0 6px;font-size:27px}\n.sub{color:var(--mid);margin:0}\n.meta{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}\n.meta div{font-size:13px;color:var(--dim)}\n.meta b{display:block;font-size:20px;color:var(--blue);font-family:Arial}\n.search{position:sticky;top:0;z-index:9;background:#F7F9FC;padding:10px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}\n.search input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}\n.search span{font-size:13px;color:var(--dim);white-space:nowrap}\nh2.sec{font-size:20px;margin:32px 0 14px;padding-left:12px;border-left:4px solid var(--blue)}\n.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}\n.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px}\n.card h3{margin:0 0 4px;font-size:17px}\n.card .no{display:inline-block;background:var(--blue);color:#fff;font:bold 13px Arial;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:2px}\n.card .req{color:var(--mid);font-size:13.5px;margin:8px 0 12px}\n.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}\n.card dt{color:var(--dim);white-space:nowrap}\n.card dd{margin:0}\n.card .links{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}\n.card .flag{margin-top:10px;font-size:12.5px;color:var(--red)}\ntable{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}\nth{background:var(--blue-l);color:var(--blue);text-align:left;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}\ntd{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}\ntd.n{color:var(--dim);font-family:Arial;width:38px}\ntd.st{width:100px}\na{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(30,79,168,.25)}\na:hover{background:var(--blue-l)}\ncode{font-family:\"SF Mono\",Menlo,monospace;font-size:12.5px;background:#F2F4F8;padding:1px 5px;border-radius:4px;color:var(--mid)}\n.b-ok{color:#1F7A46}.b-warn{color:var(--amber)}.b-skip{color:var(--dim)}\n.asks{background:#fff;border:1px solid var(--line);padding:6px 20px}\n.asks div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}\n.asks div:last-child{border-bottom:none}\narticle{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 34px;margin:18px 0;scroll-margin-top:60px}\narticle:target{border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,79,168,.08)}\n.doc-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px}\n.doc-head .path{font:12.5px \"SF Mono\",Menlo,monospace;color:var(--dim)}\n.doc-head a{font-size:13px;white-space:nowrap}\narticle h2{margin:22px 0 10px;font-size:21px}\narticle h3{margin:20px 0 8px;font-size:17px;color:#14356F}\narticle h4{margin:16px 0 6px;font-size:15.5px;color:var(--mid)}\narticle p{margin:10px 0}\narticle ul,article ol{margin:10px 0;padding-left:24px}\narticle li{margin:3px 0}\narticle li.sub{margin-left:18px;list-style:circle}\narticle blockquote{margin:12px 0;padding:8px 14px;background:var(--blue-l);border-left:3px solid var(--blue);color:var(--mid);font-size:14px}\narticle blockquote p{margin:4px 0}\narticle hr{border:none;border-top:1px solid var(--line);margin:22px 0}\n.tw{overflow-x:auto;margin:12px 0}\narticle table{font-size:13.5px}\narticle th,article td{padding:7px 10px}\npre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55}\npre.code code{background:none;color:inherit;padding:0}\n.section-hint{color:var(--dim);font-size:13px;margin:26px 0 0}\n.tip{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--mid)}\n.tip b{color:var(--blue)}\n.doc-head .open-new{font-size:13px;color:var(--blue);margin-right:14px}\n/* 单篇阅读窗口：去掉卡片边框，正文居中，窄边距 */\nbody.solo{background:#fff}\nbody.solo .wrap{max-width:900px;padding:28px 34px 80px}\nbody.solo article{border:none;border-radius:0;margin:0;padding:0}\nbody.solo .doc-head a{display:none}\nbody.solo .doc-head{position:sticky;top:0;background:#fff;padding-top:6px}\nfooter{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}\n@media (max-width:900px){.cards{grid-template-columns:1fr}article{padding:18px}}\n@media print{.search{display:none}}\n";
+
+/* 把某篇文章拼成一个可独立打开的完整 HTML（用于新窗口阅读） */
+function docHTML(id){
+  const art=document.getElementById(id);
+  if(!art) return null;
+  const h=art.querySelector('h2');
+  const title=(h?h.textContent:id).slice(0,60);
+  const inner=art.innerHTML;
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
+    + '<title>'+title+'</title><style>'+DOC_CSS+'</style></head>'
+    + '<body class="solo"><div class="wrap">'+inner+'</div>'
+    + '<script>document.addEventListener("click",function(e){'
+    + 'var a=e.target.closest(\'a[href^="#d-"]\');if(!a)return;'
+    + 'if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;'
+    + 'var id=a.getAttribute("href").slice(1);'
+    + 'var html=window.opener&&window.opener.docHTML?window.opener.docHTML(id):null;'
+    + 'if(!html)return;e.preventDefault();'
+    + 'document.open();document.write(html);document.close();window.scrollTo(0,0);'
+    + '});<\/script></body></html>';
+}
+
+function openDoc(id){
+  const html=docHTML(id);
+  if(!html) return false;
+  const w=window.open('','_blank');
+  if(!w) return false;                        // 弹窗被拦：退回页内跳转
+  w.document.open(); w.document.write(html); w.document.close();
+  return true;
+}
+
+document.addEventListener('click',function(e){
+  const a=e.target.closest('a[href^="#d-"]');
+  if(!a) return;
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;   // 用户想自己开标签页
+  if(openDoc(a.getAttribute('href').slice(1))) e.preventDefault();
+});
+
 const q=document.getElementById('q');
 q.addEventListener('input',()=>{
   const k=q.value.trim().toLowerCase();

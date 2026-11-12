@@ -267,12 +267,59 @@ article th,article td{padding:7px 10px}
 pre.code{background:#0F1B2D;color:#DCE6F2;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:12.5px;line-height:1.55}
 pre.code code{background:none;color:inherit;padding:0}
 .section-hint{color:var(--dim);font-size:13px;margin:26px 0 0}
+.tip{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--mid)}
+.tip b{color:var(--blue)}
+.doc-head .open-new{font-size:13px;color:var(--blue);margin-right:14px}
+/* 单篇阅读窗口：去掉卡片边框，正文居中，窄边距 */
+body.solo{background:#fff}
+body.solo .wrap{max-width:900px;padding:28px 34px 80px}
+body.solo article{border:none;border-radius:0;margin:0;padding:0}
+body.solo .doc-head a{display:none}
+body.solo .doc-head{position:sticky;top:0;background:#fff;padding-top:6px}
 footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 @media (max-width:900px){.cards{grid-template-columns:1fr}article{padding:18px}}
 @media print{.search{display:none}}
 """
 
-JS = """
+JS = r"""
+const DOC_CSS = __DOC_CSS__;
+
+/* 把某篇文章拼成一个可独立打开的完整 HTML（用于新窗口阅读） */
+function docHTML(id){
+  const art=document.getElementById(id);
+  if(!art) return null;
+  const h=art.querySelector('h2');
+  const title=(h?h.textContent:id).slice(0,60);
+  const inner=art.innerHTML;
+  return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
+    + '<title>'+title+'</title><style>'+DOC_CSS+'</style></head>'
+    + '<body class="solo"><div class="wrap">'+inner+'</div>'
+    + '<script>document.addEventListener("click",function(e){'
+    + 'var a=e.target.closest(\'a[href^="#d-"]\');if(!a)return;'
+    + 'if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;'
+    + 'var id=a.getAttribute("href").slice(1);'
+    + 'var html=window.opener&&window.opener.docHTML?window.opener.docHTML(id):null;'
+    + 'if(!html)return;e.preventDefault();'
+    + 'document.open();document.write(html);document.close();window.scrollTo(0,0);'
+    + '});<\/script></body></html>';
+}
+
+function openDoc(id){
+  const html=docHTML(id);
+  if(!html) return false;
+  const w=window.open('','_blank');
+  if(!w) return false;                        // 弹窗被拦：退回页内跳转
+  w.document.open(); w.document.write(html); w.document.close();
+  return true;
+}
+
+document.addEventListener('click',function(e){
+  const a=e.target.closest('a[href^="#d-"]');
+  if(!a) return;
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;   // 用户想自己开标签页
+  if(openDoc(a.getAttribute('href').slice(1))) e.preventDefault();
+});
+
 const q=document.getElementById('q');
 q.addEventListener('input',()=>{
   const k=q.value.trim().toLowerCase();
@@ -314,7 +361,10 @@ def build() -> str:
             "</div></div></header>",
             '<div class="wrap">',
             '<div class="search"><input id="q" placeholder="输入关键词过滤，如：实时性 / Prompt / 标注 / 成本">'
-            '<span id="hit"></span></div>']
+            '<span id="hit"></span></div>',
+            '<p class="tip">点任意<b>文档名</b> → 在新窗口单篇阅读（Esc 或 ⌘W 关闭）；'
+            '阅读窗口里的文档路径也可点，会在同一窗口里继续跳转；'
+            '按住 <b>⌘</b> 点击则用浏览器新标签页打开整页导航图。</p>']
 
     page.append('<h2 class="sec">一、四条验收口径（spec 第三章）</h2><div class="cards">')
     for c in CARDS:
@@ -360,7 +410,7 @@ def build() -> str:
         page.append(f'<div data-kw="{html.escape(q_)}"><span>{html.escape(q_)}</span>{link(rel)}</div>')
     page.append("</div>")
 
-    page.append('<h2 class="sec" id="docs">六、文档全文（点上面任意条目跳到对应位置）</h2>')
+    page.append('<h2 class="sec" id="docs">六、文档全文（点条目在新窗口阅读；不打开新窗口时也可在此顺序读）</h2>')
     page.append('<p class="section-hint">按九类目录排序；每节标题下方是仓库里的真实路径，'
                 '便于在编辑器里打开同一份文件。</p>')
 
@@ -383,7 +433,9 @@ def build() -> str:
         page.append(f'<article id="{slug(rel)}">')
         page.append('<div class="doc-head">'
                     f'<span class="path">docs/{html.escape(rel)}</span>'
-                    '<a href="#top">↑ 回到导航</a></div>')
+                    '<span>'
+                    f'<a class="open-new" href="#{slug(rel)}">在新窗口打开</a>'
+                    '<a href="#top">↑ 回到导航</a></span></div>')
         def code_res(ref, _self=rel):
             rel2 = resolve(ref)
             return anchor(rel2) if rel2 else None
@@ -402,7 +454,7 @@ def build() -> str:
                 f"共内嵌 {len(docs)} 份。索引或正文更新后重跑即可同步。<br>")
     page.append("单文件、无外部依赖：拷给任何人，双击就能看，链接不会失效。")
     page.append("</footer></div>")
-    page.append(f"<script>{JS}</script></body></html>")
+    page.append("<script>" + JS.replace("__DOC_CSS__", json.dumps(CSS, ensure_ascii=False).replace("</", "<\\/")) + "</script></body></html>")
     return "\n".join(page)
 
 
