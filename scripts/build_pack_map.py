@@ -25,7 +25,7 @@ def main() -> int:
     root = b.ROOT / "答辩"
     b.PACK_ONLY = True
     b.DOCS = root
-    b.SRC = root / "05-验收与交付" / "需求对照-交付物索引.md"
+    b.SRC = root / "03-验收与交付" / "需求对照-交付物索引.md"
     b.OUT = root / "需求导航图.html"
 
     if not b.SRC.exists():

@@ -312,7 +312,7 @@ def build() -> str:
     page.append("<footer>")
     page.append("数据来源：<code>data/labels/doubao_cost_17courses.json</code>、"
                 "<code>data/replay/doubao_lite_20261111/</code>、<code>data/replay/017_full_doubao_lite_cold2_20261111/</code>。"
-                "本页由 <code>scripts/build_round_report.py</code> 生成，不重跑、不补算。<br>")
+                "每一轮的关键指标与失败案例都在上面；逐片段明细可展开核对。<br>")
     page.append("与前三份报告的关系：v3 基线 / v12 / v14 是同一门课（017）的逐版对照；本报告是 17 课规模轮，"
                 "回答的是「全量跑一次要多少钱、失败在哪」。")
     page.append("</footer></div></body></html>")

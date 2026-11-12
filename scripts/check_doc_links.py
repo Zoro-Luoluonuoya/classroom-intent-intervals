@@ -38,13 +38,16 @@ CATEGORIES = (
     "90-归档",
 )
 
+# 答辩包按 01/02/03 顺排，编号与 docs/ 不同；也纳入校验，避免改名后引用静默失效
+PACK_CATEGORIES = ("01-方案", "02-实验记录", "03-验收与交付")
+
 # 引用本体：允许类别与文件名之间有空格（历史遗留的半截写法）
 REF = re.compile(
     r"(?P<prefix>docs/|答辩/)?"
     r"(?P<cat>%s)"
     r"\s*/\s*"
     r"(?P<name>[^\s`、，。；：\[\]]+?\.md)"
-    % "|".join(re.escape(c) for c in CATEGORIES)
+    % "|".join(re.escape(c) for c in CATEGORIES + PACK_CATEGORIES)
 )
 
 # 行内放这个标记表示「本行是反面示例，别校验」

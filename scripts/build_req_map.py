@@ -124,16 +124,28 @@ def slug(rel: str) -> str:
     return "d-" + s
 
 
+# 答辩包的目录编号与 docs/ 不同（包内按 01/02/03 顺排），生成包版时把类别映射过去
+PACK_RENUM = {"03-实验记录": "02-实验记录", "05-验收与交付": "03-验收与交付"}
+
+
+def pack_rel(r: str) -> str:
+    if not PACK_ONLY or "/" not in r:
+        return r
+    head, rest = r.split("/", 1)
+    return f"{PACK_RENUM.get(head, head)}/{rest}"
+
+
 def resolve(ref: str) -> str | None:
     """引用 → 相对 docs/ 的路径；解析不到、或指向代码/数据时返回 None。"""
-    r = ref.strip().rstrip("。，,;；")
+    r = pack_rel(ref.strip().rstrip("。，,;；"))
     r = LINE_NO.sub("", r)
     if not r or len(r) > 200 or "\n" in r or "*" in r or r.startswith(("http", "#")):
         return None
     if r.startswith("docs/"):
-        cand = r[len("docs/"):]
+        cand = pack_rel(r[len("docs/"):])      # 包内版：docs/05-x → 03-x
         if (DOCS / cand).exists():
             return cand
+    r = pack_rel(r)
     if (DOCS / r).exists():
         return r
     if "/" not in r:
@@ -184,7 +196,7 @@ def collect_docs(rows) -> dict[str, str]:
 
     found: dict[str, str] = {}
     while pending:
-        rel = pending.pop()
+        rel = pack_rel(pending.pop())          # 卡片/十问里写的是 docs 编号，包版要换
         if rel in found or not rel.endswith(".md"):
             continue
         path = DOCS / rel

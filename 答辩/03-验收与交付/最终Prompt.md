@@ -166,7 +166,7 @@ user:
 | 11 | 候选→终稿双轨：`sliceType=1` 先开候选事件，`sliceType=2` 同 ID 修订；终稿不再命中则从最终事件流撤回，只在 `event_revisions.jsonl` 留 `retracted` 审计记录 | `classroom_intent/fsm.py`、`classroom_intent/store.py` | D-009 |
 | 12 | 事件支持多标签；区间为完整互动区间；同一事件不重复输出 | `classroom_intent/models.py`、`classroom_intent/fsm.py` | D-004 |
 | 13 | 017 标注以人工判定为准；设问句、仪式性提问不因模型高置信而改判 | `docs/04-标注与复核/标注口径-017-人工判定.md` | D-013、D-015、D-018 |
-| 14 | 008 只作测试集，禁止在 008 上新增或调整规则 | `03-实验记录/S13-008无偏验证结果.md` | D-025 |
+| 14 | 008 只作测试集，禁止在 008 上新增或调整规则 | `02-实验记录/S13-008无偏验证结果.md` | D-025 |
 
 ## 7. 默认版本与 v3/v4 差异
 

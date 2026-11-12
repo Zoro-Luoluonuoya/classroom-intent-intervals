@@ -39,10 +39,10 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 <h2>2. Prompt 版本</h2>
 <p class="sub" style="font-size:13px;margin:0 0 10px">点版本名可直接打开原文（在《需求导航图》里定位到对应文档）；每一版「是什么」都写在下面这张表里。</p>
 <table><thead><tr><th style='width:130px'>版本</th><th style='width:150px'>用在哪</th><th>这一版是什么</th><th style='width:150px'>看原文</th></tr></thead><tbody>
-<tr><td><b>nlp-intent-v2</b></td><td>首判（首版）</td><td>首版 Prompt：只做「是否邀请作答 + 三类」的粗判，配合 v1 门控（仅有规则判为候选才调模型）。代码中已不保留全文，改动痕迹见汇总报告 §1 首版/最终版对照与 S4 门控对比的版本 A。</td><td><a href='../需求导航图.html#d-05-验收与交付－汇总报告'>汇总报告 §1</a></td></tr>
-<tr><td><b>nlp-intent-v3</b><br><span class='txt'>当前生效</span></td><td>首判（主通道）</td><td>现行默认版：逐句扫描 20 秒窗口，判定是否发起作答邀请并分类到三类之一；输出 <code>intent_types</code> / <code>confidence</code> / <code>reason</code> 结构化 JSON；含误判排除条款（教师反馈、确认性追问、齐读、仪式性提问等）。全文见下。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §2</a></td></tr>
-<tr><td><b>refine-v2</b></td><td>二遍召回</td><td>首判为空、且片段是终稿时追加一次判定，专门收「首判漏掉的邀请」；本轮共触发 417 次。缓存键前缀为 <code>refine-v2:&lt;model&gt;</code>，与首判分开计费与统计。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §3</a></td></tr>
-<tr><td><b>nlp-intent-v4</b><br><span class='txt'>未采用</span></td><td>对比实验</td><td>实验版：改写第 1、9 条并新增第 10–12 条，输出格式不变。三项对比均未超过 v3（0–600 s 88.9/88.9 vs 84.2/88.9；整课重放 78.1/73.5），因此默认仍是 v3。</td><td><a href='../需求导航图.html#d-05-验收与交付－最终Prompt'>最终 Prompt §7</a></td></tr>
+<tr><td><b>nlp-intent-v2</b></td><td>首判（首版）</td><td>首版 Prompt：只做「是否邀请作答 + 三类」的粗判，配合 v1 门控（仅有规则判为候选才调模型）。代码中已不保留全文，改动痕迹见汇总报告 §1 首版/最终版对照与 S4 门控对比的版本 A。</td><td><a href='../需求导航图.html#d-03-验收与交付－汇总报告'>汇总报告 §1</a></td></tr>
+<tr><td><b>nlp-intent-v3</b><br><span class='txt'>当前生效</span></td><td>首判（主通道）</td><td>现行默认版：逐句扫描 20 秒窗口，判定是否发起作答邀请并分类到三类之一；输出 <code>intent_types</code> / <code>confidence</code> / <code>reason</code> 结构化 JSON；含误判排除条款（教师反馈、确认性追问、齐读、仪式性提问等）。全文见下。</td><td><a href='../需求导航图.html#d-03-验收与交付－最终Prompt'>最终 Prompt §2</a></td></tr>
+<tr><td><b>refine-v2</b></td><td>二遍召回</td><td>首判为空、且片段是终稿时追加一次判定，专门收「首判漏掉的邀请」；本轮共触发 417 次。缓存键前缀为 <code>refine-v2:&lt;model&gt;</code>，与首判分开计费与统计。</td><td><a href='../需求导航图.html#d-03-验收与交付－最终Prompt'>最终 Prompt §3</a></td></tr>
+<tr><td><b>nlp-intent-v4</b><br><span class='txt'>未采用</span></td><td>对比实验</td><td>实验版：改写第 1、9 条并新增第 10–12 条，输出格式不变。三项对比均未超过 v3（0–600 s 88.9/88.9 vs 84.2/88.9；整课重放 78.1/73.5），因此默认仍是 v3。</td><td><a href='../需求导航图.html#d-03-验收与交付－最终Prompt'>最终 Prompt §7</a></td></tr>
 </tbody></table>
 <table style='margin-top:10px'><tbody><tr><th style='width:180px'>上下文</th><td>最近 20 秒滑动窗口，最多 5 句（当前句 + 4 条历史）</td></tr><tr><th>默认版本</th><td><code>DEFAULT_PROMPT_VERSION = "nlp-intent-v3"</code>；环境变量显式指定 v4 才切换</td></tr></tbody></table>
 <details><summary>Prompt 正文：nlp-intent-v3（首判，逐字）</summary><pre class='code'>你是课堂互动意图分类器。输入是课堂 ASR 的一个时间窗口，可能混合教师讲课、教师提问、学生回答和纪律管理。请逐句扫描窗口，判断教师是否发起过教学问答互动。
@@ -1061,6 +1061,6 @@ footer{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.9}
 <tr><td class="n">doubao-seed-2-0-lite-260428<br>2026-11-11 08:11:32</td><td class="txt">{&quot;intent_types&quot;: [&quot;invite_answer_unspecified&quot;], &quot;confidence&quot;: 1.0, &quot;reason&quot;: &quot;教师多次说出“你来”“你来说”，属于未指定举手或起立的邀请学生作答表述，符合invite_answer_unspecified判定规则&quot;}</td><td class="n">888 / 60</td></tr>
 </tbody></table></details>
 <footer>
-数据来源：<code>data/labels/doubao_cost_17courses.json</code>、<code>data/replay/doubao_lite_20261111/</code>、<code>data/replay/017_full_doubao_lite_cold2_20261111/</code>。本页由 <code>scripts/build_round_report.py</code> 生成，不重跑、不补算。<br>
+数据来源：<code>data/labels/doubao_cost_17courses.json</code>、<code>data/replay/doubao_lite_20261111/</code>、<code>data/replay/017_full_doubao_lite_cold2_20261111/</code>。每一轮的关键指标与失败案例都在上面；逐片段明细可展开核对。<br>
 与前三份报告的关系：v3 基线 / v12 / v14 是同一门课（017）的逐版对照；本报告是 17 课规模轮，回答的是「全量跑一次要多少钱、失败在哪」。
 </footer></div></body></html>
