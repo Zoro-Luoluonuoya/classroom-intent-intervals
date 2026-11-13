@@ -1,0 +1,55 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>并行的三个反模式</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>09 · ANTI-PATTERNS</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #D9534F', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#D9534F', letterSpacing: 2, width: 92 }}>反模式</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                下面三种我都真实发生过一次。判断标准只有一句：是在减少不确定性，还是在增加文档数量。
+            </Text>
+        </Box>
+        <Box style={{ marginTop: 12, flexDirection: 'column' }}>
+            <Box style={{ flexDirection: 'row', borderBottom: '1px solid #D6DCE5', paddingBottom: 8 }}>
+                <Text style={{ fontSize: 14, color: '#8B97A8', width: 46 }}>序号</Text>
+                <Text style={{ fontSize: 14, color: '#8B97A8', width: 600 }}>怎么发生的</Text>
+                <Text style={{ fontSize: 14, color: '#8B97A8', flex: 1 }}>判据：以后怎么避免</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 116, borderBottom: '1px solid #E5E7EB' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#D9534F', fontFamily: 'Arial', width: 46 }}>01</Text>
+                <Box style={{ width: 600, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>为了"让并行有产出"而制造任务</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 5, lineHeight: 1.5 }}>提出并发压测、成本表、A/B 对比——当时批处理还没跑稳，这些并不紧迫</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.55 }}>先问「产出物是哪个文件、谁会消费它」；没人消费就不做</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 116, borderBottom: '1px solid #E5E7EB' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#D9534F', fontFamily: 'Arial', width: 46 }}>02</Text>
+                <Box style={{ width: 600, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>两个席位改同一批文件</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 5, lineHeight: 1.5 }}>改动被另一侧一起提交，差点互相覆盖；还有一次派活时对方十分钟前已做完</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.55 }}>派活前先读 git log 与工作区；一个文件同一时刻只有一个 owner</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 116 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#D9534F', fontFamily: 'Arial', width: 46 }}>03</Text>
+                <Box style={{ width: 600, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>提一个不存在的待决项</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 5, lineHeight: 1.5 }}>核对完功能后问「历史数据要不要回填」，查完发现库里根本没有不一致的数据</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.55 }}>待决项必须来自真实分歧；两个选项我都能自己选时，直接选并标注</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                共同点：<span style={{ fontWeight: 'bold', color: '#D9534F' }}>都是「为了显得在干活」</span>，而不是为了把事往前推。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>24 / 28</Text>
+    </Box>
+</Slide>

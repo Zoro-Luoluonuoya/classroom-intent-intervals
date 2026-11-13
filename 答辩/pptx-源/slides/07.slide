@@ -1,0 +1,59 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>三个关键设计</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>02 · DESIGN DECISIONS</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>设计选择</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                每个决定都对着一条验收线；没有一条是为了"架构好看"。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 344, marginTop: 24, alignItems: 'stretch' }}>
+            <Box style={{ width: 340, flexDirection: 'column', borderTop: '3px solid #1E4FA8', paddingTop: 14 }}>
+                <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Georgia' }}>Ⅰ</Text>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230', marginTop: 6 }}>双轨 ASR</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 12, lineHeight: 1.7 }}>
+                    候选（sliceType=1）先出开放事件，终稿（sliceType=2）到达后原位修订；终稿推翻候选时撤回，并留修订审计。
+                </Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 10, lineHeight: 1.7 }}>
+                    解决的是长句必须等到句末才有终稿、会顶破 30 秒延迟线的问题。
+                </Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>对准：实时性</Text>
+            </Box>
+            <Box style={{ width: 400, flexDirection: 'column', borderTop: '3px solid #3D7BD9', paddingTop: 14, marginLeft: 20 }}>
+                <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#3D7BD9', fontFamily: 'Georgia' }}>Ⅱ</Text>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230', marginTop: 6 }}>门控 + 锁存 + 缓存</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 12, lineHeight: 1.7 }}>
+                    任意疑问词即送模型，不漏；20 秒上下文窗口；正向锁存避免重复调用；空结论 4 秒二遍召回；结论落 SQLite 缓存。
+                </Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 10, lineHeight: 1.7 }}>
+                    不是"每句都问模型"，也不是"只问规则认为像的句子"。
+                </Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>对准：成本与延迟</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderTop: '3px solid #3D7BD9', paddingTop: 14, marginLeft: 20 }}>
+                <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#3D7BD9', fontFamily: 'Georgia' }}>Ⅲ</Text>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A2230', marginTop: 6 }}>事件边界与五态闭合</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 12, lineHeight: 1.7 }}>
+                    起点取最早能判定意图的那句稳定文本；终点取学生应答结束，不是教师说完。结束状态分五态：完成、无应答、被新问题取代、课程结束、中断。
+                </Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>对准：质量</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, marginTop: 24, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>
+                三条线各自独立：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>延迟靠流式与双轨、成本靠门控与锁存、质量靠边界与规则</span>。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>07 / 28</Text>
+    </Box>
+</Slide>

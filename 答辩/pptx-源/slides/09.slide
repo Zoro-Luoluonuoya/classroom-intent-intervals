@@ -1,0 +1,79 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>首版 vs 最终版：改了什么，还剩什么</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>03 · V1 → V14</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ height: 300, marginTop: 14 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 9,
+                }}
+                cells={[
+                    [
+                        { text: '维度', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '首版（v1 门控 + prompt v2，GPT-3.5）', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '最终版（v3 门控 + v14，豆包 lite）', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        { text: '017 预测事件', textStyle: { bold: true } },
+                        '2 条',
+                        { text: '32 条（31 TP + 1 FP）', textStyle: { bold: true, color: '#1E4FA8' } },
+                    ],
+                    [
+                        { text: '模型调用', textStyle: { bold: true } },
+                        '4 次',
+                        { text: '105 次（冷启动）', textStyle: { bold: true } },
+                    ],
+                    [
+                        { text: '单次耗时', textStyle: { bold: true } },
+                        '8.0 s',
+                        { text: '1–4 s', textStyle: { bold: true } },
+                    ],
+                    [
+                        { text: '017 费用', textStyle: { bold: true } },
+                        '—',
+                        { text: '0.05396544 元', textStyle: { bold: true } },
+                    ],
+                    [
+                        { text: 'P / R', textStyle: { bold: true } },
+                        '未冻结真值，不可比',
+                        { text: '96.9% / 91.2%（34 个标注窗口）', textStyle: { bold: true, color: '#1E4FA8' } },
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 110, marginTop: 12 }}>
+            <Box style={{ width: 588, flexDirection: 'column', background: '#F7F9FC', padding: 12 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#D9534F' }}>尚未解决</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.5 }}>
+                    008 切分粒度 0/0；004/010/013 英语课整类漏检；举手类无全量真值；ASR 分项仍是上界。
+                </Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', background: '#F7F9FC', padding: 12, marginLeft: 20 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>后续建议</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.5 }}>
+                    另找开发样本改切分规则后新课盲测；补英文门控与 Prompt；hand 扩到全量真值。
+                </Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 48, marginTop: 10, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 16, color: '#1A2230' }}>
+                首版 2 条与最终 32 条不能当作「质量提升」，只能比调用量与覆盖面。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>09 / 28</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,27 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', position: 'relative' }}>
+    <Box style={{ position: 'absolute', left: 0, top: 0, width: 10, height: 720, background: '#1E4FA8' }} />
+    <Box style={{ height: 696, padding: '96px 100px 60px 130px', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box style={{ flexDirection: 'column', alignItems: 'center' }}>
+            <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.3, textAlign: 'center' }}>致谢</Text>
+            <Text style={{ fontSize: 14, color: '#8B97A8', marginTop: 14, lineHeight: 1.5, textAlign: 'center' }}>
+                17 课全部跑通、首结果 P95 6.99 秒；识别质量结论仅在 14 门中文课内成立。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'column', alignItems: 'center', width: 1040 }}>
+            <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.8, textAlign: 'center' }}>
+                感谢导师在选题、标注口径与验收标准上的指导；
+            </Text>
+            <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.8, textAlign: 'center', marginTop: 22 }}>
+                感谢课程组提供的课堂音频与实验环境；
+            </Text>
+            <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.8, textAlign: 'center', marginTop: 22 }}>
+                恳请各位老师批评指正。
+            </Text>
+        </Box>
+        <Box style={{ height: 20, width: '100%' }} />
+    </Box>
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>28 / 28</Text>
+    </Box>
+</Slide>

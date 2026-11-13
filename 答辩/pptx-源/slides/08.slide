@@ -1,0 +1,82 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>规则是从人工复查里长出来的</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>03 · RULES</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>提分路径</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                017 前 20 分钟、同一批 152 个片段、同一 25 条真值：P 从 38.1% 到 100%，靠的是 9 条边界判据。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 344, marginTop: 20 }}>
+            <Box style={{ width: 630, flexDirection: 'column' }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>事件级 Precision / Recall</Text>
+                    <Text style={{ fontSize: 14, color: '#8B97A8' }}>纵轴：百分比（%）· 横轴：规则版本</Text>
+                </Box>
+                <Chart
+                    style={{ height: 250, marginTop: 6 }}
+                    chartType='lineChart'
+                    data={[
+                        ['版本', 'Precision', 'Recall'],
+                        ['首轮基线', 38.1, 33.3],
+                        ['v1 应答闭合', 51.8, 56.0],
+                        ['v8 拆分组题', 69.0, 80.0],
+                        ['v9 话语过滤', 85.2, 92.0],
+                        ['v12 事务排除', 92.6, 100.0],
+                        ['v14 任务过渡', 100.0, 100.0],
+                    ]}
+                    colors={['#1E4FA8', '#E8A317']}
+                    showLegend={true}
+                    showDataLabels={false}
+                    legendColor='#4A5568'
+                    axisColor='#8B97A8'
+                    background='#FFFFFF'
+                />
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 8, lineHeight: 1.45 }}>
+                    每一级台阶都对应人工复查里的一次具体判定；v14 的 100% 只在这一批 25 条上成立。
+                </Text>
+            </Box>
+            <Box style={{ flex: 1, marginLeft: 26, flexDirection: 'column' }}>
+                <Box style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 30 }}>①</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 96 }}>合并与闭合</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.5 }}>同一问题连续追问合并；说「坐下」即闭合</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 16 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 30 }}>②</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 96 }}>类型映射</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.5 }}>点名单个学生记为站立；面向全班不继承</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 16 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 30 }}>③</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 96 }}>话语过滤</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.5 }}>反馈、齐说、确认性追问不当作邀请</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 16 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 30 }}>④</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 96 }}>事务排除</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.5 }}>完成度示意、求助、纪律、齐读逐层排掉</Text>
+                </Box>
+                <Box style={{ flex: 1 }} />
+                <Box style={{ background: '#F7F9FC', padding: 14 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.6 }}>
+                        这 9 条没有一条来自参数搜索，全部来自「人判过一次，再把那次判定写成代码」。
+                    </Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, marginTop: 8, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>
+                代价是：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>规则越贴合 017，越像在给 017 量身定做</span>——这件事在第 11 页被验证。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>08 / 28</Text>
+    </Box>
+</Slide>

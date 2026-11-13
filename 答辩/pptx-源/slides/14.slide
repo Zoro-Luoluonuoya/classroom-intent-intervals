@@ -1,0 +1,83 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>全量 17 课与模型成本</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>04 · SCALE &amp; COST</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>规模</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                001–016 全部 completed（0 失败、尾部 0 ms）、328 条事件；加 017 共 360 条；总花费 0.66 元。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 372, marginTop: 14 }}>
+            <Box style={{ width: 700, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>逐课事件数（v14 重放口径）</Text>
+                <Chart
+                    style={{ height: 288, marginTop: 6 }}
+                    chartType='barChart'
+                    barDirection='column'
+                    data={[
+                        ['课程', '事件数'],
+                        ['001', 24],
+                        ['002', 19],
+                        ['003', 24],
+                        ['004', 4],
+                        ['005', 27],
+                        ['006', 41],
+                        ['007', 25],
+                        ['008', 30],
+                        ['009', 12],
+                        ['010', 0],
+                        ['011', 15],
+                        ['012', 37],
+                        ['013', 1],
+                        ['014', 13],
+                        ['015', 28],
+                        ['016', 28],
+                    ]}
+                    colors={['#1E4FA8']}
+                    showLegend={false}
+                    showDataLabels={false}
+                    axisColor='#8B97A8'
+                    background='#FFFFFF'
+                />
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 8, lineHeight: 1.5 }}>
+                    006 最多 41 条；004 仅 4 条、010 为 0；图中为 001–016，017（32 条 / 0.94）见文字。
+                </Text>
+            </Box>
+            <Box style={{ flex: 1, marginLeft: 28, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>17 课问答模型费用</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 8 }}>
+                    <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', lineHeight: 1.05 }}>0.656</Text>
+                    <Text style={{ fontSize: 20, color: '#1E4FA8', fontFamily: 'Arial', marginLeft: 6, marginBottom: 8 }}>元</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 4 }}>折 0.0291 元 / 30 分钟，达标线 0.04</Text>
+                <Box style={{ height: 1, background: '#D6DCE5', marginTop: 14 }} />
+                <Box style={{ flexDirection: 'row', marginTop: 10 }}>
+                    <Text style={{ fontSize: 16, color: '#4A5568', width: 120 }}>调用次数</Text>
+                    <Text style={{ fontSize: 16, color: '#1A2230' }}>17 课 1,296 次</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#4A5568', width: 120 }}>成本结构</Text>
+                    <Text style={{ fontSize: 16, color: '#1A2230' }}>输入 token 占 72.8%，输出占 27.2%</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#4A5568', width: 120 }}>单课超线</Text>
+                    <Text style={{ fontSize: 16, color: '#D9534F', flex: 1, lineHeight: 1.5 }}>017 / 008 / 012 三课超过 0.04，不能只报平均数</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                004、010、013 三门英语课：中文门控与 Prompt 整类失效，010 / 013 人工抽听分别漏 13 条 / 22 条；
+            </Text>
+            <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>004 密度 0.11，除 010 / 013 外最低。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>14 / 28</Text>
+    </Box>
+</Slide>

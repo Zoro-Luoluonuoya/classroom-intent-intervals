@@ -1,0 +1,65 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>难点：动作不等于意图</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>01 · PROBLEM</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>问题定义</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                视觉看到的「举手 / 起立」里，有一半根本不是教学互动。先判教师意图，动作才有意义。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 330, marginTop: 24 }}>
+            <Box style={{ width: 680, flexDirection: 'column' }}>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #D6DCE5', paddingBottom: 10 }}>
+                    <Text style={{ fontSize: 16, color: '#8B97A8', width: 44 }}>序号</Text>
+                    <Text style={{ fontSize: 16, color: '#8B97A8', width: 330 }}>被误判成互动的动作</Text>
+                    <Text style={{ fontSize: 16, color: '#8B97A8' }}>真实语义</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74, borderBottom: '1px solid #E5E7EB' }}>
+                    <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>01</Text>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230', width: 330 }}>举手申请上厕所</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>课堂事务，与作答无关</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74, borderBottom: '1px solid #E5E7EB' }}>
+                    <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>02</Text>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230', width: 330 }}>举手反映听不清、设备故障</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>求助信号，不是邀请</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74, borderBottom: '1px solid #E5E7EB' }}>
+                    <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>03</Text>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230', width: 330 }}>起立拿书、调整座位</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>身体移动，无作答意图</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', height: 74 }}>
+                    <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>04</Text>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A2230', width: 330 }}>起立问好、起立维持纪律</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>仪式与秩序，不计入</Text>
+                </Box>
+            </Box>
+            <Box style={{ width: 456, marginLeft: 24, flexDirection: 'column', background: '#F7F9FC', padding: 22 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2 }}>推 论</Text>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#1A2230', marginTop: 10, lineHeight: 1.35 }}>
+                    同一个动作，语义可以是两极
+                </Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 12, lineHeight: 1.65 }}>
+                    「会的同学请举手」是邀请作答，「老师我想上厕所」是事务申请。动作一模一样。
+                </Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 10, lineHeight: 1.65 }}>
+                    所以本课题只做上游：判「老师什么时候在要人回答」，把动作判定留给下游视觉模块。
+                </Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, marginTop: 24, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>
+                边界由此确定：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>只认语音证据</span>，没有动作词就归「未指定」，不猜成举手或起立。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>05 / 28</Text>
+    </Box>
+</Slide>

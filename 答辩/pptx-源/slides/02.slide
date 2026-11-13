@@ -1,0 +1,75 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>结论先行</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>00 · KEY FINDINGS</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>核心结论</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                工程链路与成本已经跑通；识别质量只在 017 上成立，008 的冻结盲审把它否掉了。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 190, marginTop: 26, alignItems: 'flex-end' }}>
+            <Box style={{ width: 360, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, color: '#4A5568' }}>整课首结果 P95</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
+                    <Text style={{ fontSize: 76, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', lineHeight: 1.05 }}>6.99</Text>
+                    <Text style={{ fontSize: 22, color: '#1E4FA8', fontFamily: 'Arial', marginLeft: 6, marginBottom: 10 }}>s</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 8 }}>验收线 30 s，017 整课 1 倍速（ASR 分项为上界）</Text>
+            </Box>
+            <Box style={{ width: 380, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, color: '#4A5568' }}>017 全课事件级 P / R</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
+                    <Text style={{ fontSize: 72, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', lineHeight: 1.05 }}>96.9</Text>
+                    <Text style={{ fontSize: 20, color: '#1E4FA8', fontFamily: 'Arial', marginLeft: 4, marginBottom: 8 }}>%</Text>
+                    <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#3D7BD9', fontFamily: 'Arial', marginLeft: 8, marginBottom: 8 }}>/ 91.2%</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 8 }}>开发口径，34 个标注窗口；0–1200 s 为 100% / 100%</Text>
+            </Box>
+            <Box style={{ width: 400, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, color: '#4A5568' }}>008 无偏盲审</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
+                    <Text style={{ fontSize: 76, fontWeight: 'bold', color: '#D9534F', fontFamily: 'Arial', lineHeight: 1.05 }}>0</Text>
+                    <Text style={{ fontSize: 22, color: '#D9534F', fontFamily: 'Arial', marginLeft: 6, marginBottom: 10 }}>%</Text>
+                </Box>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 8 }}>TP 0 / FP 8 / FN 3，冻结后直接比</Text>
+            </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 120, marginTop: 26, alignItems: 'stretch' }}>
+            <Box style={{ width: 250, flexDirection: 'column', borderTop: '2px solid #1E4FA8', paddingTop: 10 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>01</Text>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>交付了什么</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.45 }}>17 课全量、360 条事件、一条命令复现</Text>
+            </Box>
+            <Box style={{ width: 250, flexDirection: 'column', borderTop: '2px solid #3D7BD9', paddingTop: 10, marginLeft: 28 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#3D7BD9' }}>02</Text>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>怎么做的</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.45 }}>双轨 ASR、门控锁存、事件边界</Text>
+            </Box>
+            <Box style={{ width: 250, flexDirection: 'column', borderTop: '2px solid #D9534F', paddingTop: 10, marginLeft: 28 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#D9534F' }}>03</Text>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>哪里没做成</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.45 }}>008 零命中，卡在切分粒度</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', background: '#F7F9FC', borderTop: '2px solid #1E4FA8', padding: '10px 14px', marginLeft: 28 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>04</Text>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230', marginTop: 4 }}>能不能复用</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.45 }}>三席位分工 + 规则库，换项目只改入口</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, marginTop: 22, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 20px' }}>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>
+                能跑、能算、能复现；
+            </Text>
+            <Text style={{ fontSize: 18, color: '#D9534F', fontWeight: 'bold' }}>质量只在 14 门中文课成立</Text>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>——换个班就不准。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>02 / 28</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,79 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>系统全貌</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>02 · PIPELINE</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>整体链路</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                五个环节，只有第 4 环用模型；其余全是确定性代码——这是成本可控的前提。
+            </Text>
+        </Box>
+        <Box style={{ height: 264, marginTop: 20 }}>
+            <svg width={1160} height={264} viewBox='0 0 1160 264'>
+                <rect x='0' y='24' width='188' height='132' rx='2' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='1' />
+                <text x='14' y='50' fontSize='13' fontWeight='bold' fill='#3D7BD9'>01</text>
+                <text x='14' y='80' fontSize='17' fontWeight='bold' fill='#1A2230'>音频输入</text>
+                <text x='14' y='108' fontSize='13' fill='#4A5568'>17 节 · 11h16m</text>
+                <text x='14' y='130' fontSize='13' fill='#4A5568'>16 kHz 单声道</text>
+
+                <rect x='243' y='24' width='188' height='132' rx='2' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='1' />
+                <text x='257' y='50' fontSize='13' fontWeight='bold' fill='#3D7BD9'>02</text>
+                <text x='257' y='80' fontSize='17' fontWeight='bold' fill='#1A2230'>解码成 PCM</text>
+                <text x='257' y='108' fontSize='13' fill='#4A5568'>afconvert 转码</text>
+                <text x='257' y='130' fontSize='13' fill='#4A5568'>AAC 直推可选</text>
+
+                <rect x='486' y='24' width='188' height='132' rx='2' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='1' />
+                <text x='500' y='50' fontSize='13' fontWeight='bold' fill='#3D7BD9'>03</text>
+                <text x='500' y='80' fontSize='17' fontWeight='bold' fill='#1A2230'>流式 ASR</text>
+                <text x='500' y='108' fontSize='13' fill='#4A5568'>双轨：候选 + 终稿</text>
+                <text x='500' y='130' fontSize='13' fill='#4A5568'>200 ms / 包，1:1</text>
+
+                <rect x='729' y='24' width='188' height='132' rx='2' fill='#E8EFF8' stroke='#3D7BD9' strokeWidth='1' />
+                <text x='743' y='50' fontSize='13' fontWeight='bold' fill='#1E4FA8'>04</text>
+                <text x='743' y='80' fontSize='17' fontWeight='bold' fill='#1E4FA8'>意图分析</text>
+                <text x='743' y='108' fontSize='13' fill='#1A2230'>门控 → 豆包 lite</text>
+                <text x='743' y='130' fontSize='13' fill='#1A2230'>唯一调用模型的环节</text>
+
+                <rect x='972' y='24' width='188' height='132' rx='2' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='1' />
+                <text x='986' y='50' fontSize='13' fontWeight='bold' fill='#3D7BD9'>05</text>
+                <text x='986' y='80' fontSize='17' fontWeight='bold' fill='#1A2230'>事件与查询</text>
+                <text x='986' y='108' fontSize='13' fill='#4A5568'>FSM 五态闭合</text>
+                <text x='986' y='130' fontSize='13' fill='#4A5568'>落盘 + 时间点反查</text>
+
+                <line x1='194' y1='90' x2='231' y2='90' stroke='#3D7BD9' strokeWidth='2' />
+                <polygon points='231,85 241,90 231,95' fill='#3D7BD9' />
+                <line x1='437' y1='90' x2='474' y2='90' stroke='#3D7BD9' strokeWidth='2' />
+                <polygon points='474,85 484,90 474,95' fill='#3D7BD9' />
+                <line x1='680' y1='90' x2='717' y2='90' stroke='#3D7BD9' strokeWidth='2' />
+                <polygon points='717,85 727,90 717,95' fill='#3D7BD9' />
+                <line x1='923' y1='90' x2='960' y2='90' stroke='#3D7BD9' strokeWidth='2' />
+                <polygon points='960,85 970,90 960,95' fill='#3D7BD9' />
+
+                <line x1='0' y1='196' x2='1160' y2='196' stroke='#D6DCE5' strokeWidth='1' />
+                <text x='0' y='224' fontSize='14' fill='#4A5568'>单课失败不影响整批 · 断点续跑 · 三级重连 · 尾部未处理显式写入 manifest</text>
+                <text x='0' y='248' fontSize='14' fill='#4A5568'>每课独立目录、独立 SQLite；ASR 片段与事件修订各留一份审计文件</text>
+            </svg>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 130, marginTop: 24, alignItems: 'stretch' }}>
+            <Box style={{ width: 360, flexDirection: 'column', borderLeft: '3px solid #1E4FA8', paddingLeft: 14 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>200 ms / 包，1 秒内最多 3 秒音频</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.55 }}>严格 1:1 发送，不追帧也不贪快——延迟测量才有意义</Text>
+            </Box>
+            <Box style={{ width: 390, flexDirection: 'column', borderLeft: '3px solid #3D7BD9', paddingLeft: 14, marginLeft: 16 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>ticket 有效期 5 秒</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.55 }}>每次建连前现取、不缓存、不落盘；过期即重建连接</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderLeft: '3px solid #3D7BD9', paddingLeft: 14, marginLeft: 16 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>只认 sliceType = 2 终稿</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 6, lineHeight: 1.55 }}>候选先出结果，终稿到达后原位修订；被否定则撤回并留审计</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>06 / 28</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,86 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>我带来的是什么：三层规则载体</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>08 · METHOD</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>交付前提</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                进项目前我手上已经有一套跑过真实项目的协作规则，不是到岗才开始摸索。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 384, marginTop: 14 }}>
+            <Box style={{ width: 660 }}>
+                <svg width={660} height={384} viewBox='0 0 660 384'>
+                    <rect x='0' y='0' width='660' height='96' rx='2' fill='#E8EFF8' stroke='#1E4FA8' strokeWidth='1' />
+                    <text x='20' y='30' fontSize='13' fontWeight='bold' fill='#1E4FA8'>入口层</text>
+                    <text x='20' y='58' fontSize='18' fontWeight='bold' fill='#1A2230'>AGENTS.md · 约 30 行</text>
+                    <text x='20' y='82' fontSize='14' fill='#4A5568'>三条铁律 + 「更细的规则去哪找」的指针</text>
+
+                    <line x1='40' y1='100' x2='40' y2='128' stroke='#3D7BD9' strokeWidth='2' />
+                    <polygon points='35,128 45,128 40,138' fill='#3D7BD9' />
+                    <text x='56' y='122' fontSize='13' fill='#8B97A8'>这一层读不到时才下钻</text>
+
+                    <rect x='0' y='142' width='660' height='96' rx='2' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='1' />
+                    <text x='20' y='172' fontSize='13' fontWeight='bold' fill='#3D7BD9'>正文层</text>
+                    <text x='20' y='200' fontSize='18' fontWeight='bold' fill='#1A2230'>CLAUDE.md · 80–200 行</text>
+                    <text x='20' y='224' fontSize='14' fill='#4A5568'>常用命令、架构、硬约束、已知陷阱</text>
+
+                    <line x1='40' y1='242' x2='40' y2='270' stroke='#3D7BD9' strokeWidth='2' />
+                    <polygon points='35,270 45,270 40,280' fill='#3D7BD9' />
+                    <text x='56' y='264' fontSize='13' fill='#8B97A8'>具体场景才查，不常驻上下文</text>
+
+                    <rect x='0' y='284' width='660' height='96' rx='2' fill='#FFFFFF' stroke='#D6DCE5' strokeWidth='1' />
+                    <text x='20' y='314' fontSize='13' fontWeight='bold' fill='#3D7BD9'>细则层</text>
+                    <text x='20' y='342' fontSize='18' fontWeight='bold' fill='#1A2230'>core/ · 按需检索</text>
+                    <text x='20' y='366' fontSize='14' fill='#4A5568'>400 字种子提示词 · 30 条规则 · 13 条反例库</text>
+                </svg>
+            </Box>
+            <Box style={{ flex: 1, marginLeft: 26, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>四条设计原则</Text>
+                <Box style={{ flexDirection: 'row', marginTop: 12 }}>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', width: 20 }}>①</Text>
+                    <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.5 }}>内容只有一份，载体有多个：换工具只改入口文件名</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 10 }}>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', width: 20 }}>②</Text>
+                    <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.5 }}>每条规则对应一次真实事故，并写明退役条件</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 10 }}>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', width: 20 }}>③</Text>
+                    <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.5 }}>判断权不外包：能自动化的只有执行，判断还得人做</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 10 }}>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', width: 20 }}>④</Text>
+                    <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.5 }}>单文件超 150 行强制「删三条」，防止规则越积越厚</Text>
+                </Box>
+                <Box style={{ flex: 1 }} />
+                <Box style={{ flexDirection: 'row', borderTop: '1px solid #D6DCE5', paddingTop: 12 }}>
+                    <Box style={{ width: 150 }}>
+                        <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>2,488</Text>
+                        <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 2 }}>字，用户全程输入</Text>
+                    </Box>
+                    <Box style={{ width: 150 }}>
+                        <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>198</Text>
+                        <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 2 }}>次提交，15 天</Text>
+                    </Box>
+                    <Box style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>28</Text>
+                        <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 2 }}>条错因，逐条入规则</Text>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                所以本课题一开工就有 <span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>spec / DECISIONS / MISTAKE-LOG 三件套</span>，不是边做边补的。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>20 / 28</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,76 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>四轮测试，四份报告：真调用与规则重放分开记</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>04 · ROUND REPORTS</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 12, lineHeight: 1.5, width: 1160 }}>
+            需求第 41 条：每轮测试都要有可核的报告，字段固定七项——场景 / Prompt 版本 / 本轮改动 / 结果 / 失败案例 / 耗时与费用 / 折叠明细（输入、原始输出、处理结果）。
+        </Text>
+        <Box style={{ height: 372, marginTop: 14 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 15, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 9,
+                }}
+                cells={[
+                    [
+                        { text: '轮次', textStyle: { bold: true, fontSize: 15 }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '样本', textStyle: { bold: true, fontSize: 15 }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '调用 / 费用', textStyle: { bold: true, fontSize: 15 }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '报告里能查到', textStyle: { bold: true, fontSize: 15 }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '文件', textStyle: { bold: true, fontSize: 15 }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        { text: '① v3 门控 · 仅首判（GPT-3.5）', textStyle: { bold: true } },
+                        '017 · 152 片段 / 34 标注窗口',
+                        '75 次 · 98.2 s · 0.0372 元（按价目估算）',
+                        '预测 25 条：8 对 / 17 错 / 26 漏；错例逐条、事件逐条可展开',
+                        { text: 'reports/v3-baseline.html', textStyle: { fontSize: 12.5, fontFamily: 'Menlo' } },
+                    ],
+                    [
+                        { text: '② 17 课费用轮（豆包 lite · 含二遍）', textStyle: { bold: true } },
+                        '17 课 · 676.5 分钟',
+                        '1,296 次（二遍 417）· 0.656 元',
+                        '17 课逐课账；017 的 34 个窗口对照；英语三门整类失效',
+                        { text: 'reports/17courses-doubao.html', textStyle: { fontSize: 12.5, fontFamily: 'Menlo' } },
+                    ],
+                    [
+                        { text: '③ v12 规则重放', textStyle: { bold: true }, cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: '017 · 同批 152 片段', cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: '0 次新调用 · 0 元增量（102 条缓存）', cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: 'D-019 / 020 / 022 三处改动各自的效果', cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: 'reports/v12.html', textStyle: { fontSize: 12.5, fontFamily: 'Menlo' }, cellStyle: { background: { color: '#F5F7FA' } } },
+                    ],
+                    [
+                        { text: '④ v14 规则重放', textStyle: { bold: true }, cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: '017 · 同批 152 片段', cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: '0 次新调用 · 0 元增量（102 条缓存）', cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: '四处边界判据的逐条效果', cellStyle: { background: { color: '#F5F7FA' } } },
+                        { text: 'reports/v14.html', textStyle: { fontSize: 12.5, fontFamily: 'Menlo' }, cellStyle: { background: { color: '#F5F7FA' } } },
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ height: 64, marginTop: 12, background: '#E8EFF8', justifyContent: 'center', padding: '0 20px' }}>
+            <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>
+                重放轮 0 次新调用、0 元增量——判定复用 017 整课已付费的 102 条缓存，再算一次就是重复计费。
+            </Text>
+            <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5, marginTop: 4 }}>
+                每轮只按本轮口径记：费用轮 395 条、v14 重放 360 条（同一门 017 为 31 / 32 条），跨轮不互比。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>15 / 28</Text>
+    </Box>
+</Slide>

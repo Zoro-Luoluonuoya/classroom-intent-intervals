@@ -1,0 +1,113 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>质量：先分清三种口径</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>03 · METRICS</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>指标口径</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                同一个 P/R，样本不同，能支撑的结论就不同。六组数并排放，最后一列写清每组数成立的范围。
+            </Text>
+        </Box>
+        <Box style={{ height: 300, marginTop: 14 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 8,
+                }}
+                cells={[
+                    [
+                        { text: '集合 / 区间', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '版本', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'P', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'R', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'TP / FP / FN', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '这组数说明什么', textStyle: { bold: true, fontSize: 14 }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        '017 · 0–1200 s（25 条）',
+                        'v14',
+                        { text: '100.0%', textStyle: { textAlign: 'right' } },
+                        { text: '100.0%', textStyle: { textAlign: 'right' } },
+                        { text: '25 / 0 / 0', textStyle: { textAlign: 'right' } },
+                        { text: '规则在这批上调出来的，只说明拟合上限', textStyle: { fontSize: 14 } },
+                    ],
+                    [
+                        '017 · 1200–1800 s',
+                        'v14',
+                        { text: '75.0%', textStyle: { textAlign: 'right' } },
+                        { text: '50.0%', textStyle: { textAlign: 'right' } },
+                        { text: '3 / 1 / 1', textStyle: { textAlign: 'right' } },
+                        { text: '全课最弱的一段：3 个漏报都集中在这里', textStyle: { fontSize: 14 } },
+                    ],
+                    [
+                        '017 · 1800–2032 s',
+                        'v14',
+                        { text: '100.0%', textStyle: { textAlign: 'right' } },
+                        { text: '100.0%', textStyle: { textAlign: 'right' } },
+                        { text: '3 / 0 / 0', textStyle: { textAlign: 'right' } },
+                        { text: '「题目过渡」规则就是在这段设计的，属自证', textStyle: { fontSize: 14 } },
+                    ],
+                    [
+                        '017 · 全课（34 窗口）',
+                        'v14',
+                        { text: '96.9%', textStyle: { textAlign: 'right', bold: true, color: '#1E4FA8' } },
+                        { text: '91.2%', textStyle: { textAlign: 'right', bold: true, color: '#1E4FA8' } },
+                        { text: '31 / 1 / 3', textStyle: { textAlign: 'right' } },
+                        { text: '017 全课水平（开发口径）：这门课做到了', textStyle: { fontSize: 14 } },
+                    ],
+                    [
+                        '017 · 全课 32 条',
+                        '豆包 lite',
+                        { text: '93.55%', textStyle: { textAlign: 'right' } },
+                        { text: '85.29%', textStyle: { textAlign: 'right' } },
+                        { text: '29 / 2 / 5', textStyle: { textAlign: 'right' } },
+                        { text: '指定模型（豆包 lite）的实测水平', textStyle: { fontSize: 14 } },
+                    ],
+                    [
+                        '008 · 600–1200 s（3 条）',
+                        'v14 / 豆包',
+                        { text: '0%', textStyle: { textAlign: 'right', bold: true, color: '#D9534F' } },
+                        { text: '0%', textStyle: { textAlign: 'right', bold: true, color: '#D9534F' } },
+                        { text: '0 / 8 / 3', textStyle: { textAlign: 'right', color: '#D9534F' } },
+                        { text: '唯一一次冻结后盲测：跨课不成立（切分粒度），样本仅 3 条', textStyle: { fontSize: 14 } },
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 76, marginTop: 12 }}>
+            <Box style={{ width: 350, flexDirection: 'column', borderLeft: '3px solid #1E4FA8', paddingLeft: 12 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>开发口径</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>规则在这批数据上迭代过；同一门课内可比，不外推到别的课</Text>
+            </Box>
+            <Box style={{ width: 380, flexDirection: 'column', borderLeft: '3px solid #3D7BD9', paddingLeft: 12, marginLeft: 14 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>模型口径</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>换模型、不改规则；只与同规则的其他模型比</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderLeft: '3px solid #D9534F', paddingLeft: 12, marginLeft: 14 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>无偏口径</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>标注冻结后第一次比，不改任何规则；唯一可作跨课证据</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 44, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>结论只有两句：</Text>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1E4FA8' }}>017 开发口径 96.9% / 91.2%</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>；</Text>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#D9534F' }}>008 无偏盲审 0%</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>——跨课不成立，卡在事件切分。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>11 / 28</Text>
+    </Box>
+</Slide>

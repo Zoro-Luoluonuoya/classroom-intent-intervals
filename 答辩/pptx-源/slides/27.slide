@@ -1,0 +1,59 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>这套条款买到了什么</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>10 · VALUE</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>买到了什么</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                条款本身不值钱，条款换来的、敢说出口的那几个数才值钱。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 380, marginTop: 12 }}>
+            <Box style={{ width: 620, flexDirection: 'column', borderTop: '3px solid #1E4FA8', paddingTop: 14 }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>在这三天里</Text>
+                <Box style={{ flexDirection: 'row', marginTop: 22 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#D9534F', fontFamily: 'Arial', width: 150 }}>敢报 0/0</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.55 }}>008 冻结后盲审一条没对上，这个 0 写进了结论，没藏进附录</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 22 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', width: 150 }}>三类分开可信</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.55 }}>未指定 100% / 94.7%、站立 92.9% / 86.7%、举手 61.5%，各报各的分母</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 22 }}>
+                    <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1E4FA8', width: 150 }}>0.0291 元可复算</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.55 }}>17 课 0.656 元、1,296 次调用，任何人拿计价表都能重算一遍</Text>
+                </Box>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderTop: '3px solid #3D7BD9', paddingTop: 14, marginLeft: 26 }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A2230' }}>换个项目还能剩什么</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 12, lineHeight: 1.6 }}>
+                    同一份内容挂三个入口（Codex / Claude Code / WorkBuddy），换工具只改入口文件名，条款不用重写。
+                </Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 10, lineHeight: 1.6 }}>
+                    条款带退役条件，过期的会被删掉，不会越积越厚变成没人读的清单。
+                </Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', marginTop: 10, lineHeight: 1.6 }}>
+                    「事故 → 条款 → 反例」这个循环本身可以复制：下一个项目从第一条事故开始记账。
+                </Text>
+                <Box style={{ flex: 1 }} />
+                <Box style={{ background: '#F7F9FC', padding: 12 }}>
+                    <Text style={{ fontSize: 14, color: '#1A2230', lineHeight: 1.55 }}>
+                        没做成的也要说：这套东西还没在多人团队里跑过，目前只验证过「一个人 + 多个 AI 席位」。
+                    </Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                价值不在「我用了 AI」，在<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>「AI 干活时可被约束、可被复核、错了能定位」</span>。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>27 / 28</Text>
+    </Box>
+</Slide>

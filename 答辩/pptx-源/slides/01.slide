@@ -1,0 +1,27 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', position: 'relative' }}>
+    <Box style={{ position: 'absolute', left: 0, top: 0, width: 10, height: 720, background: '#1E4FA8' }} />
+    <Box style={{ height: 720, padding: '118px 100px 84px 130px', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Box style={{ flexDirection: 'column' }}>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 3 }}>
+                结 题 答 辩
+            </Text>
+            <Text style={{ fontSize: 54, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.28, marginTop: 26 }}>
+                基于实时语音的课堂互动
+                <br />
+                意图区间识别
+            </Text>
+            <Text style={{ fontSize: 19, color: '#4A5568', marginTop: 26, lineHeight: 1.5 }}>
+                Classroom Interaction Intent Interval Recognition on Real-time Speech
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'column' }}>
+            <Box style={{ height: 1, background: '#D6DCE5', marginBottom: 20 }} />
+            <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <Text style={{ fontSize: 16, color: '#4A5568' }}>
+                    汇报人：谢梦岩
+                </Text>
+                <Text style={{ fontSize: 16, color: '#8B97A8' }}>2026 年 11 月 13 日</Text>
+            </Box>
+        </Box>
+    </Box>
+</Slide>

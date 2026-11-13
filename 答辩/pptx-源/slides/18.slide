@@ -1,0 +1,62 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>复盘：踩过的五个坑</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>06 · RETROSPECTIVE</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>复盘</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                五个坑里三个不是"不会写代码"，是"验证方式错了"。这一节是方法论部分的事实来源。
+            </Text>
+        </Box>
+        <Box style={{ marginTop: 14, flexDirection: 'column' }}>
+            <Box style={{ flexDirection: 'row', borderBottom: '1px solid #D6DCE5', paddingBottom: 8 }}>
+                <Text style={{ fontSize: 14, color: '#8B97A8', width: 44 }}>序号</Text>
+                <Text style={{ fontSize: 14, color: '#8B97A8', width: 258 }}>当时的做法</Text>
+                <Text style={{ fontSize: 14, color: '#8B97A8', width: 420 }}>造成的后果</Text>
+                <Text style={{ fontSize: 14, color: '#8B97A8', flex: 1 }}>后来的改法</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 68, borderBottom: '1px solid #E5E7EB' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>01</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 258 }}>只测总延迟</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', width: 420, lineHeight: 1.45 }}>68 s 以为模型慢，实际是队列堆积到 220 s</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.45 }}>四项分项埋点 + 逐事件闭合检查</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 68, borderBottom: '1px solid #E5E7EB' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>02</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 258 }}>留出集反复用</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', width: 420, lineHeight: 1.45 }}>1800–2032 s 参与过规则设计，就不再是盲测</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.45 }}>另找一门完全没碰过的课（008），先冻标签再看输出</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 68, borderBottom: '1px solid #E5E7EB' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>03</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 258 }}>口径混着报</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', width: 420, lineHeight: 1.45 }}>92.6% 与 96.9% 来自不同样本，却并排展示</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.45 }}>每个数字强制带「开发 / 模型 / 无偏」前缀</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 68, borderBottom: '1px solid #E5E7EB' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>04</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 258 }}>多会话同时写</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', width: 420, lineHeight: 1.45 }}>两个席位改同一批文件，改动被另一侧一起提交</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.45 }}>写权限独占：主开发唯一写代码，其余席位只读</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', height: 68 }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>05</Text>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230', width: 258 }}>口头拍板不落文件</Text>
+                <Text style={{ fontSize: 16, color: '#4A5568', width: 420, lineHeight: 1.45 }}>上下文压缩后约定丢失，4 天后还在用旧方案</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', flex: 1, lineHeight: 1.45 }}>拍板即入 DECISIONS，每条带作废条件</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 48, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                这也是规则库为什么写成<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>「每条规则对应一次真实事故」</span>——记不住后果，就守不住规则。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>18 / 28</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,64 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>一次完整运行：180 秒音频，5 条区间</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>05 · END-TO-END RUN</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 84, borderTop: '2px solid #1E4FA8', paddingTop: 8 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>①</Text>
+            <Box style={{ flex: 1, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>输入：原始音频截前 180 秒</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', fontFamily: 'Arial', marginTop: 3 }}>16 kHz / 单声道 / 16 bit PCM · 200 ms 一包 · 1 倍速</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 3 }}>源文件 2,173.5 秒，本次只发前 180 秒；没有人工转写、没有替身模型</Text>
+            </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 84, borderTop: '1px solid #E5E7EB', paddingTop: 8 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>②</Text>
+            <Box style={{ flex: 1, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>过程：真实 ASR 与真实模型</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', fontFamily: 'Arial', marginTop: 3 }}>ASR 1 次连接 · 10 个稳定片段 · 68 次修订 · 尾部 0 ms · 积压 0</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 3 }}>墙钟 180.8 秒；模型调用 2 次，缓存命中 47 次，规则直通 28 次</Text>
+            </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 96, borderTop: '1px solid #E5E7EB', paddingTop: 8 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>③</Text>
+            <Box style={{ flex: 1, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>输出：5 条意图区间，可反查</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', fontFamily: 'Arial', marginTop: 3 }}>0–32.5 · 33.7–41.3 · 67.6–89.6 · 89.6–166.4 · 166.4–180  s</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 3 }}>反查：输入 16.25 s 举手时刻，返回第 1 条区间与教师原话证据</Text>
+            </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 84, borderTop: '1px solid #E5E7EB', paddingTop: 8 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial', width: 44 }}>④</Text>
+            <Box style={{ flex: 1, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>复现：一条命令，产物全部落盘</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', fontFamily: 'Arial', marginTop: 3 }}>./scripts/demo.sh（约 3 分钟）·  ./scripts/demo.sh replay（约 15 秒兜底）</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', marginTop: 3 }}>manifest、events、segments、lookup 结果都在 data/demo/demo_001_3min/</Text>
+            </Box>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 88, marginTop: 12, background: '#F7F9FC', alignItems: 'center', padding: '0 20px' }}>
+            <Box style={{ width: 300, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>5 条</Text>
+                <Text style={{ fontSize: 13, color: '#8B97A8', marginTop: 2 }}>最终落盘区间</Text>
+            </Box>
+            <Box style={{ width: 320, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>1.04 s</Text>
+                <Text style={{ fontSize: 13, color: '#8B97A8', marginTop: 2 }}>首结果延迟（后续区间 1.06–1.20 s）</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>0.0011 元</Text>
+                <Text style={{ fontSize: 13, color: '#8B97A8', marginTop: 2 }}>本次模型费用（1,607 / 121 token）</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 48, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 16, color: '#1A2230' }}>
+                完整记录见《完整运行报告-001-180s》；现场不重跑——ASR 分段波动会让事件数变化，反而削弱可比性。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>17 / 28</Text>
+    </Box>
+</Slide>

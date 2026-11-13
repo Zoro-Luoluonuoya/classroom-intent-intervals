@@ -1,0 +1,82 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>008 跨课验证：发现了切分粒度问题</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>04 · BLIND TEST</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 68, background: '#E8EFF8', borderLeft: '4px solid #D9534F', padding: '10px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#D9534F', letterSpacing: 2, width: 92 }}>关键发现</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                600–1200 s 先冻结 3 条人工事件再看输出：TP 0 / FP 8 / FN 3，P / R 都为 0%。
+            </Text>
+        </Box>
+        <Box style={{ height: 286, marginTop: 12 }}>
+            <svg width={1160} height={286} viewBox='0 0 1160 286'>
+                <text x='0' y='20' fontSize='14' fontWeight='bold' fill='#1E4FA8'>人工冻结：本图只画第 2 条（201.5 s）</text>
+                <rect x='30' y='32' width='924' height='42' rx='2' fill='#1E4FA8' />
+                <text x='44' y='59' fontSize='14' fill='#FFFFFF'>15:06.5 – 18:28.0 · 201.5 s · 点名某同学站立作答</text>
+
+                <text x='0' y='104' fontSize='14' fontWeight='bold' fill='#4A5568'>系统输出：6 段</text>
+                <rect x='28' y='116' width='60' height='42' rx='2' fill='#D6DCE5' stroke='#8B97A8' strokeWidth='1' />
+                <rect x='88' y='116' width='110' height='42' rx='2' fill='#D6DCE5' stroke='#8B97A8' strokeWidth='1' />
+                <rect x='258' y='116' width='131' height='42' rx='2' fill='#D6DCE5' stroke='#8B97A8' strokeWidth='1' />
+                <rect x='397' y='116' width='218' height='42' rx='2' fill='#D6DCE5' stroke='#8B97A8' strokeWidth='1' />
+                <rect x='705' y='116' width='236' height='42' rx='2' fill='#D6DCE5' stroke='#8B97A8' strokeWidth='1' />
+                <rect x='953' y='116' width='100' height='42' rx='2' fill='#D6DCE5' stroke='#8B97A8' strokeWidth='1' />
+
+                <text x='48' y='176' fontSize='13' fill='#4A5568' textAnchor='middle'>①</text>
+                <text x='143' y='176' fontSize='13' fill='#4A5568' textAnchor='middle'>②</text>
+                <text x='323' y='176' fontSize='13' fill='#4A5568' textAnchor='middle'>③</text>
+                <text x='506' y='176' fontSize='13' fill='#4A5568' textAnchor='middle'>④</text>
+                <text x='823' y='176' fontSize='13' fill='#4A5568' textAnchor='middle'>⑤ 最长 71.4 s</text>
+                <text x='1003' y='176' fontSize='13' fill='#4A5568' textAnchor='middle'>⑥</text>
+
+                <line x1='0' y1='200' x2='1160' y2='200' stroke='#D6DCE5' strokeWidth='1' />
+                <line x1='30' y1='196' x2='30' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='30' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>15:00</text>
+                <line x1='167' y1='196' x2='167' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='167' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>15:30</text>
+                <line x1='305' y1='196' x2='305' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='305' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>16:00</text>
+                <line x1='442' y1='196' x2='442' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='442' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>16:30</text>
+                <line x1='580' y1='196' x2='580' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='580' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>17:00</text>
+                <line x1='717' y1='196' x2='717' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='717' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>17:30</text>
+                <line x1='855' y1='196' x2='855' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='855' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>18:00</text>
+                <line x1='992' y1='196' x2='992' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='992' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>18:30</text>
+                <line x1='1105' y1='196' x2='1105' y2='204' stroke='#8B97A8' strokeWidth='1' />
+                <text x='1105' y='222' fontSize='12' fill='#8B97A8' textAnchor='middle'>19:00</text>
+
+                <line x1='823' y1='162' x2='823' y2='252' stroke='#D9534F' strokeWidth='1' />
+                <text x='0' y='272' fontSize='15' fontWeight='bold' fill='#D9534F'>6 段与人工长条的 IoU 最高 0.26（⑤），阈值是 0.5 —— 全部不匹配</text>
+            </svg>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 100, marginTop: 12 }}>
+            <Box style={{ width: 350, flexDirection: 'column', borderLeft: '3px solid #1E4FA8', paddingLeft: 12 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>人工怎么判</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>连续追问算一次，长 201.5 s</Text>
+            </Box>
+            <Box style={{ width: 380, flexDirection: 'column', borderLeft: '3px solid #8B97A8', paddingLeft: 12, marginLeft: 14 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>系统怎么切</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>切成 6 段，每段都识别出「在提问」</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderLeft: '3px solid #D9534F', paddingLeft: 12, marginLeft: 14 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>差在哪</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>不是没听懂，是切分粒度：1 条切开＝6 段误报</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 42, marginTop: 10, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 18px' }}>
+                <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>意图分类可以迁移，事件切分不能</Text>
+                <Text style={{ fontSize: 17, color: '#1A2230' }}>——这是本届最重要的结论，也是下一步唯一的主线。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>13 / 28</Text>
+    </Box>
+</Slide>

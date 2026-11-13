@@ -1,0 +1,87 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>三类分开看</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>03 · BY TYPE</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>分类指标</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                需求要求三类分别统计。这是本课题第一次三类都有独立样本可以算。
+            </Text>
+        </Box>
+        <Box style={{ height: 284, marginTop: 14 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 10,
+                }}
+                cells={[
+                    [
+                        { text: '互动类型', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'TP', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'FP', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'FN', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'Precision', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'Recall', textStyle: { bold: true, textAlign: 'right' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '样本与口径', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        '未指定作答邀请',
+                        { text: '18', textStyle: { textAlign: 'right' } },
+                        { text: '0', textStyle: { textAlign: 'right' } },
+                        { text: '1', textStyle: { textAlign: 'right' } },
+                        { text: '100.0%', textStyle: { textAlign: 'right', bold: true, color: '#1E4FA8' } },
+                        { text: '94.7%', textStyle: { textAlign: 'right', bold: true, color: '#1E4FA8' } },
+                        '19 个标注窗口',
+                    ],
+                    [
+                        '明确要求起立',
+                        { text: '13', textStyle: { textAlign: 'right' } },
+                        { text: '1', textStyle: { textAlign: 'right' } },
+                        { text: '2', textStyle: { textAlign: 'right' } },
+                        { text: '92.9%', textStyle: { textAlign: 'right', bold: true, color: '#1E4FA8' } },
+                        { text: '86.7%', textStyle: { textAlign: 'right', bold: true, color: '#1E4FA8' } },
+                        '15 个窗口，均为点名代理',
+                    ],
+                    [
+                        '明确邀请举手',
+                        { text: '8', textStyle: { textAlign: 'right' } },
+                        { text: '5', textStyle: { textAlign: 'right' } },
+                        { text: '—', textStyle: { textAlign: 'right' } },
+                        { text: '61.5%', textStyle: { textAlign: 'right', bold: true, color: '#D9534F' } },
+                        { text: '不可评估', textStyle: { textAlign: 'right', color: '#D9534F' } },
+                        '13 条人工复核',
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 84, marginTop: 14 }}>
+            <Box style={{ width: 560, flexDirection: 'column', borderLeft: '3px solid #1E4FA8', paddingLeft: 12 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>前两类的分母不同，不能相加</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>未指定与站立来自 017 全课冻结标注；举手来自 16 课 13 条人工复核</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderLeft: '3px solid #D9534F', paddingLeft: 12, marginLeft: 16 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>举手类为什么没有召回</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>只有 13 条系统候选的复核结果，没有全量人工真值——分母不存在，就不给数</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                未指定与站立已能单独评估；<span style={{ fontWeight: 'bold', color: '#D9534F' }}>举手类只有 61.5% 的精确率，召回不给数</span>——没有真值就不编。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>12 / 28</Text>
+    </Box>
+</Slide>

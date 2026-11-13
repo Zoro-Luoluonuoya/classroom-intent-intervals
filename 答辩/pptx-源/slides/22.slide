@@ -1,0 +1,85 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>Codex 与 WorkBuddy 各管什么</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>09 · TOOLING</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>分工</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                两个工具都能调同一个模型，所以差别不在模型，在「它占不占我的注意力」。
+            </Text>
+        </Box>
+        <Box style={{ height: 274, marginTop: 12 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 9,
+                }}
+                cells={[
+                    [
+                        { text: '维度', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'Codex', textStyle: { bold: true, color: '#1E4FA8' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: 'WorkBuddy', textStyle: { bold: true, color: '#3D7BD9' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        { text: '注意力占用', textStyle: { bold: true } },
+                        '强：开一个长会话就占住一条主线，必须盯着它别跑偏',
+                        '弱：问完就关，不占主线程',
+                    ],
+                    [
+                        { text: '擅长', textStyle: { bold: true } },
+                        '长跑：整课 1 倍速回放、16 课批处理、改代码、跑单测',
+                        '搭环境、啃文档、口径校对、方案对比、答疑',
+                    ],
+                    [
+                        { text: '产出形态', textStyle: { bold: true } },
+                        '提交、manifest、实验记录、可复现命令',
+                        '环境可用、配置说明、结论摘要',
+                    ],
+                    [
+                        { text: '真实风险', textStyle: { bold: true } },
+                        '会话越多越容易撞同一个文件（第 14 页 04）',
+                        '忘记声明规范，会污染工作区（本课题发生过一次）',
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 84, marginTop: 12 }}>
+            <Box style={{ width: 360, flexDirection: 'column', borderLeft: '3px solid #1E4FA8', paddingLeft: 12 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>为什么不全部在 Codex 做</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>注意力是单线程的：同时干两件事，两件都做不深</Text>
+            </Box>
+            <Box style={{ width: 380, flexDirection: 'column', borderLeft: '3px solid #3D7BD9', paddingLeft: 12, marginLeft: 14 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>为什么不全在 WorkBuddy</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>长跑与写代码要稳定的执行环境，它不适合占着跑几小时</Text>
+            </Box>
+            <Box style={{ flex: 1, flexDirection: 'column', borderLeft: '3px solid #8B97A8', paddingLeft: 12, marginLeft: 14 }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>分开还有一个好处</Text>
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 4, lineHeight: 1.5 }}>一边被污染时，另一边还能当对照物</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 66, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={{ fontSize: 17, color: '#1A2230' }}>分工的本质不是工具能力，是</Text>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1E4FA8' }}>注意力预算</Text>
+                <Text style={{ fontSize: 17, color: '#1A2230' }}>：一个人一次只能深做一件事。</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+                <Text style={{ fontSize: 17, color: '#1A2230' }}>两个工具分开，不是为了快，是为了让「写」和「核」不同源。</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>22 / 28</Text>
+    </Box>
+</Slide>

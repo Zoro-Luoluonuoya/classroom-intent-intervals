@@ -1,0 +1,81 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>交付物与一条命令复现</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>05 · DELIVERABLES</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>可复现</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                五项交付物都有对应的文件与运行产物；演示从原始音频起跑，换台机器也能复现。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 386, marginTop: 14 }}>
+            <Box style={{ width: 640, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>真实终端输出（001 前 180 秒）</Text>
+                <CodeBlock
+                    code={`$ sh scripts/demo.sh        # 解码 → 真实流式 ASR → 事件 → lookup
+{"type": "run_summary", "status": "completed",
+ "stable_count": 5, "event_count": 1,
+ "first_result_latency_ms": 950, "nlp_calls": 6, "error": ""}
+
+$ python3 -m classroom_intent lookup \\
+    --course 001 --at-ms 90000
+lookup_at_ms=90000
+{"event_id": "evt_966a890678a982cb",
+ "start_ms": 0, "end_ms": 180000,
+ "intent_types": ["invite_answer_unspecified"],
+ "status": "closed_course_end"}`}
+                    language='bash'
+                    width={640}
+                    fontSize={13}
+                    theme='github-light'
+                />
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 10, lineHeight: 1.5 }}>
+                    演示有 live 与离线回放两条路径：前者跑真实 ASR，后者用已存片段复算；分段不同，事件数会不同。
+                </Text>
+            </Box>
+            <Box style={{ flex: 1, marginLeft: 28, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>七类交付物</Text>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 10 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>代码</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>6,064 行，解码 / ASR / NLP / FSM / 存储 / 编排</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>脚本</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>29 个：27 个 Python 加 demo.sh / verify.sh</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>配置</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>通道、模型、并发、缓存、路径：配置说明.md</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>运行说明</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>一条命令跑通、演示脚本、replay 兜底</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>测试</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>208 项全绿，覆盖去重、恢复、重连、标注与评估</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>数据</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>17 课 manifest、360 条事件、35 条冻结真值</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', borderBottom: '1px solid #E5E7EB', paddingBottom: 7, marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, color: '#1A2230', width: 92 }}>文档</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1 }}>73 篇：spec、决策记录、S2–S14 实验记录</Text>
+                </Box>
+                <Box style={{ flex: 1 }} />
+            </Box>
+        </Box>
+        <Box style={{ height: 44, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>可复现不等于结果恒定</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>：ASR 每次分段不同，事件就会不同——所以证据以片段与 manifest 为准。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>16 / 28</Text>
+    </Box>
+</Slide>

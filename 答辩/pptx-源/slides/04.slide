@@ -1,0 +1,75 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>交付要求与交付物：一样一样对</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>01 · DELIVERABLES</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ height: 420, marginTop: 14 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 9,
+                }}
+                cells={[
+                    [
+                        { text: '要求项', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '交付物', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '落点', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        { text: '方案文档', textStyle: { bold: true } },
+                        '3 份：执行基线 spec、需求分析 + 方案设计、全景说明',
+                        'docs/01-方案/',
+                    ],
+                    [
+                        { text: '可运行代码', textStyle: { bold: true } },
+                        '6,064 行：解码 / ASR / NLP / FSM / 存储 / 编排',
+                        'classroom_intent/',
+                    ],
+                    [
+                        { text: '必要配置', textStyle: { bold: true } },
+                        '通道、模型、并发、缓存、路径五类参数',
+                        'docs/05-验收与交付/配置说明.md',
+                    ],
+                    [
+                        { text: '运行说明', textStyle: { bold: true } },
+                        '一条命令跑通 + 演示脚本 + 兜底路径',
+                        'docs/05-验收与交付/演示脚本.md',
+                    ],
+                    [
+                        { text: '最终 Prompt', textStyle: { bold: true } },
+                        'v3 主判 + refine-v2 二遍召回，全文固化',
+                        'docs/05-验收与交付/最终Prompt.md',
+                    ],
+                    [
+                        { text: '分析结果与汇总', textStyle: { bold: true } },
+                        '17 课逐课结果 + 首版 / 最终版对比',
+                        'docs/05-验收与交付/（逐课分析结果-16课.md、汇总报告.md）',
+                    ],
+                    [
+                        { text: '完整运行', textStyle: { bold: true } },
+                        '001 前 180 秒：音频进、5 条区间出，全程 1 倍速真实调用',
+                        '第 17 页 + 完整运行报告',
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ height: 46, marginTop: 14, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 16, color: '#1A2230' }}>
+                需求写 10 节、实际跑了 17 节；多出的 7 节只增加样本，不降低任何一条验收线。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>04 / 28</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,84 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>它怎么被验证：五步与六次修复</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>08 · VALIDATION</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 70, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '10px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>验证路径</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                「能装、能用、换台机器还能用」是三件不同的事，每一步都要真跑一遍。
+            </Text>
+        </Box>
+        <Box style={{ height: 172, marginTop: 10 }}>
+            <svg width={1160} height={172} viewBox='0 0 1160 172'>
+                <line x1='80' y1='36' x2='1080' y2='36' stroke='#D6DCE5' strokeWidth='2' />
+                <circle cx='100' cy='36' r='7' fill='#1E4FA8' />
+                <circle cx='320' cy='36' r='7' fill='#1E4FA8' />
+                <circle cx='540' cy='36' r='7' fill='#1E4FA8' />
+                <circle cx='760' cy='36' r='7' fill='#1E4FA8' />
+                <circle cx='980' cy='36' r='7' fill='#3D7BD9' />
+
+                <text x='100' y='66' fontSize='15' fontWeight='bold' fill='#1A2230' textAnchor='middle'>① 项目里攒出来</text>
+                <text x='100' y='90' fontSize='13' fill='#4A5568' textAnchor='middle'>15 天 / 198 次提交</text>
+                <text x='100' y='110' fontSize='13' fill='#4A5568' textAnchor='middle'>28 条错因逐条归因</text>
+
+                <text x='320' y='66' fontSize='15' fontWeight='bold' fill='#1A2230' textAnchor='middle'>② 整理成可安装的库</text>
+                <text x='320' y='90' fontSize='13' fill='#4A5568' textAnchor='middle'>GitHub 可克隆</text>
+                <text x='320' y='110' fontSize='13' fill='#4A5568' textAnchor='middle'>install.sh 一条命令铺进项目</text>
+
+                <text x='540' y='66' fontSize='15' fontWeight='bold' fill='#1A2230' textAnchor='middle'>③ 本地多轮实测</text>
+                <text x='540' y='90' fontSize='13' fill='#4A5568' textAnchor='middle'>陌生人照手册装，暴露 4 处</text>
+                <text x='540' y='110' fontSize='13' fill='#4A5568' textAnchor='middle'>verify.sh 假绿被揪出</text>
+
+                <text x='760' y='66' fontSize='15' fontWeight='bold' fill='#1A2230' textAnchor='middle'>④ 换环境检验</text>
+                <text x='760' y='90' fontSize='13' fill='#4A5568' textAnchor='middle'>Windows 11 + Codex 桌面版</text>
+                <text x='760' y='110' fontSize='13' fill='#4A5568' textAnchor='middle'>全流程实跑，不是推演</text>
+
+                <text x='980' y='66' fontSize='15' fontWeight='bold' fill='#1A2230' textAnchor='middle'>⑤ 迁进工作环境</text>
+                <text x='980' y='90' fontSize='13' fill='#4A5568' textAnchor='middle'>本课题开局即用</text>
+                <text x='980' y='110' fontSize='13' fill='#4A5568' textAnchor='middle'>规则直接进 CLAUDE.md</text>
+
+                <text x='0' y='152' fontSize='13' fill='#8B97A8'>判据：能不能被一个不知情的人照着手册装成功——装不成功，就是规则写得不够具体。</text>
+            </svg>
+        </Box>
+        <Box style={{ height: 216, marginTop: 8 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 14, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 7,
+                }}
+                cells={[
+                    [
+                        { text: '版本', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '触发问题（都是实测出来的，不是想出来的）', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '改法', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    ['v1.0.1', '陌生人按手册安装，暴露四处问题', '多入口 AGENTS.md + 反例库 + 子代理配置'],
+                    ['v1.0.2', '空项目装完就全绿——verify.sh 假绿', '增加空项目判据，先证明它坏的时候会红'],
+                    ['v1.0.3', '模板脚本 CRLF 与悬空命令', '改纯 POSIX 处理，去掉平台依赖'],
+                    ['v1.0.4', '交付说明出现「不适用」占位，合规但零信息', '改必报两项 + 格式红线：不许写「不适用」'],
+                    ['v1.0.5', 'CRLF 检测在 macOS 失效', '改为纯 POSIX 判定'],
+                    ['v1.0.6', 'bash 3.2 下变量边界报 unbound variable', '修变量边界，兼容系统自带 bash'],
+                ]}
+            />
+        </Box>
+        <Box style={{ height: 46, marginTop: 8, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                v1.0.4 做了改前改后对照：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>规则文本一改，输出行为确实变了</span>；但只是单案例，不足以证明长期有效。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>21 / 28</Text>
+    </Box>
+</Slide>

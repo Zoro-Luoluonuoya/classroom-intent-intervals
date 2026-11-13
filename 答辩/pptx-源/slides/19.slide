@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>结论的边界</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>07 · SCOPE</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>适用边界</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                每个数字都注明它成立的范围。
+            </Text>
+        </Box>
+        <Box style={{ height: 380, marginTop: 14 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 10,
+                }}
+                cells={[
+                    [
+                        { text: '结论', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '在什么范围内成立', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '出了这个范围', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        '017 全课 96.9% / 91.2%',
+                        '017 这一门课、这套 34 个窗口的标注',
+                        { text: '另一门中文课 008 盲审 0/0：卡在切分（人工 1 条被拆 6 段），不是分类失效；样本仅 1 门' },
+                    ],
+                    [
+                        '前 20 分钟 100% / 100%',
+                        '该段参与过规则设计',
+                        '不能当作泛化证据',
+                    ],
+                    [
+                        '未指定 100% / 94.7%，站立 92.9% / 86.7%',
+                        '017 全课冻结标注',
+                        { text: '不外推到其他课；举手类缺全量真值，只报 P 61.5%、R 不可评' },
+                    ],
+                    [
+                        '首结果 P95 6.99 s',
+                        '豆包 lite、017 整课 1 倍速',
+                        '只测 017 一节；ASR 分项是上界，非实测',
+                    ],
+                    [
+                        '0.029 元 / 30 分钟',
+                        '17 课实测',
+                        '017 / 008 / 012 三课单课超线',
+                    ],
+                    [
+                        '中文授课 14 门课',
+                        '门控与提示词按中文设计',
+                        '004 / 010 / 013 英语课整类漏检',
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                这套方法在 14 门中文课内可复现；
+            </Text>
+            <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>跨语言、跨课程的泛化，目前没有证据。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>19 / 28</Text>
+    </Box>
+</Slide>

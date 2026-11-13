@@ -1,0 +1,92 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>多会话并行：先定规则，再开窗口</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>09 · PARALLELISM</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>并行编排</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                默认单人是常态，并行是例外；开之前先回答四个问题，开之后必须校对一次。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 300, marginTop: 12 }}>
+            <Box style={{ width: 640, flexDirection: 'column' }}>
+                <Table
+                    style={{ width: '100%', height: 246 }}
+                    defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                    defaultCellStyle={{
+                        border: {
+                            left: { width: 0, color: '#FFFFFF' },
+                            right: { width: 0, color: '#FFFFFF' },
+                            top: { width: 0, color: '#FFFFFF' },
+                            bottom: { width: 1, color: '#E5E7EB' },
+                        },
+                        padding: 9,
+                    }}
+                    cells={[
+                        [
+                            { text: '规则', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                            { text: '落到操作上', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        ],
+                        [
+                            { text: 'PA1 默认单人', textStyle: { bold: true } },
+                            '写下「并行省了什么、付出多少校对成本」，算不清就串行',
+                        ],
+                        [
+                            { text: 'PA2 三条件', textStyle: { bold: true } },
+                            '能切成互不相交的块 / 各有独立验收标准 / 单项超过 30 分钟',
+                        ],
+                        [
+                            { text: 'PA3 开前告知', textStyle: { bold: true } },
+                            '一句话说清「开几个、各做什么、为什么」',
+                        ],
+                        [
+                            { text: 'PA4 收工校对', textStyle: { bold: true } },
+                            '编号与关键数字由主控 grep 对齐，结论由主控负责',
+                        ],
+                    ]}
+                />
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 8, lineHeight: 1.5 }}>
+                    实测反例：两个并行写手各自造编号体系，主控花了十几分钟全量校对——省下的时间被吃回一部分。
+                </Text>
+            </Box>
+            <Box style={{ flex: 1, marginLeft: 26, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>三个席位怎么落</Text>
+                <Box style={{ flexDirection: 'row', marginTop: 10, borderBottom: '1px solid #E5E7EB', paddingBottom: 7 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 104 }}>主开发线</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.45 }}>唯一代码写者：规则、评估、埋点</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 8, borderBottom: '1px solid #E5E7EB', paddingBottom: 7 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 104 }}>跑批执行位</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.45 }}>只跑命令、只写 data/runs</Text>
+                </Box>
+                <Box style={{ flexDirection: 'row', marginTop: 8 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', width: 104 }}>只读审计位</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', flex: 1, lineHeight: 1.45 }}>不碰代码，只写 docs/parallel-*</Text>
+                </Box>
+                <Box style={{ flex: 1 }} />
+                <Box style={{ flexDirection: 'row', borderTop: '1px solid #D6DCE5', paddingTop: 10 }}>
+                    <Box style={{ width: 160 }}>
+                        <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>4h06m</Text>
+                        <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 2 }}>批次提前收尾（19:15 → 15:09）</Text>
+                    </Box>
+                    <Box style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#1E4FA8', fontFamily: 'Arial' }}>11 / 2</Text>
+                        <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 2 }}>审计疑点 11 条，其中 2 条影响数值</Text>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>
+                并行提升的是吞吐，不是质量——<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>质量来自独立视角互验 + 一次一致性校对</span>，而校对有成本。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>23 / 28</Text>
+    </Box>
+</Slide>

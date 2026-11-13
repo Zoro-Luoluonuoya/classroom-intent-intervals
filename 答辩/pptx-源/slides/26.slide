@@ -1,0 +1,76 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>六条硬条款：每条都对着一条验收线</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>09 · TERMS</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 74, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '12px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>硬条款</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                每条背后都有一次真实事故；没有事故来源的条款，已经删掉了。
+            </Text>
+        </Box>
+        <Box style={{ height: 388, marginTop: 12 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#E5E7EB' },
+                    },
+                    padding: 9,
+                }}
+                cells={[
+                    [
+                        { text: '条款', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '本项目的坑', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '证据', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        { text: '单一写者', textStyle: { bold: true } },
+                        '两个窗口各造编号体系，主控花十几分钟全量校对',
+                        '三席位；审计 11 条疑点、2 条影响数值',
+                    ],
+                    [
+                        { text: '冻结先于评估', textStyle: { bold: true } },
+                        '边看结果边改标注＝指标虚高',
+                        'S12 预注册 → 008 盲审 0/0 才成立',
+                    ],
+                    [
+                        { text: '数字只认一个源', textStyle: { bold: true } },
+                        '上下文压缩后复述旧数字，自己报过「379 处 0 失效」，实际漏 118 处',
+                        '指标只认汇总报告 §3，引用到行',
+                    ],
+                    [
+                        { text: '交付前跑机械检查', textStyle: { bold: true } },
+                        '人眼核 100+ 处引用必漏',
+                        '203 项单测 + check_doc_links + slidep lint',
+                    ],
+                    [
+                        { text: '长跑先算预算', textStyle: { bold: true } },
+                        '1 倍速整课 4 小时起，配额烧掉就停',
+                        '批次 19:15→15:09，提前 4h06m',
+                    ],
+                    [
+                        { text: '失败即停不重试', textStyle: { bold: true } },
+                        '403 全挂时重试只烧配额，还会写出假 manifest',
+                        '当批 0 重试、0 假成功',
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ height: 46, marginTop: 12, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', padding: '0 18px' }}>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>条款不是提效率，是</Text>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#D9534F' }}>防自欺</Text>
+            <Text style={{ fontSize: 17, color: '#1A2230' }}>——AI 让结论变便宜，也让假结论变便宜。</Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>26 / 28</Text>
+    </Box>
+</Slide>

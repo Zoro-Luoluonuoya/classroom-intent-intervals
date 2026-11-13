@@ -1,0 +1,87 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>实时性：P95 6.99 秒，分项无失控</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>03 · LATENCY</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>结果</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                017 整课 1 倍速：首结果 P95 = 6.99 s，验收线 30 s；ASR 分项为上界，非实测。
+            </Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', height: 348, marginTop: 22 }}>
+            <Box style={{ width: 570, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>四项分项 P95（ms）</Text>
+                <Chart
+                    style={{ height: 268, marginTop: 6 }}
+                    chartType='barChart'
+                    barDirection='bar'
+                    data={[
+                        ['分项', 'P95'],
+                        ['分析排队', 3790],
+                        ['模型分析', 4089],
+                        ['ASR 上界', 4013],
+                        ['落盘发出', 15],
+                    ]}
+                    colors={['#1E4FA8']}
+                    showLegend={false}
+                    showDataLabels={true}
+                    dataLabelColor='#1A2230'
+                    axisColor='#8B97A8'
+                    background='#FFFFFF'
+                />
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 8, lineHeight: 1.5 }}>
+                    分项 P95 不可相加：3,790 + 4,089 + 4,013 + 15 ≠ 6,988；按事件相加才闭合。
+                </Text>
+            </Box>
+            <Box style={{ flex: 1, marginLeft: 26, flexDirection: 'column' }}>
+                <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A2230' }}>逐事件统计（ms）</Text>
+                <Table
+                    style={{ width: '100%', height: 268, marginTop: 6 }}
+                    defaultTextStyle={{ fontSize: 16, textAlign: 'right', color: '#1A2230' }}
+                    defaultCellStyle={{
+                        border: {
+                            left: { width: 0, color: '#FFFFFF' },
+                            right: { width: 0, color: '#FFFFFF' },
+                            top: { width: 0, color: '#FFFFFF' },
+                            bottom: { width: 1, color: '#E5E7EB' },
+                        },
+                        padding: 9,
+                    }}
+                    cells={[
+                        [
+                            { text: '阶段', textStyle: { bold: true, textAlign: 'left' }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                            { text: 'P50', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                            { text: 'P95', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                            { text: 'max', textStyle: { bold: true }, cellStyle: { border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        ],
+                        [{ text: 'ASR 上界', textStyle: { textAlign: 'left' } }, '602', '4,013', '4,236'],
+                        [{ text: '分析排队', textStyle: { textAlign: 'left' } }, '1,147', '3,790', '3,957'],
+                        [{ text: '模型分析', textStyle: { textAlign: 'left' } }, '2,530', '4,089', '5,593'],
+                        [{ text: '落盘发出', textStyle: { textAlign: 'left' } }, '7', '15', '15'],
+                        [
+                            { text: '总体首结果', textStyle: { bold: true, textAlign: 'left' } },
+                            { text: '3,863', textStyle: { bold: true } },
+                            { text: '6,988', textStyle: { bold: true, color: '#1E4FA8' } },
+                            { text: '8,600', textStyle: { bold: true } },
+                        ],
+                    ]}
+                />
+                <Text style={{ fontSize: 14, color: '#4A5568', marginTop: 8, lineHeight: 1.5 }}>
+                    闭合检查：30 / 30 个事件四项相加等于总延迟。
+                </Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 58, marginTop: 8, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>
+                修复前总体 <span style={{ fontWeight: 'bold', color: '#D9534F' }}>68.44 s</span> 是队列堆积（220 s），不是单次分析慢；复算后排队 P95 已降到 3.79 s。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>10 / 28</Text>
+    </Box>
+</Slide>

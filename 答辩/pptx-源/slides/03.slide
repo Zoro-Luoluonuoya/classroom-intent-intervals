@@ -1,0 +1,65 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF' }}>
+    <Box style={{ flexDirection: 'row', height: 64, background: '#1E4FA8', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>需求如何变成可测口径</Text>
+        <Text style={{ fontSize: 16, color: '#BFD2EE', letterSpacing: 1 }}>01 · FROM REQUEST TO METRIC</Text>
+    </Box>
+    <Box style={{ height: 536, marginTop: 20, padding: '0 60px', flexDirection: 'column' }}>
+        <Box style={{ flexDirection: 'row', height: 78, background: '#E8EFF8', borderLeft: '4px solid #1E4FA8', padding: '14px 20px', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8', letterSpacing: 2, width: 92 }}>口径设计</Text>
+            <Text style={{ fontSize: 19, color: '#1A2230', lineHeight: 1.5, width: 1000 }}>
+                需求给的是三条要求，不是三个数。每条都要先翻译成一条能跑出数字的命令。
+            </Text>
+        </Box>
+        <Box style={{ height: 350, marginTop: 24 }}>
+            <Table
+                style={{ width: '100%', height: '100%' }}
+                defaultTextStyle={{ fontSize: 16, textAlign: 'left', color: '#1A2230' }}
+                defaultCellStyle={{
+                    border: {
+                        left: { width: 0, color: '#FFFFFF' },
+                        right: { width: 0, color: '#FFFFFF' },
+                        top: { width: 0, color: '#FFFFFF' },
+                        bottom: { width: 1, color: '#D6DCE5' },
+                    },
+                    padding: 12,
+                }}
+                cells={[
+                    [
+                        { text: '验收条款', textStyle: { bold: true, fontSize: 16 }, cellStyle: { background: { color: '#E8EFF8' }, border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '需求原文要求（摘要）', textStyle: { bold: true, fontSize: 16 }, cellStyle: { background: { color: '#E8EFF8' }, border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '我们的可测定义', textStyle: { bold: true, fontSize: 16 }, cellStyle: { background: { color: '#E8EFF8' }, border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                        { text: '证据位置', textStyle: { bold: true, fontSize: 16 }, cellStyle: { background: { color: '#E8EFF8' }, border: { bottom: { width: 2, color: '#1E4FA8' } } } },
+                    ],
+                    [
+                        { text: '完整运行', textStyle: { bold: true } },
+                        '10 节课从原始音频开始实际调用 ASR，列出处理失败、数据缺失、课程尾部未处理的情况',
+                        '17 节全量 1 倍速：本次 12 节跑完 + 4 节续跑跳过，0 失败、尾部 0 ms，16 门均有完成清单；017 单独整课复跑',
+                        'batch_manifest.json；逐课 manifest',
+                    ],
+                    [
+                        { text: '识别质量', textStyle: { bold: true } },
+                        '在事先固定的人工标注上，P ≥ 90%、R ≥ 85%；三类分别统计 TP / FP / FN 并附案例',
+                        '事件级 IoU ≥ 0.5、按「课程 + 类型」一对一匹配；开发口径与无偏口径分开报，不合并',
+                        'evaluate_events.py；S10 / S11 / S13',
+                    ],
+                    [
+                        { text: '实时性', textStyle: { bold: true } },
+                        '至少一节整课按 1 倍速输入，首结果 P95 ≤ 30 s；分别记录 ASR、模型与整体耗时',
+                        '017 整课 1 倍速，四项分项埋点 + 逐事件闭合检查 + 队列水位，分项不得相加得总体',
+                        'latency_summary.py；S4-延迟统计',
+                    ],
+                ]}
+            />
+        </Box>
+        <Box style={{ height: 58, marginTop: 26, background: '#E8EFF8', alignItems: 'center', justifyContent: 'center', padding: '0 20px' }}>
+            <Text style={{ fontSize: 18, color: '#1A2230' }}>
+                需求写 10 节、实际交付 17 节（D-002）：<span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>多跑 7 节只增加样本，不降低任何一条验收线</span>。
+            </Text>
+        </Box>
+    </Box>
+    <Box style={{ flex: 1 }} />
+    <Box style={{ height: 24, padding: '0 60px', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>课堂互动意图区间识别 · 结题答辩</Text>
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>03 / 28</Text>
+    </Box>
+</Slide>
