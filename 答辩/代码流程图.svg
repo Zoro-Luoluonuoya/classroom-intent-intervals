@@ -1,136 +1,165 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 452" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1010" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
   <defs>
     <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
       <path d="M0,0 L9,4.5 L0,9 z" fill="#8B97A8"/>
     </marker>
-    <marker id="arB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M0,0 L9,4.5 L0,9 z" fill="#1E4FA8"/>
-    </marker>
     <style>
-      .bx{fill:#FFFFFF;stroke:#C9D4E4;stroke-width:1.4;rx:10}
-      .bxh{fill:#1E4FA8}
-      .t1{font-size:17px;font-weight:700;fill:#1A2230}
-      .t2{font-size:12.5px;fill:#4A5568}
-      .t3{font-size:11px;fill:#1E4FA8;font-family:'SF Mono',Menlo,Consolas,monospace}
-      .num{font-size:12px;font-weight:700;fill:#FFFFFF}
-      .stage{font-size:13px;font-weight:700;fill:#1E4FA8}
-      .stageb{fill:#E8EFF8;rx:6}
-      .arw{stroke:#8B97A8;stroke-width:2;fill:none;marker-end:url(#ar)}
-      .arwb{stroke:#1E4FA8;stroke-width:2.2;fill:none;marker-end:url(#arB)}
+      .card{stroke-width:1.4;rx:9}
+      .c1{fill:#EAF6F2;stroke:#2E8B7A}
+      .c2{fill:#E9F0FA;stroke:#1E4FA8}
+      .c3{fill:#FDF2E3;stroke:#C0761B}
+      .c4{fill:#F1ECF9;stroke:#6B4FA8}
+      .hl{font-size:13px;font-weight:700;fill:#1A2230}
+      .p1{font-size:9px;fill:#2E8B7A;font-family:'SF Mono',Menlo,Consolas,monospace}
+      .p2{font-size:9px;fill:#1E4FA8;font-family:'SF Mono',Menlo,Consolas,monospace}
+      .p3{font-size:9px;fill:#C0761B;font-family:'SF Mono',Menlo,Consolas,monospace}
+      .p4{font-size:9px;fill:#6B4FA8;font-family:'SF Mono',Menlo,Consolas,monospace}
+      .fn{font-size:10px;fill:#4A5568}
+      .conn{stroke:#8B97A8;stroke-width:1.8;fill:none;marker-end:url(#ar)}
+      .lg{font-size:11.5px;font-weight:700}
       .note{font-size:12px;fill:#8B97A8}
     </style>
   </defs>
 
-  <!-- 阶段带（标注对应的代码文件夹） -->
-  <rect class="stageb" x="40" y="26" width="530" height="26"/>
-  <text class="stage" x="56" y="44">输入与传输 · 代码/01-输入与语音</text>
-  <rect class="stageb" x="590" y="26" width="530" height="26"/>
-  <text class="stage" x="606" y="44">意图判定 · 代码/02-意图判定</text>
-  <rect class="stageb" x="40" y="236" width="530" height="26"/>
-  <text class="stage" x="56" y="254">后处理与事件 · 代码/02-意图判定、03-事件与存储</text>
-  <rect class="stageb" x="590" y="236" width="530" height="26"/>
-  <text class="stage" x="606" y="254">存储与查询 · 代码/03-事件与存储、04-编排与入口</text>
+  <!-- 图例：颜色 = 代码文件夹 -->
+  <rect class="card c1" x="40" y="18" width="250" height="26" rx="6"/>
+  <text class="lg" x="56" y="36" fill="#2E8B7A">01-输入与语音（5 文件）</text>
+  <rect class="card c2" x="320" y="18" width="250" height="26" rx="6"/>
+  <text class="lg" x="336" y="36" fill="#1E4FA8">02-意图判定（4 文件）</text>
+  <rect class="card c3" x="600" y="18" width="250" height="26" rx="6"/>
+  <text class="lg" x="616" y="36" fill="#C0761B">03-事件与存储（5 文件）</text>
+  <rect class="card c4" x="880" y="18" width="250" height="26" rx="6"/>
+  <text class="lg" x="896" y="36" fill="#6B4FA8">04-编排与入口（6 文件）</text>
 
-  <!-- 第一行：解码 → ASR → 门控 → 模型判定 -->
+  <!-- 节点 ① cli.py 入口 -->
   <g>
-    <rect class="bx" x="40" y="70" width="230" height="120"/>
-    <rect class="bxh" x="40" y="70" width="30" height="30" rx="10"/>
-    <text class="num" x="50" y="90">1</text>
-    <text class="t1" x="82" y="92">解码</text>
-    <text class="t2" x="56" y="120">mp4/AAC → 16 kHz 单声道 PCM</text>
-    <text class="t2" x="56" y="140">统一格式再进 ASR</text>
-    <text class="t3" x="56" y="164">01-输入与语音/audio_decode.py</text>
-    <text class="t3" x="56" y="182">decode_to_pcm16</text>
+    <rect class="card c4" x="40" y="86" width="190" height="54"/>
+    <text class="hl" x="54" y="106">① cli.py 入口</text>
+    <text class="p4" x="54" y="121">04-编排与入口/cli.py</text>
+    <text class="fn" x="54" y="135">run / lookup / query 子命令</text>
   </g>
-  <path class="arw" d="M272,130 L302,130"/>
+  <!-- ① → ② -->
+  <path class="conn" d="M135,140 L135,185 L262,185"/>
 
+  <!-- 节点 ② 单课运行 -->
   <g>
-    <rect class="bx" x="310" y="70" width="230" height="120"/>
-    <rect class="bxh" x="310" y="70" width="30" height="30" rx="10"/>
-    <text class="num" x="320" y="90">2</text>
-    <text class="t1" x="352" y="92">流式 ASR</text>
-    <text class="t2" x="326" y="120">200 ms 一包发平台，只认稳定片段</text>
-    <text class="t2" x="326" y="140">候选先出、终稿原位修订（双轨）</text>
-    <text class="t3" x="326" y="164">01-输入与语音/asr.py</text>
-    <text class="t3" x="326" y="182">AsrStreamSession</text>
+    <rect class="card c4" x="268" y="158" width="190" height="54"/>
+    <text class="hl" x="282" y="178">② 单课运行</text>
+    <text class="p4" x="282" y="193">04-编排与入口/course_runner.py</text>
+    <text class="fn" x="282" y="207">run_course_job · 跑一整节</text>
   </g>
-  <path class="arw" d="M542,130 L572,130"/>
+  <!-- ② → ③ -->
+  <path class="conn" d="M363,212 L363,243 L490,243"/>
 
+  <!-- 节点 ③ 解码 -->
   <g>
-    <rect class="bx" x="580" y="70" width="230" height="120"/>
-    <rect class="bxh" x="580" y="70" width="30" height="30" rx="10"/>
-    <text class="num" x="590" y="90">3</text>
-    <text class="t1" x="622" y="92">规则门控</text>
-    <text class="t2" x="596" y="120">先判这句话值不值得问模型</text>
-    <text class="t2" x="596" y="140">不值得就直出结论，省调用</text>
-    <text class="t3" x="596" y="164">02-意图判定/rules.py</text>
-    <text class="t3" x="596" y="182">should_consult_model</text>
+    <rect class="card c1" x="496" y="216" width="190" height="54"/>
+    <text class="hl" x="510" y="236">③ 解码</text>
+    <text class="p1" x="510" y="251">01-输入与语音/audio_decode.py</text>
+    <text class="fn" x="510" y="265">decode_to_pcm16</text>
   </g>
-  <path class="arw" d="M812,130 L842,130"/>
+  <!-- ③ → ④ -->
+  <path class="conn" d="M591,270 L591,282"/>
 
+  <!-- 节点 ④ 流式 ASR -->
   <g>
-    <rect class="bx" x="850" y="70" width="230" height="120"/>
-    <rect class="bxh" x="850" y="70" width="30" height="30" rx="10"/>
-    <text class="num" x="860" y="90">4</text>
-    <text class="t1" x="892" y="92">模型判定</text>
-    <text class="t2" x="866" y="120">20 秒 5 句窗口 + Prompt v3</text>
-    <text class="t2" x="866" y="140">缓存去重；首判空再二遍召回</text>
-    <text class="t3" x="866" y="164">02-意图判定/nlp.py</text>
-    <text class="t3" x="866" y="182">build_window / NlpCache</text>
+    <rect class="card c1" x="496" y="286" width="190" height="54"/>
+    <text class="hl" x="510" y="306">④ 流式 ASR</text>
+    <text class="p1" x="510" y="321">01-输入与语音/asr.py</text>
+    <text class="fn" x="510" y="335">AsrStreamSession · 双轨/三级重连</text>
   </g>
+  <!-- ④ → ⑤ -->
+  <path class="conn" d="M591,340 L591,352"/>
 
-  <!-- 续下连接 -->
-  <path class="arwb" d="M965,192 C965,222 400,206 155,278"/>
-  <text class="note" x="628" y="236">续下</text>
-
-  <!-- 第二行：后处理 → 状态机 → 存储 → 反查 -->
+  <!-- 节点 ⑤ 流水线主循环 -->
   <g>
-    <rect class="bx" x="40" y="280" width="230" height="120"/>
-    <rect class="bxh" x="40" y="280" width="30" height="30" rx="10"/>
-    <text class="num" x="50" y="300">5</text>
-    <text class="t1" x="82" y="302">后处理</text>
-    <text class="t2" x="56" y="330">剔教师反馈 / 任务说明误判</text>
-    <text class="t2" x="56" y="350">点名单个学生 → 站立（D-016）</text>
-    <text class="t3" x="56" y="374">02-意图判定/postfilter.py</text>
-    <text class="t3" x="56" y="392">addressing.py</text>
+    <rect class="card c4" x="496" y="356" width="190" height="54"/>
+    <text class="hl" x="510" y="376">⑤ 流水线主循环</text>
+    <text class="p4" x="510" y="391">04-编排与入口/pipeline.py</text>
+    <text class="fn" x="510" y="405">run_stream · 逐片段处理</text>
   </g>
-  <path class="arw" d="M272,340 L302,340"/>
+  <!-- ⑤ → ⑥ -->
+  <path class="conn" d="M586,410 L586,451 L718,451"/>
 
+  <!-- 节点 ⑥ 规则门控 -->
   <g>
-    <rect class="bx" x="310" y="280" width="230" height="120"/>
-    <rect class="bxh" x="310" y="280" width="30" height="30" rx="10"/>
-    <text class="num" x="320" y="300">6</text>
-    <text class="t1" x="352" y="302">事件状态机</text>
-    <text class="t2" x="326" y="330">新建 / 合并 / 拆分 / 撤回</text>
-    <text class="t2" x="326" y="350">一次问答五态闭合</text>
-    <text class="t3" x="326" y="374">03-事件与存储/fsm.py</text>
-    <text class="t3" x="326" y="392">boundaries.py · closings.py</text>
+    <rect class="card c2" x="724" y="424" width="190" height="54"/>
+    <text class="hl" x="738" y="444">⑥ 规则门控</text>
+    <text class="p2" x="738" y="459">02-意图判定/rules.py</text>
+    <text class="fn" x="738" y="473">should_consult_model</text>
   </g>
-  <path class="arw" d="M542,340 L572,340"/>
+  <!-- ⑥ → ⑦ -->
+  <path class="conn" d="M819,478 L819,490"/>
 
+  <!-- 节点 ⑦ 模型判定 -->
   <g>
-    <rect class="bx" x="580" y="280" width="230" height="120"/>
-    <rect class="bxh" x="580" y="280" width="30" height="30" rx="10"/>
-    <text class="num" x="590" y="300">7</text>
-    <text class="t1" x="622" y="302">课程存储</text>
-    <text class="t2" x="596" y="330">每课一个 SQLite</text>
-    <text class="t2" x="596" y="350">事件 + 修订 + 处理水位</text>
-    <text class="t3" x="596" y="374">03-事件与存储/store.py</text>
-    <text class="t3" x="596" y="392">CourseStore</text>
+    <rect class="card c2" x="724" y="494" width="190" height="54"/>
+    <text class="hl" x="738" y="514">⑦ 模型判定</text>
+    <text class="p2" x="738" y="529">02-意图判定/nlp.py</text>
+    <text class="fn" x="738" y="543">build_window / NlpCache</text>
   </g>
-  <path class="arw" d="M812,340 L842,340"/>
+  <!-- ⑦ → ⑧ -->
+  <path class="conn" d="M819,548 L819,560"/>
 
+  <!-- 节点 ⑧ 后处理 -->
   <g>
-    <rect class="bx" x="850" y="280" width="230" height="120"/>
-    <rect class="bxh" x="850" y="280" width="30" height="30" rx="10"/>
-    <text class="num" x="860" y="300">8</text>
-    <text class="t1" x="892" y="302">区间反查</text>
-    <text class="t2" x="866" y="330">给一个时刻，返回覆盖它的</text>
-    <text class="t2" x="866" y="350">意图区间与证据片段</text>
-    <text class="t3" x="866" y="374">04-编排与入口/cli.py</text>
-    <text class="t3" x="866" y="392">lookup --at-ms</text>
+    <rect class="card c2" x="724" y="564" width="190" height="54"/>
+    <text class="hl" x="738" y="584">⑧ 后处理</text>
+    <text class="p2" x="738" y="599">02-意图判定/postfilter.py</text>
+    <text class="fn" x="738" y="613">refine_decision + addressing</text>
+  </g>
+  <!-- ⑧ → ⑨ -->
+  <path class="conn" d="M819,618 L819,630"/>
+
+  <!-- 节点 ⑨ 事件状态机 -->
+  <g>
+    <rect class="card c3" x="724" y="634" width="190" height="54"/>
+    <text class="hl" x="738" y="654">⑨ 事件状态机</text>
+    <text class="p3" x="738" y="669">03-事件与存储/fsm.py</text>
+    <text class="fn" x="738" y="683">EventStateMachine</text>
+  </g>
+  <!-- ⑨ → ⑩ / ⑪（子模块） -->
+  <path class="conn" d="M914,656 L933,656 L933,727 L946,727"/>
+  <path class="conn" d="M933,656 L933,791 L946,791"/>
+
+  <!-- 节点 ⑩ 回合边界 -->
+  <g>
+    <rect class="card c3" x="952" y="700" width="190" height="54"/>
+    <text class="hl" x="966" y="720">⑩ 回合边界</text>
+    <text class="p3" x="966" y="735">03-事件与存储/boundaries.py</text>
+    <text class="fn" x="966" y="749">starts_new_interaction</text>
   </g>
 
-  <text class="note" x="40" y="420">代码副本在 答辩/代码/：01 输入与语音 · 02 意图判定 · 03 事件与存储 · 04 编排与入口 · 05 脚本 · 06 测试</text>
-  <text class="note" x="40" y="438">两侧支撑：04-编排与入口/batch.py（多课排队、失败隔离）· course_runner.py（计时埋点）· 01-输入与语音/asr.py 三级重连（水位重发 → 重建连接 → 整课重跑）</text>
+  <!-- 节点 ⑪ 收尾词 -->
+  <g>
+    <rect class="card c3" x="952" y="764" width="190" height="54"/>
+    <text class="hl" x="966" y="784">⑪ 收尾词</text>
+    <text class="p3" x="966" y="799">03-事件与存储/closings.py</text>
+    <text class="fn" x="966" y="813">closing_cue_position</text>
+  </g>
+
+  <!-- ⑨ → ⑫ -->
+  <path class="conn" d="M819,688 L819,830"/>
+
+  <!-- 节点 ⑫ 课程存储 -->
+  <g>
+    <rect class="card c3" x="724" y="834" width="190" height="54"/>
+    <text class="hl" x="738" y="854">⑫ 课程存储</text>
+    <text class="p3" x="738" y="869">03-事件与存储/store.py</text>
+    <text class="fn" x="738" y="883">CourseStore · 每课 SQLite</text>
+  </g>
+
+  <!-- ① → ⑬ -->
+  <path class="conn" d="M135,140 L135,935 L262,935"/>
+
+  <!-- 节点 ⑬ 区间反查 -->
+  <g>
+    <rect class="card c4" x="268" y="908" width="190" height="54"/>
+    <text class="hl" x="282" y="928">⑬ 区间反查</text>
+    <text class="p4" x="282" y="943">04-编排与入口/cli.py</text>
+    <text class="fn" x="282" y="957">lookup --at-ms → 覆盖区间</text>
+  </g>
+
+  <text class="note" x="40" y="988">顺着箭头＝一节课跑起来的调用顺序；节点三行＝做什么 · 代码文件夹/文件 · 关键函数。数据流同向：音频 → 稳定片段 → 判定 → 事件 → 落库 → 反查。</text>
+  <text class="note" x="40" y="1004">侧挂：batch.BatchRunner（04-编排与入口/batch.py）多课排队、失败隔离；断线三级重连在 01-输入与语音/asr.py；05-脚本 / 06-测试 不在运行链上。</text>
 </svg>
