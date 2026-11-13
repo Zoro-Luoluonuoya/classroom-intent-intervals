@@ -5169,7 +5169,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <text x="54" y="460" class="t-dim" font-size="10" font-weight="600">04 / 事件 · fsm / boundaries / closings</text>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-4" x="40" y="564" width="1172" height="114" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="586" class="t-dim" font-size="10" font-weight="600">05 / 存储与缓存 · store / nlp.NlpCache</text>
+        <text x="54" y="586" class="t-dim" font-size="10" font-weight="600">05 / 存储与缓存 · store / 02-意图判定/nlp.py · NlpCache</text>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-5" x="40" y="698" width="1172" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="720" class="t-dim" font-size="10" font-weight="600">06 / 查询 · cli lookup</text>
@@ -5212,8 +5212,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path data-edge-from="store" data-edge-to="lookup" data-edge-label="at-ms 查询" data-edge-key="11" data-edge-id="store-lookup" data-composition-points="1199.6,639;1215.6,639;1215.6,820;1111.6,820;1111.6,800" d="M 1199.6 639 L 1215.6 639 L 1215.6 820 L 1111.6 820 L 1111.6 800" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-runner" data-node-id="runner" data-node-label="单课运行" tabindex="0" role="button" aria-label="聚焦单课运行，解码→发包→计时→落库, 运行编排 · batch / course_runner › 输入与传输" aria-pressed="false" data-node-kind="backend" data-node-sublabel="解码→发包→计时→落库" data-node-tag="course_runner.run_course_job" data-node-context="运行编排 · batch / course_runner › 输入与传输">
-          <title>单课运行 · 解码→发包→计时→落库 · 运行编排 · batch / course_runner › 输入与传输 · course_runner.run_course_job</title>
+        <g id="node-runner" data-node-id="runner" data-node-label="单课运行" tabindex="0" role="button" aria-label="聚焦单课运行，解码→发包→计时→落库, 运行编排 · batch / course_runner › 输入与传输" aria-pressed="false" data-node-kind="backend" data-node-sublabel="解码→发包→计时→落库" data-node-tag="04-编排与入口/course_runner.py" data-node-context="运行编排 · batch / course_runner › 输入与传输">
+          <title>单课运行 · 解码→发包→计时→落库 · 运行编排 · batch / course_runner › 输入与传输 · 04-编排与入口/course_runner.py</title>
           <rect x="48" y="86" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="48" y="86" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(54 92) scale(0.6875)">
@@ -5221,11 +5221,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="136" y="107" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">单课运行</text>
           <text data-detail="context" x="136" y="124" class="t-muted" font-size="8" text-anchor="middle">解码→发包→计时→落库</text>
-        <text data-detail="fine" x="136" y="142" class="t-backend" font-size="7" text-anchor="middle">course_runner.run_course_job</text>
+        <text data-detail="fine" x="136" y="142" class="t-backend" font-size="7" text-anchor="middle">04-编排与入口/course_runner.py</text>
         </g>
 
-        <g id="node-batch" data-node-id="batch" data-node-label="批处理" tabindex="0" role="button" aria-label="聚焦批处理，多课排队跑，失败隔离, 运行编排 · batch / course_runner › 输入与传输" aria-pressed="false" data-node-kind="backend" data-node-sublabel="多课排队跑，失败隔离" data-node-tag="batch.BatchRunner" data-node-context="运行编排 · batch / course_runner › 输入与传输">
-          <title>批处理 · 多课排队跑，失败隔离 · 运行编排 · batch / course_runner › 输入与传输 · batch.BatchRunner</title>
+        <g id="node-batch" data-node-id="batch" data-node-label="批处理" tabindex="0" role="button" aria-label="聚焦批处理，多课排队跑，失败隔离, 运行编排 · batch / course_runner › 输入与传输" aria-pressed="false" data-node-kind="backend" data-node-sublabel="多课排队跑，失败隔离" data-node-tag="04-编排与入口/batch.py" data-node-context="运行编排 · batch / course_runner › 输入与传输">
+          <title>批处理 · 多课排队跑，失败隔离 · 运行编排 · batch / course_runner › 输入与传输 · 04-编排与入口/batch.py</title>
           <rect x="304.4" y="86" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="304.4" y="86" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(310.4 92) scale(0.6875)">
@@ -5233,11 +5233,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="392.4" y="107" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">批处理</text>
           <text data-detail="context" x="392.4" y="124" class="t-muted" font-size="8" text-anchor="middle">多课排队跑，失败隔离</text>
-        <text data-detail="fine" x="392.4" y="142" class="t-backend" font-size="7" text-anchor="middle">batch.BatchRunner</text>
+        <text data-detail="fine" x="392.4" y="142" class="t-backend" font-size="7" text-anchor="middle">04-编排与入口/batch.py</text>
         </g>
 
-        <g id="node-decode" data-node-id="decode" data-node-label="解码" tabindex="0" role="button" aria-label="聚焦解码，转 16k 单声道 PCM，产出 PCM 流, 音频与传输 · audio_decode / asr › 输入与传输" aria-pressed="false" data-node-kind="backend" data-node-sublabel="转 16k 单声道 PCM，产出 PCM 流" data-node-tag="audio_decode.decode_to_pcm16" data-node-context="音频与传输 · audio_decode / asr › 输入与传输">
-          <title>解码 · 转 16k 单声道 PCM，产出 PCM 流 · 音频与传输 · audio_decode / asr › 输入与传输 · audio_decode.decode_to_pcm16</title>
+        <g id="node-decode" data-node-id="decode" data-node-label="解码" tabindex="0" role="button" aria-label="聚焦解码，转 16k 单声道 PCM，产出 PCM 流, 音频与传输 · audio_decode / asr › 输入与传输" aria-pressed="false" data-node-kind="backend" data-node-sublabel="转 16k 单声道 PCM，产出 PCM 流" data-node-tag="01-输入与语音/audio_decode.py" data-node-context="音频与传输 · audio_decode / asr › 输入与传输">
+          <title>解码 · 转 16k 单声道 PCM，产出 PCM 流 · 音频与传输 · audio_decode / asr › 输入与传输 · 01-输入与语音/audio_decode.py</title>
           <rect x="48" y="212" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="48" y="212" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(54 218) scale(0.6875)">
@@ -5245,11 +5245,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="136" y="233" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">解码</text>
           <text data-detail="context" x="136" y="250" class="t-muted" font-size="8" text-anchor="middle">转 16k 单声道 PCM，产出 PCM 流</text>
-        <text data-detail="fine" x="136" y="268" class="t-backend" font-size="7" text-anchor="middle">audio_decode.decode_to_pcm16</text>
+        <text data-detail="fine" x="136" y="268" class="t-backend" font-size="7" text-anchor="middle">01-输入与语音/audio_decode.py</text>
         </g>
 
-        <g id="node-asr" data-node-id="asr" data-node-label="流式 ASR" tabindex="0" role="button" aria-label="聚焦流式 ASR，200 ms/包流式，只认稳定片段, 音频与传输 · audio_decode / asr › 输入与传输" aria-pressed="false" data-node-kind="external" data-node-sublabel="200 ms/包流式，只认稳定片段" data-node-tag="asr.AsrStreamSession" data-node-context="音频与传输 · audio_decode / asr › 输入与传输">
-          <title>流式 ASR · 200 ms/包流式，只认稳定片段 · 音频与传输 · audio_decode / asr › 输入与传输 · asr.AsrStreamSession</title>
+        <g id="node-asr" data-node-id="asr" data-node-label="流式 ASR" tabindex="0" role="button" aria-label="聚焦流式 ASR，200 ms/包流式，只认稳定片段, 音频与传输 · audio_decode / asr › 输入与传输" aria-pressed="false" data-node-kind="external" data-node-sublabel="200 ms/包流式，只认稳定片段" data-node-tag="01-输入与语音/asr.py" data-node-context="音频与传输 · audio_decode / asr › 输入与传输">
+          <title>流式 ASR · 200 ms/包流式，只认稳定片段 · 音频与传输 · audio_decode / asr › 输入与传输 · 01-输入与语音/asr.py</title>
           <rect x="304.4" y="212" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="304.4" y="212" width="176" height="68" rx="6" class="c-external" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(310.4 218) scale(0.6875)">
@@ -5258,11 +5258,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="392.4" y="233" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">流式 ASR</text>
           <text data-detail="context" x="392.4" y="250" class="t-muted" font-size="8" text-anchor="middle">200 ms/包流式，只认稳定片段</text>
-        <text data-detail="fine" x="392.4" y="268" class="t-external" font-size="7" text-anchor="middle">asr.AsrStreamSession</text>
+        <text data-detail="fine" x="392.4" y="268" class="t-external" font-size="7" text-anchor="middle">01-输入与语音/asr.py</text>
         </g>
 
-        <g id="node-gate" data-node-id="gate" data-node-label="规则门控" tabindex="0" role="button" aria-label="聚焦规则门控，先判值不值得问模型，产候选, 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定" aria-pressed="false" data-node-kind="backend" data-node-sublabel="先判值不值得问模型，产候选" data-node-tag="rules.should_consult_model" data-node-context="意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定">
-          <title>规则门控 · 先判值不值得问模型，产候选 · 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定 · rules.should_consult_model</title>
+        <g id="node-gate" data-node-id="gate" data-node-label="规则门控" tabindex="0" role="button" aria-label="聚焦规则门控，先判值不值得问模型，产候选, 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定" aria-pressed="false" data-node-kind="backend" data-node-sublabel="先判值不值得问模型，产候选" data-node-tag="02-意图判定/rules.py" data-node-context="意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定">
+          <title>规则门控 · 先判值不值得问模型，产候选 · 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定 · 02-意图判定/rules.py</title>
           <rect x="424.4" y="345" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="424.4" y="345" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(430.4 351) scale(0.6875)">
@@ -5270,11 +5270,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="512.4" y="366" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">规则门控</text>
           <text data-detail="context" x="512.4" y="383" class="t-muted" font-size="8" text-anchor="middle">先判值不值得问模型，产候选</text>
-        <text data-detail="fine" x="512.4" y="401" class="t-backend" font-size="7" text-anchor="middle">rules.should_consult_model</text>
+        <text data-detail="fine" x="512.4" y="401" class="t-backend" font-size="7" text-anchor="middle">02-意图判定/rules.py</text>
         </g>
 
-        <g id="node-llm" data-node-id="llm" data-node-label="模型判定" tabindex="0" role="button" aria-label="聚焦模型判定，20 秒 5 句窗 + Prompt v3 判定, 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定" aria-pressed="false" data-node-kind="external" data-node-sublabel="20 秒 5 句窗 + Prompt v3 判定" data-node-tag="nlp.build_window" data-node-context="意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定">
-          <title>模型判定 · 20 秒 5 句窗 + Prompt v3 判定 · 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定 · nlp.build_window</title>
+        <g id="node-llm" data-node-id="llm" data-node-label="模型判定" tabindex="0" role="button" aria-label="聚焦模型判定，20 秒 5 句窗 + Prompt v3 判定, 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定" aria-pressed="false" data-node-kind="external" data-node-sublabel="20 秒 5 句窗 + Prompt v3 判定" data-node-tag="02-意图判定/nlp.py" data-node-context="意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定">
+          <title>模型判定 · 20 秒 5 句窗 + Prompt v3 判定 · 意图判定 · rules / nlp / postfilter › 成本闸门：先规则后模型 › 判定 · 02-意图判定/nlp.py</title>
           <rect x="666.4" y="345" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="666.4" y="345" width="176" height="68" rx="6" class="c-external" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(672.4 351) scale(0.6875)">
@@ -5283,11 +5283,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="754.4" y="366" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">模型判定</text>
           <text data-detail="context" x="754.4" y="383" class="t-muted" font-size="8" text-anchor="middle">20 秒 5 句窗 + Prompt v3 判定</text>
-        <text data-detail="fine" x="754.4" y="401" class="t-external" font-size="7" text-anchor="middle">nlp.build_window</text>
+        <text data-detail="fine" x="754.4" y="401" class="t-external" font-size="7" text-anchor="middle">02-意图判定/nlp.py</text>
         </g>
 
-        <g id="node-post" data-node-id="post" data-node-label="后处理" tabindex="0" role="button" aria-label="聚焦后处理，剔教师反馈，点名→站立, 意图判定 · rules / nlp / postfilter › 事件与查询" aria-pressed="false" data-node-kind="backend" data-node-sublabel="剔教师反馈，点名→站立" data-node-tag="postfilter + addressing" data-node-context="意图判定 · rules / nlp / postfilter › 事件与查询">
-          <title>后处理 · 剔教师反馈，点名→站立 · 意图判定 · rules / nlp / postfilter › 事件与查询 · postfilter + addressing</title>
+        <g id="node-post" data-node-id="post" data-node-label="后处理" tabindex="0" role="button" aria-label="聚焦后处理，剔教师反馈，点名→站立, 意图判定 · rules / nlp / postfilter › 事件与查询" aria-pressed="false" data-node-kind="backend" data-node-sublabel="剔教师反馈，点名→站立" data-node-tag="02-意图判定/postfilter+addressing" data-node-context="意图判定 · rules / nlp / postfilter › 事件与查询">
+          <title>后处理 · 剔教师反馈，点名→站立 · 意图判定 · rules / nlp / postfilter › 事件与查询 · 02-意图判定/postfilter+addressing</title>
           <rect x="903.5999999999999" y="345" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="903.5999999999999" y="345" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(909.5999999999999 351) scale(0.6875)">
@@ -5295,11 +5295,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="991.5999999999999" y="366" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">后处理</text>
           <text data-detail="context" x="991.5999999999999" y="383" class="t-muted" font-size="8" text-anchor="middle">剔教师反馈，点名→站立</text>
-        <text data-detail="fine" x="991.5999999999999" y="401" class="t-backend" font-size="7" text-anchor="middle">postfilter + addressing</text>
+        <text data-detail="fine" x="991.5999999999999" y="401" class="t-backend" font-size="7" text-anchor="middle">02-意图判定/postfilter+addressing</text>
         </g>
 
-        <g id="node-fsm" data-node-id="fsm" data-node-label="事件状态机" tabindex="0" role="button" aria-label="聚焦事件状态机，合并/拆分/撤回，五态闭合, 事件 · fsm / boundaries / closings › 事件与查询" aria-pressed="false" data-node-kind="backend" data-node-sublabel="合并/拆分/撤回，五态闭合" data-node-tag="fsm.EventStateMachine" data-node-context="事件 · fsm / boundaries / closings › 事件与查询">
-          <title>事件状态机 · 合并/拆分/撤回，五态闭合 · 事件 · fsm / boundaries / closings › 事件与查询 · fsm.EventStateMachine</title>
+        <g id="node-fsm" data-node-id="fsm" data-node-label="事件状态机" tabindex="0" role="button" aria-label="聚焦事件状态机，合并/拆分/撤回，五态闭合, 事件 · fsm / boundaries / closings › 事件与查询" aria-pressed="false" data-node-kind="backend" data-node-sublabel="合并/拆分/撤回，五态闭合" data-node-tag="03-事件与存储/fsm.py" data-node-context="事件 · fsm / boundaries / closings › 事件与查询">
+          <title>事件状态机 · 合并/拆分/撤回，五态闭合 · 事件 · fsm / boundaries / closings › 事件与查询 · 03-事件与存储/fsm.py</title>
           <rect x="903.5999999999999" y="472" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="903.5999999999999" y="472" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(909.5999999999999 478) scale(0.6875)">
@@ -5307,11 +5307,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="991.5999999999999" y="493" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">事件状态机</text>
           <text data-detail="context" x="991.5999999999999" y="510" class="t-muted" font-size="8" text-anchor="middle">合并/拆分/撤回，五态闭合</text>
-        <text data-detail="fine" x="991.5999999999999" y="528" class="t-backend" font-size="7" text-anchor="middle">fsm.EventStateMachine</text>
+        <text data-detail="fine" x="991.5999999999999" y="528" class="t-backend" font-size="7" text-anchor="middle">03-事件与存储/fsm.py</text>
         </g>
 
-        <g id="node-cache" data-node-id="cache" data-node-label="判定缓存" tabindex="0" role="button" aria-label="聚焦判定缓存，同窗不重复计费, 存储与缓存 · store / nlp.NlpCache › 可追溯落库 › 判定" aria-pressed="false" data-node-kind="database" data-node-sublabel="同窗不重复计费" data-node-tag="nlp.NlpCache" data-node-context="存储与缓存 · store / nlp.NlpCache › 可追溯落库 › 判定">
-          <title>判定缓存 · 同窗不重复计费 · 存储与缓存 · store / nlp.NlpCache › 可追溯落库 › 判定 · nlp.NlpCache</title>
+        <g id="node-cache" data-node-id="cache" data-node-label="判定缓存" tabindex="0" role="button" aria-label="聚焦判定缓存，同窗不重复计费, 存储与缓存 · store / 02-意图判定/nlp.py · NlpCache › 可追溯落库 › 判定" aria-pressed="false" data-node-kind="database" data-node-sublabel="同窗不重复计费" data-node-tag="02-意图判定/nlp.py · NlpCache" data-node-context="存储与缓存 · store / 02-意图判定/nlp.py · NlpCache › 可追溯落库 › 判定">
+          <title>判定缓存 · 同窗不重复计费 · 存储与缓存 · store / 02-意图判定/nlp.py · NlpCache › 可追溯落库 › 判定 · 02-意图判定/nlp.py · NlpCache</title>
           <rect x="666.4" y="605" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="666.4" y="605" width="176" height="68" rx="6" class="c-database" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(672.4 611) scale(0.6875)">
@@ -5320,11 +5320,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="754.4" y="626" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">判定缓存</text>
           <text data-detail="context" x="754.4" y="643" class="t-muted" font-size="8" text-anchor="middle">同窗不重复计费</text>
-        <text data-detail="fine" x="754.4" y="661" class="t-database" font-size="7" text-anchor="middle">nlp.NlpCache</text>
+        <text data-detail="fine" x="754.4" y="661" class="t-database" font-size="7" text-anchor="middle">02-意图判定/nlp.py · NlpCache</text>
         </g>
 
-        <g id="node-store" data-node-id="store" data-node-label="课程存储" tabindex="0" role="button" aria-label="聚焦课程存储，每课 SQLite，产出事件与修订, 存储与缓存 · store / nlp.NlpCache › 可追溯落库 › 事件与查询" aria-pressed="false" data-node-kind="database" data-node-sublabel="每课 SQLite，产出事件与修订" data-node-tag="store.CourseStore" data-node-context="存储与缓存 · store / nlp.NlpCache › 可追溯落库 › 事件与查询">
-          <title>课程存储 · 每课 SQLite，产出事件与修订 · 存储与缓存 · store / nlp.NlpCache › 可追溯落库 › 事件与查询 · store.CourseStore</title>
+        <g id="node-store" data-node-id="store" data-node-label="课程存储" tabindex="0" role="button" aria-label="聚焦课程存储，每课 SQLite，产出事件与修订, 存储与缓存 · store / 02-意图判定/nlp.py · NlpCache › 可追溯落库 › 事件与查询" aria-pressed="false" data-node-kind="database" data-node-sublabel="每课 SQLite，产出事件与修订" data-node-tag="03-事件与存储/store.py" data-node-context="存储与缓存 · store / 02-意图判定/nlp.py · NlpCache › 可追溯落库 › 事件与查询">
+          <title>课程存储 · 每课 SQLite，产出事件与修订 · 存储与缓存 · store / 02-意图判定/nlp.py · NlpCache › 可追溯落库 › 事件与查询 · 03-事件与存储/store.py</title>
           <rect x="1023.5999999999999" y="605" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="1023.5999999999999" y="605" width="176" height="68" rx="6" class="c-database" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1029.6 611) scale(0.6875)">
@@ -5333,11 +5333,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="1111.6" y="626" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">课程存储</text>
           <text data-detail="context" x="1111.6" y="643" class="t-muted" font-size="8" text-anchor="middle">每课 SQLite，产出事件与修订</text>
-        <text data-detail="fine" x="1111.6" y="661" class="t-database" font-size="7" text-anchor="middle">store.CourseStore</text>
+        <text data-detail="fine" x="1111.6" y="661" class="t-database" font-size="7" text-anchor="middle">03-事件与存储/store.py</text>
         </g>
 
-        <g id="node-lookup" data-node-id="lookup" data-node-label="区间反查" tabindex="0" role="button" aria-label="聚焦区间反查，时刻 → 覆盖区间 + 证据, 查询 · cli lookup › 事件与查询" aria-pressed="false" data-node-kind="backend" data-node-sublabel="时刻 → 覆盖区间 + 证据" data-node-tag="cli lookup --at-ms" data-node-context="查询 · cli lookup › 事件与查询">
-          <title>区间反查 · 时刻 → 覆盖区间 + 证据 · 查询 · cli lookup › 事件与查询 · cli lookup --at-ms</title>
+        <g id="node-lookup" data-node-id="lookup" data-node-label="区间反查" tabindex="0" role="button" aria-label="聚焦区间反查，时刻 → 覆盖区间 + 证据, 查询 · cli lookup › 事件与查询" aria-pressed="false" data-node-kind="backend" data-node-sublabel="时刻 → 覆盖区间 + 证据" data-node-tag="04-编排与入口/cli.py lookup" data-node-context="查询 · cli lookup › 事件与查询">
+          <title>区间反查 · 时刻 → 覆盖区间 + 证据 · 查询 · cli lookup › 事件与查询 · 04-编排与入口/cli.py lookup</title>
           <rect x="1023.5999999999999" y="732" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="1023.5999999999999" y="732" width="176" height="68" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1029.6 738) scale(0.6875)">
@@ -5345,11 +5345,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="1111.6" y="753" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">区间反查</text>
           <text data-detail="context" x="1111.6" y="770" class="t-muted" font-size="8" text-anchor="middle">时刻 → 覆盖区间 + 证据</text>
-        <text data-detail="fine" x="1111.6" y="788" class="t-backend" font-size="7" text-anchor="middle">cli lookup --at-ms</text>
+        <text data-detail="fine" x="1111.6" y="788" class="t-backend" font-size="7" text-anchor="middle">04-编排与入口/cli.py lookup</text>
         </g>
 
-        <g id="node-reconnect" data-node-id="reconnect" data-node-label="三级重连" tabindex="0" role="button" aria-label="聚焦三级重连，重发→重建→整课，不漏段, 故障恢复 · 三级重连 › 断线恢复 › 输入与传输" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="重发→重建→整课，不漏段" data-node-tag="asr 三级重连" data-node-context="故障恢复 · 三级重连 › 断线恢复 › 输入与传输">
-          <title>三级重连 · 重发→重建→整课，不漏段 · 故障恢复 · 三级重连 › 断线恢复 › 输入与传输 · asr 三级重连</title>
+        <g id="node-reconnect" data-node-id="reconnect" data-node-label="三级重连" tabindex="0" role="button" aria-label="聚焦三级重连，重发→重建→整课，不漏段, 故障恢复 · 三级重连 › 断线恢复 › 输入与传输" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="重发→重建→整课，不漏段" data-node-tag="01-输入与语音/asr.py · 三级重连" data-node-context="故障恢复 · 三级重连 › 断线恢复 › 输入与传输">
+          <title>三级重连 · 重发→重建→整课，不漏段 · 故障恢复 · 三级重连 › 断线恢复 › 输入与传输 · 01-输入与语音/asr.py · 三级重连</title>
           <rect x="304.4" y="865" width="176" height="68" rx="6" class="c-mask"/>
           <rect x="304.4" y="865" width="176" height="68" rx="6" class="c-messagebus" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(310.4 871) scale(0.6875)">
@@ -5360,7 +5360,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </g>
           <text data-node-label="" data-detail-anchor="" x="392.4" y="886" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">三级重连</text>
           <text data-detail="context" x="392.4" y="903" class="t-muted" font-size="8" text-anchor="middle">重发→重建→整课，不漏段</text>
-        <text data-detail="fine" x="392.4" y="921" class="t-messagebus" font-size="7" text-anchor="middle">asr 三级重连</text>
+        <text data-detail="fine" x="392.4" y="921" class="t-messagebus" font-size="7" text-anchor="middle">01-输入与语音/asr.py · 三级重连</text>
         </g>
 
         <!-- Edge labels -->
@@ -5622,9 +5622,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>环节详解 · 输入与传输</h3>
+          <h3>环节详解 · 01-输入与语音（输入与传输）</h3>
         </div>
         <ul>
+          <li>&bull; 代码位置：01-输入与语音/（audio_decode.py、asr.py、adapters.py、audio_qc.py、probe.py）</li>
           <li>&bull; 解码：mp4/AAC → 16 kHz 单声道 PCM，统一格式再进 ASR</li>
           <li>&bull; ASR：200 ms 一包流式发送，候选先出、终稿原位修订</li>
           <li>&bull; 只认稳定片段写终稿，中途的修订留审计，不直接成事件</li>
@@ -5635,9 +5636,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>环节详解 · 意图判定</h3>
+          <h3>环节详解 · 02-意图判定（意图判定）</h3>
         </div>
         <ul>
+          <li>&bull; 代码位置：02-意图判定/（rules.py、nlp.py、postfilter.py、addressing.py）</li>
           <li>&bull; 门控：先用规则判「值不值得问模型」，多数句子直出结论</li>
           <li>&bull; 模型：20 秒 5 句窗口 + Prompt v3，输出结构化判定 JSON</li>
           <li>&bull; 缓存：按（模型 + Prompt + 窗口）去重，同窗不重复计费</li>
@@ -5648,9 +5650,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot violet"></div>
-          <h3>环节详解 · 事件与存储</h3>
+          <h3>环节详解 · 03-事件与存储（后处理与事件）</h3>
         </div>
         <ul>
+          <li>&bull; 代码位置：03-事件与存储/（fsm.py、boundaries.py、closings.py、store.py、models.py）</li>
           <li>&bull; 后处理：剔除教师反馈 / 任务说明；点名单个学生 → 站立（D-016）</li>
           <li>&bull; 状态机：新建 / 合并 / 拆分 / 撤回，一次问答五态闭合</li>
           <li>&bull; 边界：题目过渡只闭合不生成；「请坐」类收尾词判结束</li>
@@ -5661,9 +5664,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>环节详解 · 编排与容错</h3>
+          <h3>环节详解 · 04-编排与入口（编排与容错）</h3>
         </div>
         <ul>
+          <li>&bull; 代码位置：04-编排与入口/（cli.py、pipeline.py、course_runner.py、batch.py）；重连在 01-输入与语音/asr.py</li>
           <li>&bull; 批处理：单课失败隔离、断点跳过，一课卡住不拖垮整批</li>
           <li>&bull; 三级重连：水位重发 → 重建连接 → 整课重跑</li>
           <li>&bull; manifest：记失败原因与尾部未处理量，17 课逐课可查</li>
